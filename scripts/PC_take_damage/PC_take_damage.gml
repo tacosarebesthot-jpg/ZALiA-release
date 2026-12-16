@@ -36,7 +36,7 @@ function PC_take_damage() {
 	// FLAWLESS tracker (B65): any real PC hit while a boss is alive dirties the
 	// fight -- twitch_tick only throws the finisher toast if this never got set.
 	if (variable_global_exists("tw_boss_seen") && global.tw_boss_seen)
-	{   global.tw_boss_damaged = true;  }
+	{   global.tw_boss_damaged = true;  tw_kahn_heckle("hit");  } // KAHN HECKLES (12-09): sparse, see tw_kahn_heckle
 	// announcer pack (10-14): a hit while a chat swarm is up forfeits the EXCELLENT call
 	if (variable_global_exists("tw_swarm_armed") && global.tw_swarm_armed)
 	{   global.tw_swarm_hit = true;  }

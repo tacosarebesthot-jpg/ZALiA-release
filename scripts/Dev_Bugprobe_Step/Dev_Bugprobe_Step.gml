@@ -1558,6 +1558,7 @@ function tws_chatx_tests(_om) {
 		[ChatX.BETS,      "CHAT BETS",      "bets",           function() { return global.tw_bets_on; }],
 		[ChatX.BOUNTY,    "BOUNTIES",       "bounty",         function() { return global.tw_bounty_on; }],
 		[ChatX.HELPCARD,  "HELP CARD",      "help_card",      function() { return global.tw_help_card; }],
+		[ChatX.XMAS,      "XMAS MODE",      "xmas",           function() { return global.tw_xmas_on; }],
 		[ChatX.PRICES,    "COMMAND PRICES", "cmd_prices",     function() { return global.tw_cmd_prices; }],
 		[ChatX.INFLIVES,  "INFINITE LIVES", "inf_lives",      function() { return global.tw_inf_lives; }]
 	];
@@ -1739,7 +1740,7 @@ function Dev_TwSelftest_Step() {
 	{
 		global.tws_phase = "boot";  global.tws_t = 0;  global.tws_zi = 0;  global.tws_ci = 0;
 		global.tws_zone_label = "start";  global.tws_prog = 0;  global.tws_b = undefined;
-		global.tws_cases = [];  global.tws_death_stage = 0;  global.tws_row = "";
+		global.tws_cases = [];  global.tws_death_stage = 0;  global.tws_row = "";  global.tws_show_stage = 0;
 		global.tws_devtools0 = instance_exists(g) ? g.DevTools_state : false;
 		if (!variable_global_exists("tw_selftest_mode")) global.tw_selftest_mode = "";
 		// No real chat during a selftest. tw_irc_enabled is forced off below, but the boot
@@ -1810,6 +1811,8 @@ function Dev_TwSelftest_Step() {
 		if (global.tw_selftest_mode == "menus") tws_go("menus");
 		else if (global.tw_selftest_mode == "edge")  { global.tws_es = 0; global.tws_et = 0; tws_go("edge"); }
 		else if (global.tw_selftest_mode == "edge2") tws_go("edge2");
+		else if (global.tw_selftest_mode == "show")  { global.tws_show_stage = 0; tws_go("show"); } // 12-16: watch the MK round
+		else if (global.tw_selftest_mode == "toasty") { global.tws_show_stage = 0; tws_go("show"); } // 12-16: just Toasty, three times
 		else tws_go((global.tw_selftest_mode == "feat" || global.tw_selftest_mode == "") ? "feat" : "zone_start");
 		break;
 
@@ -1881,6 +1884,172 @@ function Dev_TwSelftest_Step() {
 		}
 		if (global.tws_t == 470) tws_shot("reset_toast");
 		if (global.tws_t >= 480) { tws_finish("menus only"); exit; }
+		break;
+
+	case "show":
+		// 12-16 owner: "i need to see the built and tested stuff". Flag text "show": the 12-09 MK round
+		// on screen, each piece held long enough to watch, a caption toast naming it. Not a grading pass
+		// (feat does that); every step logs PASS when it ran. Ends on the GAME OVER screen with a death
+		// joke forced, then quits. ~55 s.
+		if (global.tws_show_stage == 0)
+		{   // a side-scroll room: cameos and a real death need one (the overworld ignores is_dead)
+			if (!tws_live()) exit;
+			tw_effects_clear_all(false, false);
+			global.tws_zone_label = "show";
+			// owner 12-16: a lit room, so the hat can be judged. The save loads into _WestA_00 (lit); warp only if we are not on a side-scroll screen.
+			if (g.room_type != "A") tws_warp("_WestA_00");
+			global.tws_show_stage = (global.tw_selftest_mode == "toasty") ? 30 : 1;
+			tws_go("show");
+			exit;
+		}
+		if (global.tws_show_stage == 1)
+		{
+			if (!tws_live() || g.room_type != "A") { global.tws_t = 0; exit; }
+			if (global.tws_t == 90)
+			{
+				tws_log("---- show: the 12-09 MK round in " + g.rm_name);
+				tw_toast_push("SHOW 1 OF 5: MK ARCADE MUSIC", "!MUSIC DEADPOOL", "info", "game");
+				var _tm = tws_line("tstchatter", "!music deadpool");
+				tws_log((string_pos("not found", _tm) > 0 || _tm == "" ? "FAIL" : "PASS") + "  [show]  MK track via !music  ->  " + _tm);
+			}
+			if (global.tws_t == 690)
+			{
+				tw_toast_push("SHOW 2 OF 5: VS SCREEN", "", "info", "game");
+				global.tws_show_vs0 = global.tw_vs_screen; global.tw_vs_screen = true;
+				global.tw_last_boss = "Horsehead01"; tw_vs_start();
+				tws_log((global.tw_vs_timer > 0 ? "PASS" : "FAIL") + "  [show]  VS banner 1  ->  LINK VS " + string(global.tw_vs_name));
+			}
+			if (global.tws_t == 840)
+			{
+				global.tw_last_boss = "Thunderbird01"; tw_vs_start();
+				tws_log((global.tw_vs_timer > 0 ? "PASS" : "FAIL") + "  [show]  VS banner 2  ->  LINK VS " + string(global.tw_vs_name));
+				global.tw_vs_screen = global.tws_show_vs0;
+			}
+			if (global.tws_t == 1000)
+			{
+				tw_toast_push("SHOW 3 OF 5: KAHN HECKLES", "A HIT TAUNT, THEN A DEATH TAUNT", "info", "game");
+				global.tws_show_k0 = global.tw_kahn; global.tw_kahn = true;
+				global.tw_boss_seen = true; global.tw_kahn_cd = 0; global.tw_kahn_fight_n = 0; global.tw_kahn_last = "";
+				repeat (80) { if (global.tw_kahn_last != "") break; tw_kahn_heckle("hit"); }
+				tws_log((global.tw_kahn_last != "" ? "PASS" : "FAIL") + "  [show]  Kahn hit taunt  ->  " + string(global.tw_kahn_last));
+			}
+			if (global.tws_t == 1240)
+			{
+				global.tw_kahn_last = "";
+				repeat (80) { if (global.tw_kahn_last != "") break; global.tw_kahn_death_said = false; tw_kahn_heckle("death"); }
+				tws_log((global.tw_kahn_last != "" ? "PASS" : "FAIL") + "  [show]  Kahn death taunt  ->  " + string(global.tw_kahn_last));
+				global.tw_kahn_death_said = false; global.tw_kahn_last = ""; global.tw_boss_seen = false; global.tw_kahn_cd = 0; global.tw_kahn_fight_n = 0;
+				global.tw_kahn = global.tws_show_k0;
+			}
+			if (global.tws_t == 1480)
+			{
+				tw_toast_push("SHOW 4 OF 5: CAMEO MOBS", "MEDUSA HEAD (CASTLEVANIA) + MET (MEGA MAN)", "info", "game");
+				var _m1 = tw_cameo_spawn("cv"), _m2 = tw_cameo_spawn("mm");
+				tws_log((instance_exists(_m1) && instance_exists(_m2) ? "PASS" : "FAIL") + "  [show]  cameos spawned  ->  medusa=" + string(_m1) + " met=" + string(_m2));
+			}
+			if (global.tws_t == 1780) { tw_cameo_spawn("cv"); tw_cameo_spawn("mm"); } // a second pass as the first Medusa leaves
+			if (global.tws_t == 2200)
+			{
+				with (Enemy) { if (variable_instance_exists(id, "tw_cameo")) instance_destroy(); }
+				global.tw_cameo_room_n = 0;
+				global.tws_show_stage = 15; tws_go("show"); // -> XMAS segment (its own watchdog window)
+			}
+			exit;
+		}
+		if (global.tws_show_stage == 30)
+		{   // 12-16 "toasty" mode: the owner kept missing the corner pop while typing -> three in a row, nothing else
+			if (!tws_live() || g.room_type != "A") { global.tws_t = 0; exit; }
+			if (global.tws_t == 1)
+			{
+				global.tw_xmas_on = true; global.tw_xmas_force = 1; global.tw_splash_enabled = true; global.tw_toasty_force = true;
+				tw_toast_push("TOASTY x3", "BOTTOM RIGHT, EVERY 6 SECONDS", "info", "game");
+			}
+			if (global.tws_t == 120 || global.tws_t == 480 || global.tws_t == 840)
+			{
+				global.tw_toasty_force = true; tw_flawless_event("flawless");
+				var _hasc = false;
+				for (var _qi = 0; _qi < array_length(global.tw_splash_queue); _qi++) { var _qe = global.tw_splash_queue[_qi]; if (is_struct(_qe) && variable_struct_exists(_qe, "corner") && _qe.corner) _hasc = true; }
+				tws_log((_hasc ? "PASS" : "FAIL") + "  [toasty]  Toasty queued  ->  t=" + string(global.tws_t));
+			}
+			if (global.tws_t == 180) tws_shot("toasty_a"); // frames for the release post: bracket the corner pop
+			if (global.tws_t == 210) tws_shot("toasty_b");
+			if (global.tws_t == 240) tws_shot("toasty_c");
+			if (global.tws_t == 900) tw_sleigh_start(false); // Santa over the lit room, mid-screen 150 frames later
+			if (global.tws_t == 1050) tws_shot("sleigh");
+			if (global.tws_t == 1200) { global.tw_xmas_force = -1; tws_finish("toasty x3 done"); }
+			exit;
+		}
+		if (global.tws_show_stage == 15)
+		{   // 12-16 XMAS bundle: forced in season for the rest of the run (the game over hat too)
+			if (!tws_live() || g.room_type != "A") { global.tws_t = 0; exit; }
+			if (global.tws_t == 1)
+			{
+				global.tw_xmas_on = true; global.tw_xmas_force = 1; global.tw_points_on = false; global.tw_snow_force = true; // snow here too (not a town)
+				global.tw_cameo_room_n = 3; global.tw_cameo_timer = -1; // no timer-spawned Santa Moblin on top of the coal one (owner 12-16: "a shadow on top of the hat")
+				tw_toast_push("SHOW 5 OF 6: XMAS MODE", "SNOW, HATS, SNOWBALLS, PRESENTS", "info", "game");
+				tws_log((tw_xmas() ? "PASS" : "FAIL") + "  [show]  XMAS forced on  ->  " + string(tw_xmas()));
+			}
+			if (global.tws_t == 30)  { global.tw_sleigh_cd = 0; var _ts = tws_line("tstchatter", "!sleigh"); tws_log((string_pos("HO HO HO", _ts) > 0 ? "PASS" : "FAIL") + "  [show]  !sleigh  ->  " + _ts); }
+			if (global.tws_t == 60)  { global.tw_last_boss = "Horsehead01"; tw_vs_start(); } // the band with a hat on the boss name
+			if (global.tws_t == 180) { var _t1 = tws_line("tstchatter", "!present");      tws_log((string_pos("PRESENT", _t1) > 0 ? "PASS" : "FAIL") + "  [show]  !present 1  ->  " + _t1); }
+			if (global.tws_t == 300) { var _t2 = tws_line("tstchatter", "!present");      tws_log((string_pos("PRESENT", _t2) > 0 ? "PASS" : "FAIL") + "  [show]  !present 2  ->  " + _t2); }
+			if (global.tws_t == 420) { var _t3 = tws_line("tstchatter", "!present coal"); tws_log((string_pos("COAL", _t3) > 0 ? "PASS" : "FAIL") + "  [show]  !present coal  ->  " + _t3); }
+			if (global.tws_t == 480 || global.tws_t == 540 || global.tws_t == 600)
+			{   // three snowballs across the screen
+				var _sf = (global.pc.xScale < 0) ? -1 : 1;
+				var _sb = GameObject_create(global.pc.xl + 12 * _sf, global.pc.yt - 8, SwordBeam, 1);
+				if (instance_exists(_sb)) { _sb.xScale = _sf; if (variable_instance_exists(_sb, "hspd")) _sb.hspd = abs(_sb.hspd) * _sf; }
+				if (global.tws_t == 480) tws_log((instance_exists(_sb) && _sb.sprite == asset_get_index("spr_xmas_snowball") ? "PASS" : "FAIL") + "  [show]  snowball beam  ->  " + (instance_exists(_sb) ? sprite_get_name(_sb.sprite) : "none"));
+			}
+			if (global.tws_t == 660) tws_shot("xmas");
+			if (global.tws_t == 720) { global.tw_toasty_force = true; tw_flawless_event("flawless"); } // Toasty in a hat
+			if (global.tws_t == 1080)
+			{
+				with (Enemy) { if (variable_instance_exists(id, "tw_cameo")) instance_destroy(); }
+				tw_toast_push("SHOW 6 OF 6: DEATH JOKES", "THE DEATH PLATE, THEN THE GAME OVER LINE", "info", "game");
+			}
+			if (global.tws_t == 1200)
+			{
+				var _dj = tw_death_joke_line();
+				tw_toast_push(_dj, "", "warn", "game");
+				tws_log("PASS  [show]  death plate  ->  " + _dj);
+			}
+			if (global.tws_t == 1500)
+			{   // last life + a forced joke line: the death lands on GAME OVER
+				tw_effects_clear_all(false, false);
+				global.tw_death_joke_force = true;
+				global.pc_lives = 1;
+				g.dev_invState   = 0;
+				g.DevTools_state = global.tws_devtools0;
+				adjust_stat(-9999, 0);
+				global.pc.is_dead = true;
+				global.tws_show_stage = 2;
+				tws_go("show");
+			}
+			exit;
+		}
+		if (global.tws_show_stage == 2 && variable_global_exists("tws_go_shot") && global.tws_go_shot > 0 && instance_exists(GameOverScreen))
+		{   if (--global.tws_go_shot == 0) tws_shot("gameover");  }
+		if (global.tws_show_stage == 2)
+		{
+			if (instance_exists(GameOverScreen))
+			{
+				global.tws_show_go_t = (variable_global_exists("tws_show_go_t") ? global.tws_show_go_t : 0) + 1;
+				if (global.tws_show_go_t == 30)
+				{
+					var _l2 = "";
+					with (GameOverScreen) { _l2 = TEXT_LINE2; break; }
+					tws_log((_l2 != "RETURN OF GANON" ? "PASS" : "FAIL") + "  [show]  GAME OVER line  ->  " + _l2);
+					global.tws_go_shot = 30; // 12-16: a frame of the silhouette hat on Ganon once the screen has drawn
+				}
+				if (global.tws_show_go_t >= 420) { global.tw_death_joke_force = false; tws_finish("show"); }
+				exit;
+			}
+			// the GAME OVER screen moves on to CONTINUE/SAVE by itself after ~5 s: once it was seen, that is the end
+			if (variable_global_exists("tws_show_go_t") && global.tws_show_go_t > 0) { global.tw_death_joke_force = false; tws_finish("show"); exit; }
+			if (global.tws_t > 1500) { tws_log("FAIL  [show]  never reached GAME OVER (25 s)"); tws_finish("show"); }
+			exit;
+		}
 		break;
 
 	case "feat":
@@ -2000,6 +2169,135 @@ function Dev_TwSelftest_Step() {
 		if (global.tws_t == 150) tws_line("tstchatter", "!help mods");
 		if (global.tws_t == 190) tws_shot("help_mods");
 		if (global.tws_t == 200) { global.tw_help_timer = 0; global.tw_help_card = false; }
+		// 12-09 MK round: VS SCREEN banner (no boss on a town screen, so the banner is started by hand),
+		// the row's off switch, and the DEATH JOKES line fitting the 32-column game over screen.
+		if (global.tws_t == 205)
+		{
+			var _vs0 = global.tw_vs_screen;
+			global.tw_vs_screen = false; global.tw_vs_timer = 0; tw_vs_start();
+			tws_feat("VS SCREEN off: no banner", global.tw_vs_timer == 0, "timer=" + string(global.tw_vs_timer));
+			global.tw_vs_screen = true; tw_vs_start();
+			tws_feat("VS SCREEN on: banner up with a boss name", global.tw_vs_timer == TW_VS_FRAMES && string_length(global.tw_vs_name) > 0, "timer=" + string(global.tw_vs_timer) + " name=" + string(global.tw_vs_name));
+			global.tw_vs_screen = _vs0;
+			var _dj_ok = true, _dj_bad = "";
+			repeat (200) { var _dj = tw_death_joke_line(); if (string_length(_dj) > 30 || tw_font_clean(_dj, "") != _dj) { _dj_ok = false; _dj_bad = _dj; } }
+			tws_feat("DEATH JOKES lines fit the screen and the sprite font", _dj_ok, "bad='" + _dj_bad + "'");
+			var _k0 = global.tw_kahn; global.tw_kahn = false; global.tw_kahn_last = ""; global.tw_kahn_death_said = false;
+			tw_kahn_heckle("death");
+			tws_feat("KAHN HECKLES off: the death taunt is not spent", !global.tw_kahn_death_said && global.tw_kahn_last == "", "said=" + string(global.tw_kahn_death_said));
+			global.tw_kahn = true; global.tw_kahn_death_said = false; global.tw_kahn_last = "";
+			var _kn = 0; repeat (40) { global.tw_kahn_death_said = false; tw_kahn_heckle("death"); if (global.tw_kahn_last != "") _kn++; }
+			tws_feat("KAHN HECKLES on: a death taunt plays from the imported samples (1 in 2 roll, 40 tries)", _kn > 0 && asset_get_index(global.tw_kahn_last) >= 0, "last=" + string(global.tw_kahn_last));
+			var _kp = TW_KAHN_DEATH; for (var _ki = 0; _ki < array_length(_kp); _ki++) { var _ka = asset_get_index(_kp[_ki]); if (_ka >= 0) audio_stop_sound(_ka); }
+			global.tw_kahn_death_said = false; global.tw_kahn_last = "";
+			global.tw_kahn = _k0;
+		}
+		if (global.tws_t == 240) tws_shot("vs_banner");
+		// 12-09 CAMEO MOBS: the track-name rule, then one of each spawned by hand (the timer path needs minutes)
+		if (global.tws_t == 250)
+		{
+			var _np0 = variable_global_exists("tw_np_last") ? global.tw_np_last : "";
+			var _xs0 = global.tw_xmas_force; global.tw_xmas_force = 0; // out of season: in December a plain track picks the Santa Moblin
+			global.tw_np_last = "mus_CV3_MadForest";            var _c1 = tw_cameo_set();
+			var _met0 = variable_global_exists("tw_cameo_met") ? global.tw_cameo_met : false;
+			global.tw_cameo_met = true;
+			global.tw_np_last = "mus_Mega_Man_2_Heat_Man_Stage"; var _c2 = tw_cameo_set();
+			global.tw_cameo_met = false;                        var _c2off = tw_cameo_set();
+			global.tw_cameo_met = _met0;
+			global.tw_np_last = "mus_MK2_DeadPool";             var _c3 = tw_cameo_set();
+			global.tw_np_last = _np0; global.tw_xmas_force = _xs0;
+			tws_feat("CAMEO MOBS: Castlevania / Mega Man / other tracks pick cv / mm / nothing", _c1 == "cv" && _c2 == "mm" && _c3 == "", _c1 + " " + _c2 + " '" + _c3 + "'");
+			tws_feat("CAMEO MOBS: cameo_met=0 parks the Met (a Mega Man track picks nothing); default is on (owner 12-16)", _c2off == "" && _met0, "'" + _c2off + "' default=" + string(_met0));
+			var _m1 = tw_cameo_spawn("cv"), _m2 = tw_cameo_spawn("mm");
+			tws_feat("CAMEO MOBS: a Medusa Head is a Ra and a Met is an Octorok, both with the cameo draw",
+			         instance_exists(_m1) && _m1.object_index == Ra__A && _m1.tw_cameo == "medusa" && instance_exists(_m2) && _m2.object_index == Octorok01 && _m2.tw_cameo == "met"
+			         && asset_get_index("spr_cameo_medusa1") >= 0 && asset_get_index("spr_cameo_met3") >= 0, "m1=" + string(_m1) + " m2=" + string(_m2));
+			global.tw_cameo_room_n = 0;
+		}
+		if (global.tws_t == 285) tws_shot("cameo_mobs");
+		if (global.tws_t == 290) { with (Enemy) { if (variable_instance_exists(id, "tw_cameo")) instance_destroy(); } }
+		// 12-16 XMAS bundle: the gate, !present (an item and the coal Moblin), the snowball beam, the sprites
+		if (global.tws_t == 292)
+		{
+			var _xf0 = global.tw_xmas_force, _xo0 = global.tw_xmas_on, _xp0 = global.tw_points_on; global.tw_points_on = false;
+			global.tw_xmas_on = true; global.tw_xmas_force = 0; var _x0 = tw_xmas(); global.tw_xmas_force = 1; var _x1 = tw_xmas(); global.tw_xmas_on = false; var _x2 = tw_xmas();
+			tws_feat("XMAS: xmas_force=0 is off, =1 is on, the XMAS MODE row off wins", !_x0 && _x1 && !_x2, string(_x0) + " " + string(_x1) + " " + string(_x2));
+			global.tw_xmas_on = true; global.tw_xmas_force = 0;
+			var _tx = tws_line("tstchatter", "!present");
+			tws_feat("!present outside the season is refused", string_pos("only at Christmas", _tx) > 0, _tx);
+			global.tw_xmas_force = 1;
+			var _tp = tws_line("tstchatter", "!present");
+			var _pn = 0; with (all) { if (variable_instance_exists(id, "tw_present") && tw_present > 0) _pn++; }
+			tws_feat("!present in season drops a wrapped box (an item or the coal Moblin under the present draw)", _pn >= 1 && string_pos("PRESENT", _tp) > 0, _tp + "  boxes=" + string(_pn));
+			var _tc = tws_line("tstchatter", "!present coal");
+			var _sm = noone; with (MoblA) { if (variable_instance_exists(id, "tw_cameo") && tw_cameo == "santa") _sm = id; }
+			tws_feat("!present coal spawns a Santa Moblin (a Moblin with the hat draw)", _sm != noone && string_pos("COAL", _tc) > 0, _tc);
+			global.tws_santa = _sm;
+			var _sb = GameObject_create(global.pc.xl, global.pc.yt - 8, SwordBeam, 1);
+			tws_feat("XMAS: a sword beam is a snowball", instance_exists(_sb) && _sb.sprite == asset_get_index("spr_xmas_snowball"), "spr=" + (instance_exists(_sb) ? sprite_get_name(_sb.sprite) : "none"));
+			if (instance_exists(_sb)) instance_destroy(_sb);
+			tws_feat("XMAS: hat / snowball / present sprites are in the build", asset_get_index("spr_xmas_hat") >= 0 && asset_get_index("spr_xmas_snowball") >= 0 && asset_get_index("spr_xmas_present") >= 0, "");
+			tws_feat("XMAS: Christmas track list built (mus_Xmas_*)", ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_size(global.dl_Xmas_MUSIC) > 0, "tracks=" + string(ds_list_size(global.dl_Xmas_MUSIC)));
+			global.tw_points_on = _xp0;
+		}
+		if (global.tws_t == 296) tws_shot("xmas_present");
+		if (global.tws_t == 297 && variable_global_exists("tws_santa") && instance_exists(global.tws_santa))
+		{
+			var _sg = global.tws_santa, _sgs = "";
+			with (_sg) { _sgs = "drawX=" + string(drawX) + " drawY=" + string(drawY) + " yt=" + string(yt) + " spr=" + (sprite_exists(sprite) ? sprite_get_name(sprite) : "none") + " w,h=" + string(sprite_get_width(sprite)) + "," + string(sprite_get_height(sprite)) + " off=" + string(sprite_get_xoffset(sprite)) + "," + string(sprite_get_yoffset(sprite)) + " sc=" + string(xScale) + "," + string(yScale) + " scr_draw_is_present=" + string(scr_draw == tw_present_draw); }
+			tws_log("   santa geometry: " + _sgs);
+			tws_feat("!present coal: the present draw survived the init frame (per-frame re-apply)", _sg.scr_draw == tw_present_draw, _sgs);
+			tws_feat("!present coal: the wrapped Moblin is held (no walk, no spear: behavior 0, timer > 0, hspd 0)", _sg.behavior == 0 && _sg.timer > 0 && _sg.hspd == 0, "behavior=" + string(_sg.behavior) + " timer=" + string(_sg.timer) + " hspd=" + string(_sg.hspd));
+			_sg.tw_present = 0; // open the box now: the next frames show the Santa Moblin itself
+			with (all) { if (variable_instance_exists(id, "tw_present") && id != _sg) instance_destroy(); } // only the Moblin stays for the frame
+		}
+		if (global.tws_t == 298 + 60) tws_shot("santa_moblin");
+		if (global.tws_t == 328)
+		{   // 12-16 Santa's sleigh
+			global.tw_sleigh_cd = 0; global.tw_sleigh_p = -1; global.tw_sleigh_timer = 99999;
+			global.tws_po_sleigh = global.tw_points_on; global.tw_points_on = false;
+			tws_feat("SLEIGH: sprites exist (spr_xmas_sleigh1/2)", asset_get_index("spr_xmas_sleigh1") >= 0 && asset_get_index("spr_xmas_sleigh2") >= 0, "");
+			var _sl1 = tws_line("tstchatter", "!sleigh");
+			tws_feat("!sleigh starts a pass (HO HO HO toast, sleigh on screen)", string_pos("HO HO HO", _sl1) > 0 && global.tw_sleigh_p >= 0, _sl1);
+			var _sl2 = tws_line("tstchatter", "!santa");
+			tws_feat("!santa while it is overhead is refused", string_pos("already", _sl2) > 0, _sl2);
+			var _xf = global.tw_xmas_force; global.tw_xmas_force = 0;
+			var _sl3 = tws_line("tstchatter", "!hohoho");
+			tws_feat("!hohoho out of season is refused", string_pos("Christmas", _sl3) > 0, _sl3);
+			global.tw_xmas_force = _xf;
+			global.tw_sleigh_p = 0.5; global.tw_sleigh_gift = true; global.tw_sleigh_dropped = false; // the drop lands next frame
+		}
+		if (global.tws_t == 335)
+		{   // Codex 12-16 fixes
+			var _sg1 = tws_line("tstchatter", "!song");
+			tws_feat("!song (documented alias of !np) answers", string_pos("needs", _sg1) == 0 && string_pos("did you mean", _sg1) == 0 && _sg1 != "", _sg1);
+			var _vs0 = global.tw_vs_mode; global.tw_vs_mode = true;
+			var _sg2 = tws_line("tstchatter", "!spell life");
+			tws_feat("VS CHAT blocks !spell life (Codex: the gate ran before the spell translation)", string_pos("BLOCKED", _sg2) > 0, _sg2);
+			global.tw_vs_mode = _vs0;
+		}
+		if (global.tws_t == 330)
+		{
+			var _np = 0; with (all) { if (variable_instance_exists(id, "tw_present") && tw_present > 0) _np++; }
+			tws_feat("SLEIGH: a gift pass drops one present over Link", _np >= 1 && global.tw_sleigh_dropped, "boxes=" + string(_np));
+			tws_shot("sleigh");
+		}
+		if (global.tws_t == 340) { global.tw_sleigh_p = -1; global.tw_sleigh_cd = 0; global.tw_sleigh_timer = (150 + irandom(150)) * 60; global.tw_points_on = global.tws_po_sleigh; }
+		if (global.tws_t == 298)
+		{   // Codex review 12-16: !toasty = a forced Toasty on the FLAWLESS path (it returned before the enqueue since 11-20)
+			var _se0 = global.tw_splash_enabled; global.tw_splash_enabled = true;
+			global.tw_splash_queue = []; global.tw_toasty_force = true; tw_flawless_event("flawless");
+			var _hasc = false;
+			for (var _qi = 0; _qi < array_length(global.tw_splash_queue); _qi++) { var _qe = global.tw_splash_queue[_qi]; if (is_struct(_qe) && variable_struct_exists(_qe, "corner") && _qe.corner) _hasc = true; }
+			tws_feat("!toasty: a forced Toasty rides the FLAWLESS splash (corner pop queued)", _hasc, "queue=" + string(array_length(global.tw_splash_queue)));
+			global.tw_splash_queue = []; global.tw_splash_spr = -1; global.tw_splash_wait = 0; global.tw_toasty_force = false; global.tw_splash_enabled = _se0;
+			var _kp2 = ["snd_mk2_flawless"]; for (var _ki2 = 0; _ki2 < array_length(_kp2); _ki2++) { var _ka2 = asset_get_index(_kp2[_ki2]); if (_ka2 >= 0) audio_stop_sound(_ka2); }
+		}
+		if (global.tws_t == 299 + 60)
+		{
+			with (all) { if (variable_instance_exists(id, "tw_present")) instance_destroy(); }
+			global.tw_xmas_force = -1; global.tw_xmas_on = true; // back to the calendar for the rest of the run
+		}
 		// 10-14 fun round: !bet / !bounty / !babality through the real chat entry (no boss on a town screen)
 		if (global.tws_t == 300)
 		{
@@ -2123,6 +2421,18 @@ function Dev_TwSelftest_Step() {
 			tws_line("tstchatter", "!spawn goriya");
 			global.tw_last_hurter = _lh; global.tw_last_hurter_t = _lht; global.tw_last_hurt_verb = _lhv;
 		}
+		if (global.tws_t == 702)
+		{   // owner 12-16: "beef mobs suffer the same thing" (bilinear smear at 1.5x) -> a beefed Moblin next to Link, one frame for the eye
+			var _bf = (global.pc.xScale < 0) ? -1 : 1;
+			global.tws_beef_mob = GameObject_create(clamp(global.pc.xl + 56 * _bf, 16, g.rm_w - 32), global.pc.yt, MoblA, 1);
+			if (instance_exists(global.tws_beef_mob)) { global.tws_beef_mob.behavior = 0; global.tws_beef_mob.timer = 60; global.tws_beef_mob.hspd = 0; }
+			var _lh0 = variable_global_exists("tw_last_hurter") ? global.tw_last_hurter : ""; // beef is a hurter verb; the vote check at 720 reads the last one
+			twitch_apply("beef", "", "tstfeat", 0);
+			global.tw_last_hurter = _lh0;
+			tws_feat("!beef on for the frame (1.5x enemy draw, nearest sampling)", variable_global_exists("tw_beef") && global.tw_beef && instance_exists(global.tws_beef_mob), "");
+		}
+		if (global.tws_t == 709) tws_shot("beef");
+		if (global.tws_t == 710) { if (instance_exists(global.tws_beef_mob)) instance_destroy(global.tws_beef_mob); tw_effects_clear_all(false, false); }
 		if (global.tws_t == 712)
 		{
 			global.tw_points_on = false;
@@ -2177,7 +2487,7 @@ function Dev_TwSelftest_Step() {
 			var _mi = Audio.mus_rm_inst;
 			if (_mi > 0 && audio_is_playing(_mi)) tws_feat("FAST MUSIC off puts the pitch back mid-!speed", abs(audio_sound_get_pitch(_mi) - 1) < 0.01, "pitch=" + string(audio_sound_get_pitch(_mi)));
 			global.tw_fast_music = true;
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 		}
 		if (global.tws_t == 490)
 		{
@@ -2201,7 +2511,7 @@ function Dev_TwSelftest_Step() {
 			global.tw_points_dirty = global.tws_feat0.dirty;
 			global.tw_points_on    = false;
 			global.tw_last_hurter  = "";
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 			if (global.tw_selftest_mode == "feat") { tws_finish("feat only"); exit; }
 			tws_go("zone_start");
 		}
@@ -2249,7 +2559,7 @@ function Dev_TwSelftest_Step() {
 			g.cutscene = _ecut;
 			var _ebalq = tw_points_get("tstrich");
 			var _eqn   = array_length(global.tw_swarm_queue);
-			tw_effects_clear_all(true);
+			tw_effects_clear_all(true, false);
 			tws_feat("a queued !swarm wiped by a death is refunded", _eqn == 1 && _ebalq < 100 && tw_points_get("tstrich") == _ebalq + 25 && array_length(global.tw_swarm_queue) == 0,
 			         "queued=" + string(_eqn) + "  balance after paying " + string(_ebalq) + " -> after the wipe " + string(tw_points_get("tstrich")) + "   " + _et);
 
@@ -2278,7 +2588,7 @@ function Dev_TwSelftest_Step() {
 		case 1:
 			if (global.tws_et < 40) break;
 			tws_shot("ice20_strip");
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 			global.tw_effects_hud = global.tws_edge0.hud;
 			tws_stage(2);
 			break;
@@ -2372,7 +2682,7 @@ function Dev_TwSelftest_Step() {
 
 		case 50:
 			if (!tws_live()) { global.tws_et = 0; break; }
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 			if (!tws_warp("_PalcA_01")) { tws_log("FAIL  [edge]  !challenge test: no exit found for _PalcA_01"); tws_stage(3); break; }
 			tws_stage(51);
 			break;
@@ -2430,7 +2740,7 @@ function Dev_TwSelftest_Step() {
 			if (global.tws_et < 120) break;
 			tws_feat("!challenge ends when the palace is left", g.dungeon_num <= 0 && !global.tw_challenge && !global.tw_flip && array_length(global.tw_active) == 0,
 			         "now in " + g.rm_name + "  challenge=" + string(global.tw_challenge) + " flip=" + string(global.tw_flip) + " active=" + string(array_length(global.tw_active)));
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 			tws_stage(3);
 			break;
 
@@ -2535,7 +2845,7 @@ function Dev_TwSelftest_Step() {
 			// (it only rides through the death and next-life screens), or the flip would follow
 			// the player to the continue screen and the title
 			if (!tws_live()) { global.tws_et = 0; break; }
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 			if (!tws_warp("_PalcA_01")) tws_log("   (no exit found for _PalcA_01: the last-life test runs here, without the challenge)");
 			tws_stage(6);
 			break;
@@ -2669,7 +2979,7 @@ function Dev_TwSelftest_Step() {
 			global.tws_cases = _mk;
 		}
 		global.tws_ci         = 0;
-		tw_effects_clear_all(false);
+		tw_effects_clear_all(false, false);
 		if (_z[1] == "")
 		{
 			tws_log("---- zone " + _z[0] + " (" + g.rm_name + "), " + string(array_length(global.tws_cases)) + " verbs");
@@ -2700,7 +3010,7 @@ function Dev_TwSelftest_Step() {
 	case "prep":
 		if (global.tws_t == 1)
 		{
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 			global.tw_swarm_queue    = [];
 			global.tw_help_timer     = 0;
 			global.tw_toast          = "";
@@ -3040,7 +3350,7 @@ function Dev_TwSelftest_Step() {
 		{   // run 3 ran this on the OVERWORLD, where is_dead does nothing: Link never died and
 			// the check was meaningless. Go to a side-scroll room first.
 			if (!tws_live()) exit;
-			tw_effects_clear_all(false);
+			tw_effects_clear_all(false, false);
 			global.tws_zone_label = "death";
 			tws_warp("_WestA_0A");
 			global.tws_death_stage = 10;

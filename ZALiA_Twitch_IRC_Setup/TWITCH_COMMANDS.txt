@@ -1,39 +1,44 @@
 ZALiA - Twitch IRC chat commands
 =================================
 Type these in the streamer's Twitch chat once TWITCH IRC is connected.
-Syntax:  !verb [arg]      Aliases in (brackets). Typos get a "did you mean" hint.
-Timed effects last the streamer's EFFECT LENGTH setting (5-60 s, default 5) unless
+Syntax: !verb [optional] <required>; n = amount, s = seconds. Aliases in (brackets).
+Timed effects use EFFECT LENGTH (menu 5-60 s; file effect_secs=1-60; default 5) unless
 noted. Most timed verbs take a number of SECONDS:  !slow 20   (capped at 60).
 With no number, a few pick their own length: !speed 10 s, !root 7-12 s (random),
 !confuse and !disorient 10-30 s (random), !stasis 3 s, !challenge the whole palace.
-A shared cooldown throttles all of chat, and each chatter also has their own
-(30 s by default, user_cooldown= in twitch_config.txt). When the POINTS ECONOMY is
-on, most verbs have a price and !points shows your balance; the broadcaster is free.
+Chat commands share a cooldown (10 s default, free commands too); each chatter also has their own
+(30 s by default; user_cooldown=1800 frames, range 0-7200). When POINTS ECONOMY is
+on AND COMMAND PRICES (cmd_prices=1) is on, listed prices apply; otherwise command fees are off. !points shows your
+balance; the broadcaster is free.
 (Free for everyone: !help !points !top !kills !song !version !suggest !link !vote,
 the joke plates and the Rocket League plates.)
 Every verb also works with a z2 prefix (!z2bet !z2points !z2top ...) for channels where a chat bot
 such as StreamElements answers the plain name first.
 The EFFECT TIMERS row on the TWITCH OPTIONS page shows what is running, top-right.
-!help in chat puts a one-screen cheat sheet on stream; !help hurt (or chaos,
+!help normally shows a pinned-list reminder; with HELP CARD on (help_card=1), !help hurt (or chaos,
 mobs, fun, rl, mods) shows one page with what each verb does. Points are ON
-by default; the POINTS ECONOMY row turns them off.
+by default; the POINTS ECONOMY row turns them off. No points: points=0; free commands with bets kept: points=1,
+cmd_prices=0.
 
 HELP THE RUNNER
   !heal [n]          full HP, or n quarter-boxes        !mp [n]     full MP, or n points
   !refill (!fairy !fary)  full HP + MP                        !1up        +1 life
   !invuln [s]        invincible for the effect length    !link (!unchicken)  end a chat chicken early
-  !protect  !reflect !jump  !life  !fire  !thunder  !enigma  !summon
-                     cast that spell for real; lasts until the screen changes  -- also  !spell <name>
+  !protect (less hit damage)  !reflect (stronger shield)  !jump (higher jumps)  !life (heal)
+                     !fire (sword fireballs)  !thunder (strike vulnerable foes)  !enigma (transform vulnerable foes)
+                     !summon (Ganon ritual; blood bottle needed). Buffs last this screen; instant spells act once.
+                     Also !spell <name>
 
 HURT THE RUNNER
-  !hurt [n]          chip damage: n quarter-boxes (1-8), never lethal (stops at 1 HP)
-  !drain [n]         drain magic
+  !hurt [n]          remove n quarter-heart boxes (default 2, range 1-8); stops at 1 HP
+  !drain [n]         remove n magic points (32 = 1 box; default 16, max 128)
   !poison            slow lethal HP drip (can be healed through)  [timed]
-  !curse             slow NON-lethal HP drip (stops at 1 HP)      [timed]
-  !attrition (!bleed !hunger)  life drips away, never kills         [timed]
+  !curse             lose 1 HP per second, stops at 1 HP; gentler than !attrition  [timed]
+  !attrition (!bleed !hunger)  lose 6 HP per second, stops at a quarter-heart box  [timed]
   !tax [pct]         (!xp !taxes) take 10% of your XP, or pct% (1-50)
   !dmgup (!doubledamage)  every hit on Link does double damage      [timed]
-  !steal (!rob !thief !pickpocket)  borrow one of your items         [timed]
+  !steal [item] (!rob !thief !pickpocket)  temporarily remove a held item; names work, e.g. !steal boots;
+                     unavailable/omitted name picks randomly  [timed]
   !catslap [n]       three slaps that knock Link around, no damage  (Tangia "Cat Slap")
                      n = frames to wait before the first slap (60 = 1 s, max 300); always 3 slaps
   !rust              the sword hits two attack levels lower (HUD level unchanged)   [timed]
@@ -44,21 +49,22 @@ HURT THE RUNNER
 
 CHAOS / SCREEN (all timed)
   !speed [s]  !slow        fast / marsh-slow legs
-  !shrink (!tiny !small)   !grow (!huge)
+  !shrink [s] (!tiny !small)  Link at 60% size    !grow [s] (!huge)  Link at 150% size
   !flip                    mirror the screen           !confuse   swap LEFT/RIGHT
   !disorient               confuse + swap UP/DOWN      !party     disco + flip
   !disco  !shake  !dark    color cycle / screen shake / darken the room. !dark only works in
                            rooms that have a dark version; anywhere else it waits for the next one
   !ice (!icefloor)         the floor is ice            !moon      quarter gravity
   !root                    can't walk or jump (can still swing)
-  !stasis [s] (!hold !freezelink)  freeze Link in place, 3 s default, max 10
+  !stasis [s] (!hold !freezelink)  pin Link in place, even mid-air; can still swing; 3 s default, max 10
   !deny <what> [s]         lock a move: spell / jump / stab / crouchstab / downstab /
-                           upstab / all.    !undeny [what]  (or  !deny <what> off)  lifts it
+                           upstab / all (walking stays enabled). !undeny clears all; !undeny <what> or !deny <what>
+                           off clears one
   !ghost (!invis)          enemies on screen turn nearly invisible
-  !flashbang (!flash)      one white flash; every non-boss enemy on screen takes the smite hit
+  !flashbang (!flash)      !smite + one white flash: kill on-screen non-boss enemies
 
 MOBS / DUNGEON MASTER
-  !spawn <enemy> [n]  spawn n (max 6) of the whole free-standing roster (since 2.1.10):
+  !spawn <enemy> [n]  spawn n enemies beside Link (default 1, max 6; side-scroll screens only). Enemy names:
                       daira moblin grunt goriya zora stalfos stalfoon bat atta myu bot aneru
                       aruroda bagin blooby boon bubble capper deeler doomknocker fokka fokkeru
                       gellzem geru rockgeru girubokku guma ironknuckle lowder magnot mago mau
@@ -89,19 +95,25 @@ MOBS / DUNGEON MASTER
   !freeze (!stun)     freeze on-screen non-boss mobs [timed]
   !smite (!clearscreen)  kill all on-screen non-boss mobs
   !crush (!drop !block)  a palace block falls from above Link (palaces only)
-  !arise (!chicken !cucco)  turn Link into a CHICKEN [timed]  (needs CUCCO mode on that save)
+  !arise (!chicken !cucco !cuco)  turn Link into a CHICKEN [timed]  (needs CUCCO mode on that save)
   !reshuffle (!reroll)   re-roll the seed's enemy randomizer mid-run (rando saves)
   !challenge (!nomercy)  flipped screen + 4 hearts max + no helpful verbs until you leave the palace
                          (a death does not end it; a game over does)
 
 FUN / META
   !music <track>      play a jukebox track (part of the name is enough); !music alone shuffles.
-                      Timed: the room's own music comes back when the effect length runs out
-  !song (!np !nowplaying !track)   what's playing
-  !meth               moon + jump + speed          !quantumentangle [s] (!qe)  one random effect, 3 s unless you give seconds
+                      One song: the room's own music returns after one pass through the requested track
+  !song (!np !nowplaying !track !z2song)   what's playing
+  !meth               quarter gravity + higher jumps + fast legs
+  !quantumentangle [s] (!qe)  random shake/disco/moon/shrink/grow; 3 s default, max 60
   !toasty             the FLAWLESS splash with the Toasty pop guaranteed (30 points; refused if TOASTY is off)
+  !present [coal] (!gift !presents)  CHRISTMAS ONLY (XMAS MODE row): a wrapped box drops in front of Link and opens into a
+                      P-bag, a magic jar, a fairy or an extra life. Normally 1 in 4 is coal: a Santa Moblin
+                      (present_coal_1in=, range 0-50, 0 disables random coal); !present coal guarantees coal.
+  !sleigh (!santa !hohoho)  CHRISTMAS ONLY: Santa's sleigh crosses the sky and drops one present over Link (60 s cooldown).
   !fatality  !friendship  !flawless  !finisher  !babality
-                      fire the MK2 splash (no gameplay effect; !babality = jingle + baby Link)
+                      MK2 banners + voice; !finisher picks a random finisher; !flawless shows the intro only;
+                      !babality adds a jingle and shrinks Link for 3 s
   !trickortreat       Halloween week only (Oct 24-31): heads = full HP + MP, tails = -2 hearts and
                       3 Bubble skulls at the door. One knock per chatter per 5 min
   !haunt              20 s of !dark + !ghost, 3 skulls, Castlevania boss track. Any day; free during
@@ -116,19 +128,38 @@ FUN / META
                       Pays 2x / 5x / 3x.  e.g. !bet flawless 50
   !bounty <enemy> <n> (5-100) 2x back when the runner next kills that enemy. Any !spawn name.
                       Needs POINTS on and the BOUNTIES row (off by default)
-  !help (!cmds)       cheat sheet on stream        !version (!ver !build)  build info
+  !help (!cmds)       pinned-list reminder; cheat sheet if HELP CARD is on (help_card=1, default off)
+  !version (!ver !build)  build info
   !donothing  !rip  !blip  !coincidence  !getfed   just toasts
 
 MODS AND THE BROADCASTER
   !ignore <name>      (!mute) that chatter is muted for the whole system: no commands,
                       no votes, no points. Survives a restart (ignored.txt).
   !unignore <name>    (!unmute) let them play again
-  Mods skip both cooldowns (the MODS SKIP COOLDOWN row, mod_bypass= in twitch_config.txt).
+  Mods + broadcaster skip shared/chatter cooldowns when MODS SKIP COOLDOWN is on (default on; mod_bypass= in
+  twitch_config.txt); off applies both. !flute and !prison keep their own 10 min timers.
 
-STREAMER SWITCHES (Options > Twitch options > Chat extras)
-  NO MERCY    on/off (challenge=)  off = !challenge is refused, and a running one ends. With
+STREAMER SWITCHES (Options > Twitch options > Chat extras): file booleans use 0=OFF or 1=ON, never on/off/true/false.
+  NO MERCY    on/off (challenge=, default on)  off = !challenge is refused, and a running one ends. With
               INFINITE LIVES on, a challenge only ends when you leave the palace.
-  FAST MUSIC  on/off (fast_music=) the music plays faster while !speed or !meth is on you.
+  FAST MUSIC  on/off (fast_music=, default on) faster music during !speed, !meth and the last !prison wave; off
+              restores normal music speed.
+  KAHN HECKLES  on/off (kahn=, default on) sparse boss-hit/death voice taunts; off prevents new taunts. Up to two hit
+              taunts plus one death taunt per fight.
+  VS SCREEN  on/off (vs_screen=, default on) a LINK VS BOSS banner when a boss shows up; off prevents new banners.
+  DEATH JOKES  on/off (death_jokes=, default on) off uses RETURN OF GANON on the next game over and stops new random
+              death gag plates.
+  CAMEO MOBS  on/off (cameo=, default on) off stops new guest mobs, including Santa Moblins; existing guests stay. On:
+              a Medusa Head on Castlevania tracks,
+              a Met on Mega Man tracks. A few per room, never in towns or at bosses.
+              cameo_met=0/1 (config file only, default 1): 0 parks the Met half; Medusa Heads are
+              not affected.
+  XMAS MODE   on/off (xmas=, default on) active Dec 1 to Jan 6: snow, Santa hats, a snowball sword beam, Christmas
+              music in
+              towns and on the overworld, Santa Moblins, Santa's sleigh now and then (santa_sleigh=0 parks it),
+              and chat !present !sleigh. xmas_force=1 in the config file
+              overrides the dates (-1 = calendar/default; 0 = never). Off hides snow/hats, blocks new holiday
+              beams/mobs/sleighs/!present/!sleigh and holiday music selection; existing objects/current music stay.
 
 ROCKET LEAGUE QUICK CHAT (plates only, always free; needs the ROCKET LEAGUE row on)
   !niceshot  !whatasave  !calculated  !savage  !closeone  !okay  !faking

@@ -118,6 +118,26 @@ function OptionsMenu_Draw_ChatX() {
 	        _text = (!variable_global_exists("tw_fast_music") || global.tw_fast_music) ? _ON : _OFF;
 	    break;
 
+	    case ChatX.KAHN:
+	        _text = (!variable_global_exists("tw_kahn") || global.tw_kahn) ? _ON : _OFF;
+	    break;
+
+	    case ChatX.VSSCREEN:
+	        _text = (!variable_global_exists("tw_vs_screen") || global.tw_vs_screen) ? _ON : _OFF;
+	    break;
+
+	    case ChatX.DEATHJOKES:
+	        _text = (!variable_global_exists("tw_death_jokes") || global.tw_death_jokes) ? _ON : _OFF;
+	    break;
+
+	    case ChatX.CAMEO:
+	        _text = (!variable_global_exists("tw_cameo") || global.tw_cameo) ? _ON : _OFF;
+	    break;
+
+	    case ChatX.XMAS:
+	        _text = (!variable_global_exists("tw_xmas_on") || global.tw_xmas_on) ? _ON : _OFF;
+	    break;
+
 	    }//switch(_enum)
 
 	    if (_text != 0)

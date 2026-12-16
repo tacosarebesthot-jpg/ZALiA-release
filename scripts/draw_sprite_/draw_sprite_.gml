@@ -35,7 +35,10 @@ function draw_sprite_() {
 		var _gal = (argument_count > 8) ? argument[8] : 1;
 		if (_gh) _gal = min(_gal, 0.12);
 		var _gro = (argument_count > 9) ? argument[9] : 0;
+		var _gtf = gpu_get_tex_filter();
+		if (_bf) gpu_set_tex_filter(false); // owner 12-16: bilinear sampling at 1.5x blurred the palette colours (same fix as Link's grow/shrink)
 		draw_sprite_ext(argument[0], argument[1], argument[2], argument[3], _gxs, _gys, _gro, _gco, _gal);
+		gpu_set_tex_filter(_gtf);
 		if (_gp && _gp < global.palette_image_w) pal_swap_reset();
 		exit;
 	}

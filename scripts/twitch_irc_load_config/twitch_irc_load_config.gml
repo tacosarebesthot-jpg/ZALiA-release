@@ -115,6 +115,15 @@ function twitch_irc_load_config() {
 			case "bounty":         global.tw_bounty_on       = (tw_num(_val, 0) != 0); break;
 			case "challenge": case "nomercy": global.tw_challenge_on = (tw_num(_val, 1) != 0); break; // NO MERCY row, Lane 11-06
 			case "fast_music": case "fastmusic": global.tw_fast_music = (tw_num(_val, 1) != 0); break; // FAST MUSIC row, 11-08
+			case "kahn":           global.tw_kahn        = (tw_num(_val, 1) != 0); break; // 12-09 MK round
+			case "vs_screen": case "vsscreen":     global.tw_vs_screen   = (tw_num(_val, 1) != 0); break;
+			case "death_jokes": case "deathjokes": global.tw_death_jokes = (tw_num(_val, 1) != 0); break;
+			case "cameo": case "cameos":           global.tw_cameo       = (tw_num(_val, 1) != 0); break;
+			case "xmas": case "christmas":        global.tw_xmas_on     = (tw_num(_val, 1) != 0); break; // 12-16 XMAS MODE row
+			case "santa_sleigh": case "sleigh":    global.tw_sleigh_on   = (tw_num(_val, 1) != 0); break; // 12-16: 0 parks Santa's sleigh
+			case "xmas_force":                     global.tw_xmas_force  = tw_num(_val, -1); break;        // 1 on any day, 0 off, else Dec 1 - Jan 6
+			case "present_coal_1in": case "coal":  global.tw_present_coal_1in = clamp(floor(tw_num(_val, 4)), 0, 50); break;
+			case "cameo_met": case "met":          global.tw_cameo_met   = (tw_num(_val, 1) != 0); break; // 12-16: Met on by default (owner saw it), 0 parks it
 			case "babality":       global.tw_babality_pct    = clamp(floor(tw_num(_val, 15)), 0, 100); break;
 			// tls=1: the token crosses the wire inside TLS (wss://irc-ws.chat.twitch.tv:443). Still
 			// opt-in; plaintext 6667 is the default. Checked 2026-10-01 on LTS 2026: the WebSocket
@@ -270,13 +279,15 @@ function tw_verb_all() {
 		"fire","thunder","thun","enigma","spel","jump","life","summon","summ",
 		"ice","icefloor","moon","root","deny","undeny",
 		"poison","catslap","flashbang","suggest","steal","rob","thief","pickpocket",
-		"fatality","friendship","flawless","finisher","babality","toasty","np","nowplaying","track",
+		"fatality","friendship","flawless","finisher","babality","toasty","np","nowplaying","track","song","z2song","cuco", // Codex 12-16: !song was documented but dead, !cuco priced but dead
 		"link","unchicken","donothing","rip","blip","coincidence","getfed",
 		"tax","dmgup","attrition","meth","quantumentangle","help","challenge","disorient",
 		"stasis","points","pts","bal","ghost","crush",
 		"slimed","rust","adhd", // 10-24 chat !suggest round (asm0deus), approved by the owner 10-28
 		"trickortreat","haunt", // Halloween week 2026
 		"beef", // Lane 10-24 / 10-28: beefed-up mobs
+		"present","gift","presents", // 12-16 XMAS
+		"sleigh","santa","hohoho", // 12-16 XMAS: Santa's sleigh
 		"ambush", // owner 11-06/11-08: overworld blobs hunt Link
 		"prison", // Lane 11-09: locked room, 3 waves
 		"flute", // Lane 11-09: warp to a visited town

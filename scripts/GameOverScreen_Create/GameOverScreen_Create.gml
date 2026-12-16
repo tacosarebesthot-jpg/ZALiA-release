@@ -13,6 +13,10 @@ function GameOverScreen_Create() {
 
 	TEXT_LINE1 =    "GAME  OVER";
 	TEXT_LINE2 = "RETURN OF GANON";
+	// DEATH JOKES (12-09, owner): 2 in 3 game overs swap the second line for a gag. Off = the original.
+	if (variable_global_exists("tw_death_jokes") && global.tw_death_jokes
+	&& (irandom(2) != 0 || (variable_global_exists("tw_death_joke_force") && global.tw_death_joke_force))) // force: selftest "show" (12-16)
+	{   TEXT_LINE2 = tw_death_joke_line();  }
 
 	LINE1_X = viewXC() - ((string_length(TEXT_LINE1)<<3)>>1);
 	LINE2_X = viewXC() - ((string_length(TEXT_LINE2)<<3)>>1);

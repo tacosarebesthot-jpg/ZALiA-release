@@ -26,6 +26,11 @@ function PC_draw() {
     
 	    var _x,_y, _x1,_y1;
 	    var _SURF = surface_create(Draw_surface_size,Draw_surface_size);
+	    // owner 12-16: "colour blow-out when shrinking / growing Link" -- the project default is bilinear texture sampling
+	    // (interpolate pixels), invisible at 1x but at 1.5x / 0.6x the sprite texels blend and the palette shader gets colours
+	    // that are in no palette. Nearest sampling while Link is scaled; the display mode's own present is untouched.
+	    var _tf0 = gpu_get_tex_filter();
+	    if (tw_scale_mul != 1) gpu_set_tex_filter(false);
 	    surface_set_target(_SURF);
 	    draw_clear_alpha(c_black,0);
     
@@ -83,6 +88,7 @@ function PC_draw() {
 	    }
     
 	    surface_reset_target();
+	    gpu_set_tex_filter(_tf0);
     
     
     

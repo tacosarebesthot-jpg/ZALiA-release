@@ -44,6 +44,11 @@ function Surface_Draw_GUI_End() {
 	        draw_set_colour(c_black);  draw_text(_vt_gw - 7, _vt_gh - 31, "HAPPY HALLOWEEN");
 	        draw_set_colour(c_orange); draw_text(_vt_gw - 8, _vt_gh - 32, "HAPPY HALLOWEEN");
 	    }
+	    else if (tw_xmas()) // 12-16
+	    {
+	        draw_set_colour(c_black); draw_text(_vt_gw - 7, _vt_gh - 31, "MERRY CHRISTMAS");
+	        draw_set_colour(c_red);   draw_text(_vt_gw - 8, _vt_gh - 32, "MERRY CHRISTMAS");
+	    }
 	    draw_set_font(_vt_pf); draw_set_halign(_vt_ph); draw_set_colour(_vt_pc);
 	}
 
@@ -697,9 +702,12 @@ function Surface_Draw_GUI_End() {
 		draw_set_alpha(_fb_pa); draw_set_colour(_fb_pc);
 	}
 
+	tw_xmas_snow_draw(); // XMAS snowfall under the toasts (12-16)
+	tw_sleigh_draw();    // Santa's sleigh over the snow (12-16)
 	tw_toast_draw();
 	tw_help_draw();      // !help card (round 10c)
 	tw_effects_draw();   // EFFECT TIMERS strip + !vote tally, top-right (09-30 review)
+	tw_vs_draw();        // VS SCREEN banner at a boss (12-09)
 
 	// DRAW ORDER (owner 09-27: "I can't see if the MK stuff works ... it's covered by the
 	// help menu thing"): the toasts + !help card used to paint AFTER the splash, i.e. on top
@@ -732,6 +740,9 @@ function Surface_Draw_GUI_End() {
 			// arcade forden_peek: 6 frames in at 8 px, 32 hold, 16 out (54.7 Hz) -> 7 / 35 / 18 at 60
 			var _k   = min(1, _el / 7, global.tw_splash_dur / 18);  // 0..1 in, 1 hold, 1..0 out
 			draw_sprite_ext(global.tw_splash_spr, _sp_f, _sp_gw - _tw * _k, _sp_gh - _th, _tk, _tk, 0, c_white, 1);
+			// 12-16 XMAS: Santa hat on Toasty (head apex ~x 30 at the top edge of the 75x68 sprite)
+			if (tw_xmas() && global.tw_splash_spr == asset_get_index("spr_mk2_toasty"))
+			{   var _hs = asset_get_index("spr_xmas_hat"); if (_hs >= 0) draw_sprite_ext(_hs, 0, _sp_gw - _tw * _k + 21 * _tk, _sp_gh - _th + 11 * _tk, 2.5 * _tk, 2.5 * _tk, 0, c_white, 1);  } // owner 12-16: on the crown, not beside it
 			draw_set_alpha(_sp_pa); draw_set_colour(_sp_pc);
 		}
 		else

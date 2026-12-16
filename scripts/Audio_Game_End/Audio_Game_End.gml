@@ -49,6 +49,7 @@ function Audio_Game_End() {
 	if (_exists)                 ds_list_destroy(dl_AUDIO_SETS);
 	if (_exists)                                 dl_AUDIO_SETS = undefined;
 
+	if (variable_global_exists("dl_Xmas_MUSIC") && !is_undefined(global.dl_Xmas_MUSIC) && ds_exists(global.dl_Xmas_MUSIC, ds_type_list)) { ds_list_destroy(global.dl_Xmas_MUSIC); global.dl_Xmas_MUSIC = undefined; } // 12-16
 	    _exists=variable_instance_exists(id,"global.dl_Halloween_TOWN_MUSIC");
 	if (_exists) _exists = !is_undefined(    global.dl_Halloween_TOWN_MUSIC);
 	if (_exists) _exists = ds_exists(        global.dl_Halloween_TOWN_MUSIC,ds_type_list);

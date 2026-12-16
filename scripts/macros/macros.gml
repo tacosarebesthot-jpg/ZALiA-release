@@ -18,7 +18,7 @@ function macros() {
 // ZALiA 2.0 port version. Bump here (and options/windows/options_windows.yy) for every
 // release; the title screen, !version and the release stager read this. History: CHANGELOG.md
 // in the ZALiA-release repo.
-#macro ZALIA_VERSION "2.1.12"
+#macro ZALIA_VERSION "2.1.13"
 #macro ZALIA_BUILD_DATE "2026-11-09"
 #macro VIEW_W_OG_ (VIEW_W_OG >>1)
 #macro VIEW_H_OG_ (VIEW_H_OG >>1)
@@ -26,6 +26,13 @@ function macros() {
 #macro VIEW_H_WD application_surface_H
 #macro VIEW_W_WD_ (VIEW_W_WD >>1)
 #macro VIEW_H_WD_ (VIEW_H_WD >>1)
+// 12-09 MK round (twitch_tick.gml): Shao Kahn sample pools by asset name, VS banner length
+// 12-09: 14 original samples from the MK2 arcade source tree (SK*.SND) + iwin / neverwin from MK3.
+// A name with no imported sample is skipped, so the pools can list more than exists.
+#macro TW_KAHN_HIT   ["snd_kahn_best", "snd_kahn_fool", "snd_kahn_laugh1", "snd_kahn_laugh2", "snd_kahn_nuthin", "snd_kahn_bow2me", "snd_kahn_feelpower", "snd_kahn_willdie", "snd_kahn_neverwin"]
+// 12-16 owner: iamsk ("I am Shao Kahn") dropped from the death pool, the rest kept
+#macro TW_KAHN_DEATH ["snd_kahn_laugh3", "snd_kahn_laugh1", "snd_kahn_easy", "snd_kahn_irule", "snd_kahn_iwin", "snd_kahn_fool", "snd_kahn_nuthin"]
+#macro TW_VS_FRAMES  96
 #macro FONT_LAYOUT " _/\\()*+-.,:'%&!?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 #macro Area_Title "_Title_"
 #macro Area_FileS "_FileSelect_"

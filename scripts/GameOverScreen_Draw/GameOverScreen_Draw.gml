@@ -7,6 +7,7 @@ function GameOverScreen_Draw() {
 	if (timer>2)
 	{
 	    draw_sprite_(GANON_SPR,0, x,y, global.PI_MOB_ORG);
+	    if (tw_xmas()) draw_sprite_(spr_xmas_hat_sil,0, x+128,y+147, 0, 2,2); // 12-16 XMAS, owner: "a blacked-out one like his shadow" -- silhouette hat with his orange outline, brim on the head top (123-132,143)
 	}
 
 

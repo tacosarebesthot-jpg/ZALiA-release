@@ -26,6 +26,8 @@ function goto_title_rm() {
 	ds_map_clear(g.dm_room_history);
 
 
+	tw_effects_clear_all(false); // Codex 12-16: ice / locks / forms rode back to the title and onto the next file
+
 	audio_group_stop_all(audiogroup_mus);
 
 	room_goto_(rmB_Title);

@@ -13,6 +13,8 @@
 function twitch_tick() {
 
 	tw_splash_step(); // MK2 splash queue (runs even with the twitch mod off: boss callouts are for everyone)
+	if (variable_global_exists("tw_kahn_cd")  && global.tw_kahn_cd  > 0) global.tw_kahn_cd--;   // KAHN HECKLES spacing (12-09)
+	if (variable_global_exists("tw_vs_timer") && global.tw_vs_timer > 0) global.tw_vs_timer--;  // VS banner (12-09)
 	// toast countdown (independent of the effect list)
 	if (variable_global_exists("tw_toast_timer") && global.tw_toast_timer > 0)
 	{   global.tw_toast_timer--;  }
@@ -28,6 +30,8 @@ function twitch_tick() {
 	tw_fast_music_tick();   // FAST MUSIC: room music plays faster while !speed / !meth runs (11-08)
 	tw_flute_tick();        // !flute waiting for the overworld (Lane 11-09)
 	tw_boulder_tick();      // !boulder: drop when Link stops, clear when he leaves the map (Lane 11-09)
+	tw_cameo_tick();        // CAMEO MOBS: guest enemies matched to the music (12-09)
+	tw_xmas_tick();         // XMAS bundle timers (12-16)
 
 	if (!variable_global_exists("tw_active")) return;
 
@@ -92,11 +96,21 @@ function twitch_tick() {
 		// dead or missing PC dirties the fight here, where the finisher is decided.
 		if (global.tw_boss_seen
 		&& (!instance_exists(global.pc) || global.pc.is_dead || f.hp <= 0))
-		{   global.tw_boss_damaged = true;  global.tw_boss_pc_died = true;  }
+		{
+			// KAHN HECKLES (12-09): one line for the death, on the frame it is first seen
+			if (!global.tw_boss_pc_died && instance_exists(global.pc) && (global.pc.is_dead || f.hp <= 0)) tw_kahn_heckle("death");
+			global.tw_boss_damaged = true;  global.tw_boss_pc_died = true;
+		}
 
 		if (instance_exists(Boss))
 		{
-			if (!global.tw_boss_seen) { global.tw_boss_fight_said = false; global.tw_boss_finishhim_said = false; }
+			if (!global.tw_boss_seen)
+			{
+				global.tw_boss_fight_said = false; global.tw_boss_finishhim_said = false;
+				// 12-09 MK round: a fresh fight. Kahn gets his two lines back; the VS banner goes up.
+				global.tw_kahn_fight_n = 0; global.tw_kahn_death_said = false; global.tw_kahn_cd = 600; // no taunt in the first 10 s
+				tw_vs_start();
+			}
 			global.tw_boss_seen = true;
 			global.tw_boss_frames++;
 			if (global.tw_boss_frames == 1 || (global.tw_boss_frames mod 30) == 0) // CHAT JOKES {boss}: remember who this was
@@ -330,7 +344,13 @@ function tw_flawless_event(_which) {
 	// ~1.8 s under the announcer, mid-screen like the arcade (row 112 of 254 -> GUI y 106).
 	if (_p_fvt >= 0) tw_splash_enqueue(_p_fvt, _s_flaw, 0, "", 100, 106);
 	else             tw_splash_enqueue(-1,     _s_flaw, 0, "FLAWLESS VICTORY!");
-	if (_which == "flawless") return;
+	if (_which == "flawless")
+	{
+		// Codex review 12-16: this returned before the Toasty step, so !toasty (11-20) never showed Toasty. A forced
+		// one rides the FLAWLESS line; the plain FLAWLESS event stays Toasty-free (the 1-in-N pop belongs to the finisher).
+		if (variable_global_exists("tw_toasty_force") && global.tw_toasty_force) tw_toasty_enqueue();
+		return;
+	}
 	// BABALITY (10-14 fun round): a flawless while Link is !shrink-ed is always one; otherwise a
 	// babality= percent roll. The arcade jingle plus a baby-sized Link for three seconds, no fatality.
 	if (_which == "")
@@ -445,4 +465,426 @@ function tw_fast_music_tick() {
 		global.tw_fast_music_inst = _inst;
 		global.tw_fast_music_p    = _want;
 	}
+}
+
+// ─── 12-09 MK round: KAHN HECKLES + VS SCREEN ───────────────────────────────────
+// Owner 12-09: "Shao Kahn heckling, I like that one. Don't annoy us with it, make it sparse ...
+// both need toggles for purists." Both ride the boss tracker above, so like FIGHT / FINISH HIM
+// they follow the twitch mod and the MK2 SPLASH master switch.
+
+/// @description  tw_kahn_heckle(why) -- "hit": Link took a hit while a boss is up; "death": he died to it.
+/// Sparse on purpose. Hit: 1 in 4, never in the first 10 s of a fight, 25 s apart, 2 a fight at most.
+/// Death: 1 in 2, once per fight. Never the same line twice running. Samples are looked up by name
+/// (snd_kahn_*), so a missing import is silence, not a crash.
+function tw_kahn_heckle(_why) {
+	if (!variable_global_exists("tw_kahn") || !global.tw_kahn) return;
+	if (variable_global_exists("tw_splash_enabled") && !global.tw_splash_enabled) return;
+	var _pool;
+	if (_why == "death")
+	{
+		if (global.tw_kahn_death_said) return;
+		global.tw_kahn_death_said = true;
+		if (irandom(1) != 0) return;
+		_pool = TW_KAHN_DEATH;
+	}
+	else
+	{
+		if (!variable_global_exists("tw_boss_seen") || !global.tw_boss_seen) return;
+		if (global.tw_kahn_cd > 0 || global.tw_kahn_fight_n >= 2) return;
+		if (irandom(3) != 0) return;
+		_pool = TW_KAHN_HIT;
+	}
+	var _have = [];
+	for (var _i = 0; _i < array_length(_pool); _i++)
+	{
+		var _a = asset_get_index(_pool[_i]);
+		if (_a >= 0 && audio_exists(_a) && _pool[_i] != global.tw_kahn_last) array_push(_have, _pool[_i]);
+	}
+	if (array_length(_have) == 0) return;
+	var _pick = _have[irandom(array_length(_have) - 1)];
+	global.tw_kahn_last = _pick;
+	if (_why != "death") { global.tw_kahn_fight_n++; global.tw_kahn_cd = 25 * 60; }
+	aud_play_sound(asset_get_index(_pick));
+}
+
+/// @description  tw_vs_start() -- put the LINK VS <BOSS> banner up for 1.6 s (a new boss fight began).
+function tw_vs_start() {
+	if (!variable_global_exists("tw_vs_screen") || !global.tw_vs_screen) return;
+	if (variable_global_exists("tw_splash_enabled") && !global.tw_splash_enabled) return;
+	global.tw_vs_name  = tw_boss_name();
+	global.tw_vs_timer = TW_VS_FRAMES;
+}
+
+/// @description  tw_vs_draw() -- Draw GUI End. A black band across the middle third: LINK slides in
+/// from the left, the boss name from the right, a red VS lands between them. Sprite-font text only
+/// (no new art), sized from the live GUI height like the toasts. Fades over the last 12 frames.
+function tw_vs_draw() {
+	if (!variable_global_exists("tw_vs_timer") || global.tw_vs_timer <= 0) return;
+	var _gw = display_get_gui_width();  if (_gw <= 0) _gw = 320;
+	var _gh = display_get_gui_height(); if (_gh <= 0) _gh = 240;
+	var _s    = max(1, floor(_gh / 240));
+	var _font = global.dl_game_font[| global.game_font_idx];
+	var _cw   = sprite_get_width(_font);
+	var _el   = TW_VS_FRAMES - global.tw_vs_timer;          // frames shown so far
+	var _in   = min(1, _el / 14);                           // slide-in 0..1
+	var _fade = min(1, global.tw_vs_timer / 12);
+	var _L = "LINK", _R = tw_font_clean(string(global.tw_vs_name), "");
+	if (_R == "") _R = "BOSS";
+	var _sn = 2 * _s;                                       // name scale
+	// a long boss name must still fit its half of the screen
+	if (string_length(_R) * _cw * _sn > _gw * 0.5 - 24 * _s) _sn = _s;
+	var _sv = 4 * _s;                                       // VS scale
+	var _bh = 56 * _s, _by = round(_gh * 0.5 - _bh * 0.5);
+	var _pa = draw_get_alpha(); var _pc = draw_get_colour();
+	draw_set_alpha(0.82 * _fade); draw_set_colour(c_black);
+	draw_rectangle(0, _by, _gw, _by + _bh, false);
+	draw_set_alpha(_fade); draw_set_colour(make_colour_rgb(248, 184, 0));
+	draw_rectangle(0, _by, _gw, _by + _s, false);
+	draw_rectangle(0, _by + _bh - _s, _gw, _by + _bh, false);
+	var _ty = _by + round((_bh - sprite_get_height(_font) * _sn) * 0.5);
+	var _lw = string_length(_L) * _cw * _sn, _rw = string_length(_R) * _cw * _sn;
+	var _lx_end = round(_gw * 0.25 - _lw * 0.5), _rx_end = round(_gw * 0.75 - _rw * 0.5);
+	var _lx = round(lerp(-_lw, _lx_end, _in)),   _rx = round(lerp(_gw, _rx_end, _in));
+	tw_toast_text(_lx, _ty, _L, _sn, _font, make_colour_rgb(88, 216, 84));
+	tw_toast_text(_rx, _ty, _R, _sn, _font, make_colour_rgb(248, 184, 0));
+	if (false && tw_xmas()) { var _hs = asset_get_index("spr_xmas_hat"); /* owner 12-16: "not on names" -- off */ if (_hs >= 0) draw_sprite_ext(_hs, 0, _rx + round(_cw * _sn * 0.5), _ty + 3 * _s, _sn, _sn, 0, c_white, _fade); } // 12-16 Santa hat on the boss name
+	if (_el >= 14)
+	{
+		// VS drops in oversized and settles (6 frames)
+		var _k  = 1 + 0.6 * max(0, 1 - (_el - 14) / 6);
+		var _vs = _sv * _k;
+		var _vw = 2 * _cw * _vs, _vh = sprite_get_height(_font) * _vs;
+		tw_toast_text(round(_gw * 0.5 - _vw * 0.5), round(_by + (_bh - _vh) * 0.5), "VS", _vs, _font, make_colour_rgb(248, 56, 0));
+	}
+	draw_set_alpha(_pa); draw_set_colour(_pc);
+}
+
+/// @description  tw_death_joke_line() -- a gag for the game over screen / the death plate. At most 30
+/// characters (the screen is 32 wide), sprite-font characters only. The Lane line is the owner's:
+/// "Lane won't even read the jokes ... which should be a joke".
+function tw_death_joke_line() {
+	return choose(
+		"SKILL ISSUE", "GIT GUD", "WASTED", "FATALITY", "SHAO KAHN WINS", "CHAT DID THIS",
+		"IT WAS THE CONTROLLER", "HAVE YOU TRIED JUMPING", "GANON SENDS HIS REGARDS",
+		"I AM ERROR. YOU ARE DEAD.", "INSERT COIN TO CONTINUE", "YOUR PRINCESS IS STILL ASLEEP",
+		"LANE WILL NOT READ THIS", "LANE NEVER READS THESE", "READ THE SIGNS NEXT TIME, LANE",
+		"THE CHICKEN WOULD HAVE LIVED", "RETURN OF GANON, AGAIN");
+}
+
+// ─── 12-16 XMAS bundle ─────────────────────────────────────────────────────────
+// Owner 12-16: "all of them sound cool" (snow, hats, snowball beam, !present, Santa Moblin, Christmas music),
+// "homebrew could be ear shattering" (real game music only). One CHAT EXTRAS row for purists + the calendar.
+
+/// @description  tw_xmas() -- the bundle is live: XMAS MODE row on, and Dec 1 - Jan 6 (or xmas_force=1; =0 kills it).
+function tw_xmas() {
+	if (variable_global_exists("tw_xmas_on") && !global.tw_xmas_on) return false;
+	if (variable_global_exists("tw_xmas_force"))
+	{
+		if (global.tw_xmas_force == 1) return true;
+		if (global.tw_xmas_force == 0) return false;
+	}
+	var _m = current_month, _d = current_day;
+	return (_m == 12) || (_m == 1 && _d <= 6);
+}
+
+/// @description  tw_xmas_dim() -- blend colour for raw-colour overlays (hat, present) so they follow the room's
+/// palette brightness instead of glowing in a dark palace. White in a lit room, ~30% in the dark.
+function tw_xmas_dim() {
+	if (!instance_exists(g) || !variable_instance_exists(g, "RM_BRIGHTNESS_MAX") || g.RM_BRIGHTNESS_MAX <= 0) return c_white;
+	var _k = clamp(g.rm_brightness / g.RM_BRIGHTNESS_MAX, 0, 1);
+	return merge_colour(make_colour_rgb(72, 72, 88), c_white, _k);
+}
+
+/// @description  tw_sleigh_start(gift) -- a pass of Santa's sleigh across the top of the screen (GUI space, 5 s).
+function tw_sleigh_start(_gift) {
+	global.tw_sleigh_p = 0; global.tw_sleigh_dir = choose(-1, 1); global.tw_sleigh_gift = _gift; global.tw_sleigh_dropped = false;
+	var _s = asset_get_index("snd_xmas_hohoho"); // not imported: no clean voice sample in the owned Christmas games (12-16)
+	if (_s >= 0 && audio_exists(_s)) aud_play_sound(_s);
+}
+
+/// @description  tw_sleigh_tick() -- from tw_xmas_tick. In season a pass every 2.5-5 min while the title, the
+/// overworld or a scene is up; chat !sleigh forces one. Over the middle of the screen a gift pass drops one present
+/// in front of Link (side-scroll rooms, Link alive, no menu / cutscene / room change). Frozen under a menu.
+function tw_sleigh_tick() {
+	if (!variable_global_exists("tw_sleigh_p")) return;
+	if (global.tw_sleigh_cd > 0) global.tw_sleigh_cd--;
+	var _menu = instance_exists(g) && g.gui_state != g.gui_state_NONE;
+	if (global.tw_sleigh_p < 0)
+	{
+		if (!tw_xmas() || !global.tw_sleigh_on || _menu) return;
+		var _shown = instance_exists(TitleScreen) || (instance_exists(g) && (g.room_type == "A" || g.room_type == "C") && instance_exists(global.pc));
+		if (!_shown) return;
+		if (--global.tw_sleigh_timer > 0) return;
+		global.tw_sleigh_timer = (150 + irandom(150)) * 60;
+		tw_sleigh_start(true);
+		return;
+	}
+	if (_menu) return;
+	global.tw_sleigh_p += 1 / 300;
+	if (global.tw_sleigh_gift && !global.tw_sleigh_dropped && global.tw_sleigh_p >= 0.5)
+	{
+		global.tw_sleigh_dropped = true;
+		if (instance_exists(g) && g.room_type == "A" && instance_exists(global.pc) && !global.pc.is_dead
+		&&  !g.cutscene && !g.FallScene_timer && g.ChangeRoom_timer <= 0)
+		{
+			var _pr = tw_present_drop("Santa", "");
+			if (string_pos("PRESENT", _pr) > 0) { global.tw_toast = "SANTA -> " + _pr; global.tw_toast_timer = 240; }
+		}
+	}
+	if (global.tw_sleigh_p > 1) global.tw_sleigh_p = -1;
+}
+
+/// @description  tw_sleigh_draw() -- Draw GUI End, over the snow, under the toasts. Faces its heading; bobs a little.
+function tw_sleigh_draw() {
+	if (!variable_global_exists("tw_sleigh_p") || global.tw_sleigh_p < 0) return;
+	if (instance_exists(g) && g.gui_state != g.gui_state_NONE) return;
+	var _spr = asset_get_index(((current_time div 150) & 1) ? "spr_xmas_sleigh2" : "spr_xmas_sleigh1");
+	if (_spr < 0) return;
+	var _gw = display_get_gui_width();  if (_gw <= 0) _gw = 480;
+	var _gh = display_get_gui_height(); if (_gh <= 0) _gh = 270;
+	var _k  = max(1, _gh / 240) * 1.5;
+	var _p  = global.tw_sleigh_p, _d = global.tw_sleigh_dir;
+	var _x  = (_d > 0) ? (-0.1 + 1.2 * _p) * _gw : (1.1 - 1.2 * _p) * _gw;
+	var _y  = _gh * 0.21 + 6 * _k * sin(_p * 6 * pi); // under the HUD row (owner's frame 12-16)
+	draw_sprite_ext(_spr, 0, _x, _y, _k * _d, _k, 0, c_white, 1);
+}
+
+/// @description  tw_xmas_tick() -- per frame from twitch_tick (works with the mod off, like the cameos).
+function tw_xmas_tick() {
+	if (variable_global_exists("tw_xmas_bells_cd") && global.tw_xmas_bells_cd > 0) global.tw_xmas_bells_cd--;
+	tw_sleigh_tick();
+	// GameObject init runs the frame after GameObject_create and sets scr_draw from the data table (Moblin_draw,
+	// Item_draw), which wiped the present box and the Santa hat. Put the overrides back whenever they are missing.
+	with (all)
+	{
+		if (!variable_instance_exists(id, "scr_draw")) continue;
+		if (variable_instance_exists(id, "tw_present") && tw_present > 0)
+		{
+			tw_present--; // the box opens on the game clock, not the draw clock (Codex 12-16)
+			// owner 12-16: a wrapped Moblin threw spears from inside the box -> held with the !freeze lever until it opens
+			if (is_ancestor(object_index, Enemy))
+			{
+				if (variable_instance_exists(id, "behavior")) behavior = 0; // Moblin AI ignores stun_timer; the throw needs behavior && !timer
+				if (variable_instance_exists(id, "timer"))    timer    = 8;
+				if (variable_instance_exists(id, "hspd"))     hspd     = 0;
+			}
+			if (scr_draw != tw_present_draw) { tw_present_prev = scr_draw; scr_draw = tw_present_draw; }
+		}
+		else if (variable_instance_exists(id, "tw_cameo"))
+		{
+			if (scr_draw != tw_cameo_draw) scr_draw = tw_cameo_draw;
+			// owner 12-16: "the Met needs to face / attack the way Link is" -- the Octorok host only turns on its OG counter ticks
+			if (tw_cameo == "met" && variable_instance_exists(id, "facing_dir") && instance_exists(global.pc)) facing_dir = dir_to_pc(id);
+		}
+	}
+}
+
+/// @description  tw_xmas_bells() -- a sleigh-bell sting (snd_xmas_bells, if ever imported), at most one per 10 s.
+function tw_xmas_bells() {
+	if (!tw_xmas()) return;
+	if (variable_global_exists("tw_xmas_bells_cd") && global.tw_xmas_bells_cd > 0) return;
+	var _s = asset_get_index("snd_xmas_bells");
+	if (_s < 0 || !audio_exists(_s)) return;
+	global.tw_xmas_bells_cd = 600;
+	aud_play_sound(_s);
+}
+
+/// @description  tw_xmas_snow_draw() -- Draw GUI End, under the toasts. Falling flakes on the overworld, in
+/// towns, on the title and the game over screen; never over a menu. Fades in over 1.5 s and out over 0.75 s.
+function tw_xmas_snow_draw() {
+	var _want = tw_xmas();
+	if (_want)
+	{
+		var _title = instance_exists(TitleScreen), _go = instance_exists(GameOverScreen);
+		var _world = instance_exists(g) && (g.room_type == "C" || (g.room_type == "A" && g.town_num > 0));
+		var _menu  = instance_exists(g) && g.gui_state != g.gui_state_NONE;
+		_want = (_title || _go || _world || (variable_global_exists("tw_snow_force") && global.tw_snow_force)) && !_menu;
+	}
+	if (!variable_global_exists("tw_snow_a")) { global.tw_snow_a = 0; global.tw_snow = []; }
+	global.tw_snow_a = clamp(global.tw_snow_a + (_want ? 1 / 90 : -1 / 45), 0, 1);
+	if (global.tw_snow_a <= 0) return;
+	var _gw = display_get_gui_width();  if (_gw <= 0) _gw = 480;
+	var _gh = display_get_gui_height(); if (_gh <= 0) _gh = 270;
+	var _s  = max(1, _gh / 240);
+	var _n  = 70;
+	if (!is_array(global.tw_snow) || array_length(global.tw_snow) != _n)
+	{
+		global.tw_snow = array_create(_n);
+		for (var _i = 0; _i < _n; _i++) global.tw_snow[_i] = { x : random(1), y : random(1), v : 0.25 + random(0.45), p : random(2 * pi), z : choose(1, 1, 2) };
+	}
+	var _pa = draw_get_alpha(), _pc = draw_get_colour();
+	draw_set_colour(c_white);
+	for (var _i = 0; _i < _n; _i++)
+	{
+		var _f = global.tw_snow[_i];
+		_f.y += _f.v / 240;                     // a flake takes 6-16 s to cross the screen
+		_f.p += 0.03;
+		if (_f.y > 1.02) { _f.y = -0.02; _f.x = random(1); }
+		var _px = (_f.x + 0.015 * sin(_f.p)) * _gw, _py = _f.y * _gh, _d = _f.z * _s;
+		draw_set_alpha(global.tw_snow_a * (_f.z == 2 ? 0.9 : 0.6));
+		draw_rectangle(_px, _py, _px + _d, _py + _d, false);
+	}
+	draw_set_alpha(_pa); draw_set_colour(_pc);
+}
+
+/// @description  tw_present_drop(who, arg) -- !present: a wrapped box in front of Link that opens (75 frames) into a
+/// P-bag (300-1000), a magic jar, a fairy or an extra life. 1 in present_coal_1in (default 4) is coal: a Santa
+/// Moblin. "!present coal" forces coal. Returns the toast tail.
+function tw_present_drop(_who, _arg = "") {
+	if (!instance_exists(global.pc) || !instance_exists(g)) return "no Link to give it to";
+	var _face = (global.pc.xScale < 0) ? -1 : 1;
+	var _x = clamp(global.pc.xl + 40 * _face, 16, g.rm_w - 16), _y = global.pc.yt - 24;
+	var _n1 = variable_global_exists("tw_present_coal_1in") ? global.tw_present_coal_1in : 4;
+	var _coal = (string_lower(tw_trim(string(_arg))) == "coal") || (_n1 > 0 && irandom(_n1 - 1) == 0);
+	var _id = noone, _what = "";
+	if (_coal)
+	{
+		_id = GameObject_create(_x, _y, MoblA, 1); _what = "COAL! a Santa Moblin";
+		if (_id != noone && instance_exists(_id)) { _id.tw_cameo = "santa"; _id.scr_draw = tw_cameo_draw; }
+	}
+	else
+	{
+		var _r = irandom(99);
+		if (_r < 40)      { _id = GameObject_create(_x, _y, ItmF0, 6 + irandom(4)); _what = "a P-bag"; }
+		else if (_r < 70) { _id = GameObject_create(_x, _y, ItmE0, 1); _what = "a magic jar"; }
+		else if (_r < 90) { _id = GameObject_create(_x, _y, ReFaA, 1); _what = "a fairy"; }
+		else              { _id = GameObject_create(_x, _y, ItmG0, 1); _what = "an extra life"; }
+	}
+	if (_id == noone || !instance_exists(_id)) return "no room for a present here";
+	_id.tw_present      = 75;
+	_id.tw_present_prev = variable_instance_exists(_id, "scr_draw") ? _id.scr_draw : undefined;
+	_id.scr_draw        = tw_present_draw;
+	tw_xmas_bells();
+	return "PRESENT! " + _what;
+}
+
+/// @description  tw_present_draw() -- scr_draw of a present: the box for 75 frames (wobbles before it opens), then
+/// the thing inside draws itself again.
+function tw_present_draw() {
+	if (!variable_instance_exists(id, "tw_present") || tw_present <= 0)
+	{
+		scr_draw = variable_instance_exists(id, "tw_present_prev") ? tw_present_prev : undefined;
+		if (!is_undefined(scr_draw)) script_execute(scr_draw);
+		else if (can_draw_self) GameObject_draw_1a(sprite, palidx);
+		exit;
+	}
+	if (!can_draw_self) exit; // the timer runs in tw_xmas_tick (Step), not here (Codex 12-16)
+	var _spr = asset_get_index("spr_xmas_present");
+	if (_spr < 0) { tw_present = 0; exit; }
+	var _wob = (tw_present < 20 && ((tw_present div 3) & 1)) ? 1 : 0;
+	draw_sprite_(_spr, 0, drawX + _wob, drawY, 0, 1, 1, tw_xmas_dim(), 1);
+}
+
+// ─── 12-09 CAMEO MOBS ───────────────────────────────────────────────────────────
+// Owner 12-09: "the cameo mobs ... epic, again toggleable ... cv and mega man sound good as a
+// first go". A cameo is an existing enemy wearing another game's sprite: the Medusa Head is a
+// Ra (it already parks off-screen and flies in on a sine wave, which IS a Medusa Head), the Met
+// is an Octorok (sits, hops, pops up to spit). Movement, damage, HP and XP stay the game's own;
+// only the draw is replaced (scr_draw), with the NES colours drawn as ripped (palette index 0).
+
+/// @description  tw_cameo_set() -- "cv" / "mm" / "" from the track that is playing (asset name prefix).
+function tw_cameo_set() {
+	if (!variable_global_exists("tw_np_last")) return "";
+	var _n = string(global.tw_np_last);
+	if (string_pos("mus_CV", _n) == 1 || string_pos("mus_Castlevania", _n) == 1 || string_pos("mus_SCV", _n) == 1) return "cv";
+	// 12-16 owner: "disable mega man stuff for now till I see it" -- Met only when cameo_met=1 (config key, default off)
+	if (string_pos("mus_MM", _n) == 1 || string_pos("mus_Mega_Man", _n) == 1 || string_pos("mus_MegaMan", _n) == 1)
+		return (variable_global_exists("tw_cameo_met") && global.tw_cameo_met) ? "mm" : "";
+	// 12-16 XMAS: no music match in season -> a Santa Moblin now and then (one a room, see tw_cameo_tick)
+	if (tw_xmas()) return "santa";
+	return "";
+}
+
+/// @description  tw_cameo_tick() -- called from twitch_tick every frame. Live battle screens only:
+/// never in a town, at a boss, in a cutscene or a transition. First cameo 8-15 s into a room, then
+/// one every 20-35 s; at most 2 alive at once and 3 per room, so it stays a guest appearance.
+function tw_cameo_tick() {
+	if (!variable_global_exists("tw_cameo") || !global.tw_cameo) return;
+	if (!instance_exists(g) || !instance_exists(global.pc)) { global.tw_cameo_timer = -1; return; }
+	if (g.ChangeRoom_timer > 0) { global.tw_cameo_timer = -1; global.tw_cameo_room_n = 0; return; }
+	if (g.room_type != "A" || g.gui_state != g.gui_state_NONE || g.cutscene || g.FallScene_timer) return;
+	var _set = tw_cameo_set();
+	if (_set == "" || g.town_num > 0 || instance_exists(Boss) || global.pc.is_dead) { global.tw_cameo_timer = -1; return; }
+	if (global.tw_cameo_timer < 0) global.tw_cameo_timer = (8 + irandom(7)) * 60;
+	global.tw_cameo_timer--;
+	if (global.tw_cameo_timer > 0) return;
+	global.tw_cameo_timer = (20 + irandom(15)) * 60;
+	if (global.tw_cameo_room_n >= 3) return;
+	if (_set == "santa" && global.tw_cameo_room_n >= 1) return; // Santa Moblin: one a room
+	var _alive = 0;
+	with (Enemy) { if (variable_instance_exists(id, "tw_cameo")) _alive++; }
+	if (_alive >= 2) return;
+	tw_cameo_spawn(_set);
+}
+
+/// @description  tw_cameo_spawn(set) -- one cameo now. Returns the instance or noone.
+function tw_cameo_spawn(_set) {
+	if (!instance_exists(global.pc)) return noone;
+	var _id = noone, _kind = "";
+	if (_set == "cv")
+	{
+		// created outside the view: Ra_update re-parks it at the screen edge ahead of Link and sends it across
+		_id = GameObject_create(viewXL() - 48, global.pc.yt - $20, Ra__A, 1);
+		_kind = "medusa";
+	}
+	else if (_set == "mm")
+	{
+		var _face = (global.pc.xScale < 0) ? -1 : 1;
+		_id = GameObject_create(clamp(global.pc.xl + 72 * _face, 16, g.rm_w - 32), global.pc.yt, Octorok01, 1);
+		_kind = "met";
+	}
+	else if (_set == "santa")
+	{
+		var _sf = (global.pc.xScale < 0) ? -1 : 1;
+		_id = GameObject_create(clamp(global.pc.xl + 96 * _sf, 16, g.rm_w - 32), global.pc.yt, MoblA, 1);
+		_kind = "santa";
+	}
+	if (_id == noone || !instance_exists(_id)) return noone;
+	_id.tw_cameo   = _kind;
+	_id.tw_spawned = true;            // same tag as a chat spawn
+	_id.scr_draw   = tw_cameo_draw;
+	global.tw_cameo_room_n++;
+	return _id;
+}
+
+/// @description  tw_cameo_draw() -- scr_draw of a cameo instance (runs in its scope, from GameObject_draw).
+function tw_cameo_draw() {
+	if (!can_draw_self) exit;
+	if (variable_instance_exists(id, "stun_timer") && stun_timer && (current_time div 50) & 1) exit; // hit flash
+	var _name = "", _yo = 0;
+	if (tw_cameo == "santa")
+	{
+		// a Moblin in a Santa hat: its own sprite, then the hat on the top of the head (16x32, origin 8,16; head top at y 0)
+		if (variable_instance_exists(id, "spear_spr1")) Moblin_draw(); else GameObject_draw_1a(sprite, palidx);
+		var _hat = asset_get_index("spr_xmas_hat");
+		if (_hat >= 0 && sprite_exists(sprite))
+		{
+			// owner 12-16: "his head still shows over it" -- anchor to the drawn sprite's top edge, not a guessed offset
+			var _hcx = drawX + (sprite_get_width(sprite) * 0.5 - sprite_get_xoffset(sprite)) * xScale;
+			var _hty = drawY - sprite_get_yoffset(sprite) * yScale + 3;
+			draw_sprite_(_hat, 0, round(_hcx), round(_hty), 0, xScale, 1, tw_xmas_dim(), 1);
+		}
+		exit;
+	}
+	if (tw_cameo == "medusa")
+	{   _name = ((current_time div 180) & 1) ? "spr_cameo_medusa2" : "spr_cameo_medusa1";  }
+	else
+	{
+		// up while the Octorok shows its spitting frame, peeking in the air, under the helmet otherwise
+		var _up  = ds_exists(dl_sprites, ds_type_list) && ds_list_size(dl_sprites) > 1 && sprite == dl_sprites[| 1];
+		var _air = variable_instance_exists(id, "vspd") && vspd != 0;
+		_name = _up ? "spr_cameo_met3" : (_air ? "spr_cameo_met2" : "spr_cameo_met1");
+		_yo = 8; // the Met sprites stand on their origin; the Octorok box is 16 tall around drawY
+	}
+	var _spr = asset_get_index(_name);
+	if (_spr < 0) { GameObject_draw_1a(sprite, palidx); exit; } // sprites not imported: the plain enemy
+	var _xs = xScale;
+	if (tw_cameo == "met" && variable_instance_exists(id, "facing_dir")) _xs = (facing_dir < 0) ? -abs(xScale) : abs(xScale); // the Octorok never writes xScale
+	if (tw_cameo == "medusa")
+	{
+		// owner 12-16: the Medusa sprite faces LEFT natively and the host faces Link, not its heading -> face the heading
+		var _left = variable_instance_exists(id, "hspd") ? ((hspd & $80) != 0) : (xScale < 0);
+		_xs = _left ? abs(xScale) : -abs(xScale);
+	}
+	draw_sprite_(_spr, 0, drawX, drawY + _yo, 0, _xs, yScale);
 }

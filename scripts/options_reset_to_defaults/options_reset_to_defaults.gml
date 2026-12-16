@@ -59,6 +59,13 @@ function options_reset_to_defaults() {
 	global.tw_bounty_on            = false;
 	global.tw_challenge_on         = true;
 	global.tw_fast_music           = true;
+	global.tw_kahn                 = true;
+	global.tw_vs_screen            = true;
+	global.tw_death_jokes          = true;
+	global.tw_cameo                = true;
+	global.tw_cameo_met            = true;
+	global.tw_xmas_on              = true;
+	global.tw_sleigh_on            = true;
 	global.tw_points_on            = true; // POINTS ECONOMY (written by twitch_config_save below)
 	global.tw_autosave             = true;
 	global.tw_rl                   = true;

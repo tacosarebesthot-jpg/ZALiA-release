@@ -9,6 +9,7 @@ function RestoreFairy_update() {
 	{
 	    greeting_played = true; // Prevent sound from playing again
 	    aud_play_sound(get_audio_theme_track(STR_Fairy+STR_Greeting));
+	    tw_xmas_bells(); // 12-16 XMAS
 	}
 
 

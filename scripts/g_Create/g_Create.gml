@@ -4380,6 +4380,33 @@ function g_Create() {
 	global.tw_bounty_on           = false;             // !bounty <enemy> N, OFF by default (bounty=)
 	global.tw_challenge_on        = true;              // NO MERCY row: chat may use !challenge (challenge=), Lane 11-06
 	global.tw_fast_music          = true;              // FAST MUSIC row: music speeds up during !speed / !meth (fast_music=), 11-08
+	// 12-09 MK round (owner): Shao Kahn heckles, VS banner, death gags. Each has its own CHAT EXTRAS row "for purists".
+	global.tw_kahn                = true;              // KAHN HECKLES row: Shao Kahn taunts at bosses, sparse (kahn=)
+	global.tw_kahn_cd             = 0;                 // frames until the next hit taunt is allowed
+	global.tw_kahn_fight_n        = 0;                 // hit taunts spent on this boss fight (max 2)
+	global.tw_kahn_last           = "";                // last line played, never twice in a row
+	global.tw_kahn_death_said     = false;             // the death taunt for this fight is spent
+	global.tw_vs_screen           = true;              // VS SCREEN row: LINK VS <BOSS> banner when a boss shows up (vs_screen=)
+	global.tw_vs_timer            = 0;                 // frames the VS banner has left
+	global.tw_vs_name             = "";                // boss name on the banner
+	global.tw_death_jokes         = true;              // DEATH JOKES row: gag lines on the game over screen + some deaths (death_jokes=)
+	global.tw_cameo               = true;              // CAMEO MOBS row: Medusa Heads on Castlevania tracks, Mets on Mega Man tracks (cameo=)
+	// XMAS bundle (12-16): one row + the calendar (tw_xmas). xmas_force= 1 forces it on any day, 0 off, -1 = Dec 1 - Jan 6
+	global.tw_xmas_on             = true;              // XMAS MODE row (xmas=)
+	global.tw_xmas_force          = -1;                // xmas_force= (config file only)
+	global.tw_present_coal_1in    = 4;                 // !present: 1 in N is coal (a Santa Moblin), present_coal_1in=
+	global.tw_sleigh_on           = true;              // santa_sleigh= : Santa's sleigh crosses the sky now and then in season (owner 12-16)
+	global.tw_sleigh_timer        = (150 + irandom(150)) * 60; // frames to the next pass
+	global.tw_sleigh_p            = -1;                // pass progress 0..1 across the GUI; <0 = no sleigh
+	global.tw_sleigh_dir          = 1;
+	global.tw_sleigh_gift         = false;             // this pass drops a present over Link
+	global.tw_sleigh_dropped      = false;
+	global.tw_sleigh_cd           = 0;                 // !sleigh cooldown (frames)
+	global.tw_xmas_bells_cd       = 0;                 // frames until the next bell sting may play
+	global.tw_death_joke_force    = false;             // selftest "show" mode only: the GAME OVER gag line every time (12-16)
+	global.tw_cameo_met           = true;              // 12-16: Met cameo seen and approved by the owner; cameo_met=0 parks it (config file only, no menu row)
+	global.tw_cameo_timer         = -1;                // frames to the next cameo, -1 = not armed for this room
+	global.tw_cameo_room_n        = 0;                 // cameos sent into this room so far (max 3)
 	global.tw_bounties            = -1;                // ds_map enemy name -> "chatter,amount"
 	global.tw_bounty_prev         = -1;                // ds_map enemy name -> live count last frame
 	global.tw_bounty_room         = -1;                // room those counts belong to

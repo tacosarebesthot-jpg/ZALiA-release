@@ -303,6 +303,7 @@ function Item_update_1() {
 	    // ------------------------------------------------------------------------
 	    case STR_1UP:{ // E80C
 	    global.pc_lives++;
+	    tw_xmas_bells(); // 12-16 XMAS
     
 	    if(!is_undefined(  ITEM_ID) 
 	    &&  is_string(     ITEM_ID) )

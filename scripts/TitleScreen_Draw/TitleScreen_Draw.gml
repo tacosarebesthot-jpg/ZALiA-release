@@ -102,6 +102,7 @@ function TitleScreen_Draw() {
 	if (rectInView(x, title_y, TITLE_SPR_W, TITLE_SPR_H))
 	{
 	    draw_sprite(TITLE_SPR,0, x,title_y);
+	    if (tw_xmas()) draw_sprite_(spr_xmas_hat,0, x+92,title_y+83, 0, 2,2); // 12-16 XMAS: Santa hat on the L of LINK (teal bbox 75-190 x 77-103)
 	}
 
 

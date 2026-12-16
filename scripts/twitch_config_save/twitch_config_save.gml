@@ -87,7 +87,17 @@ function twitch_config_save() {
         // Lane 11-06: NO MERCY (!challenge allowed, on by default)
         ["challenge",      (!variable_global_exists("tw_challenge_on") || global.tw_challenge_on) ? "1" : "0"],
         // 11-08: FAST MUSIC (music speeds up during !speed / !meth, on by default)
-        ["fast_music",     (!variable_global_exists("tw_fast_music") || global.tw_fast_music) ? "1" : "0"]
+        ["fast_music",     (!variable_global_exists("tw_fast_music") || global.tw_fast_music) ? "1" : "0"],
+        // 12-09 MK round: KAHN HECKLES / VS SCREEN / DEATH JOKES rows, all on by default
+        ["kahn",           (!variable_global_exists("tw_kahn")        || global.tw_kahn)        ? "1" : "0"],
+        ["vs_screen",      (!variable_global_exists("tw_vs_screen")   || global.tw_vs_screen)   ? "1" : "0"],
+        ["death_jokes",    (!variable_global_exists("tw_death_jokes") || global.tw_death_jokes) ? "1" : "0"],
+        ["cameo",          (!variable_global_exists("tw_cameo")       || global.tw_cameo)       ? "1" : "0"],
+        // 12-16: the Met half of CAMEO MOBS, on by default once the owner had seen it (no menu row, config only)
+        ["cameo_met",      (!variable_global_exists("tw_cameo_met")   || global.tw_cameo_met)   ? "1" : "0"],
+        // 12-16 XMAS MODE row (the calendar override xmas_force= and present_coal_1in= are read-only keys)
+        ["xmas",           (!variable_global_exists("tw_xmas_on")     || global.tw_xmas_on)     ? "1" : "0"],
+        ["santa_sleigh",   (!variable_global_exists("tw_sleigh_on")   || global.tw_sleigh_on)   ? "1" : "0"]
     ];
     var _own_wrote = array_create(array_length(_own), false);
 

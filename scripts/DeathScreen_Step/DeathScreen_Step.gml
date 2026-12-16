@@ -54,6 +54,10 @@ function DeathScreen_Step() {
 	        // (FONT_LAYOUT) and tw_font_clean would drop them, leaving a bare "%!".
 	        if (variable_global_exists("tw_rl") && global.tw_rl)
 	        {   tw_toast_push(choose("WHOOPS...", "SORRY!", "NOOOO!", "%&*!"), "", "warn");  }
+	        // DEATH JOKES (12-09): 1 death in 4 gets a gag plate (GAME TOASTS setting). Not on top of the
+	        // Rocket League apology, and not on the last life -- the game over screen has its own line.
+	        else if (variable_global_exists("tw_death_jokes") && global.tw_death_jokes && global.pc_lives > 0 && irandom(3) == 0)
+	        {   tw_toast_push(tw_death_joke_line(), "", "warn", "game");  }
 	        // (!challenge used to be cleared here; it now survives a death on purpose -- the entry is
 	        //  tagged keep_on_death in twitch_apply and tw_effects_clear_all honours that.)
 	        if (global.pc_lives>0) room_goto_(rmB_NextLife);

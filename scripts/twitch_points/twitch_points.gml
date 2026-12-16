@@ -108,6 +108,8 @@ function tw_points_cost(_v) {
 		case "meth": return 40;   case "quantumentangle": return 10;  case "ghost": return 25;  case "crush": return 25;
 		case "reshuffle": return 50;
 		case "fatality": case "friendship": case "flawless": case "finisher": case "babality": return 20;
+		case "present": case "gift": case "presents": return 10; // 12-16 XMAS
+		case "sleigh": case "santa": case "hohoho": return 10; // 12-16 XMAS: the sleigh drops a present
 		case "toasty": return 30; // 11-20: a guaranteed Toasty costs more than a finisher
 	}
 	return 10;

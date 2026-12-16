@@ -1496,11 +1496,18 @@ function Audio_Create() {
 	var _nm_end_themes = [dk_Credits, dk_GameClear];
 // === 2026-10-28 NES round (render_nsfe_picks.py / import_rendered3.py): owner's picks, no happy stuff ===
 	_nm_level = array_concat(_nm_level, ["mus_Astyanax_Round1", "mus_Astyanax_Round2", "mus_Astyanax_Round4", "mus_BatmanRotJ_AssemblyLine", "mus_BatmanRotJ_Cathedral", "mus_BatmanRotJ_Refinery", "mus_Battletoads_ArcticCaverns", "mus_Battletoads_RagnaroksCanyon", "mus_Battletoads_RatRace", "mus_Battletoads_TurboTunnel", "mus_BlasterMaster_Area2", "mus_BlasterMaster_Area4", "mus_BlasterMaster_Area8", "mus_CV3_Anxiety", "mus_CV3_Aquarius", "mus_CV3_DeadBeat", "mus_CV3_Nightmare", "mus_CV3_Riddle", "mus_CV_Nightmare", "mus_CV_WalkingEdge", "mus_GargoylesQ2_BreagersPalace", "mus_GargoylesQ2_GazaCrevasse", "mus_Gradius_Challenger1985", "mus_Gradius_MechanicalGlobule", "mus_Kabuki_Round1", "mus_Kabuki_Round3", "mus_Kabuki_Round4", "mus_LifeForce_DestroyThemAll", "mus_LifeForce_PlanetRatis", "mus_LifeForce_PowerOfAnger", "mus_MM4_DrillMan", "mus_MM4_RingMan", "mus_MM4_WilyCastle", "mus_MM5_ChargeMan", "mus_MM5_StoneMan", "mus_MM5_WilyCastleStage", "mus_MM6_BlizzardMan", "mus_MM6_WindMan", "mus_MM6_YamatoMan", "mus_Metroid_Norfair", "mus_Metroid_RidleysLair", "mus_NG1_Bravery", "mus_NG1_DragonNinja", "mus_NG1_InAPinch", "mus_NG1_InHiding", "mus_NG1_SurpriseAttack", "mus_PowerBlade_Sector1", "mus_PowerBlade_Sector2", "mus_PowerBlade_Sector5", "mus_PowerBlade_Sector6City", "mus_Rygar_DenOfSagila", "mus_Rygar_ErugasForest", "mus_Rygar_SkyCastle", "mus_ShadowNinja_FinalFortress", "mus_ShadowNinja_Rooftops", "mus_ShadowNinja_SeaPort", "mus_Silius_Stage3", "mus_Silius_Stage4", "mus_Vice_Stage1", "mus_Vice_Stage2", "mus_Vice_Stage3", "mus_Vice_Stage4", "mus_Zanac_Area1", "mus_Zanac_Area5"]);
+	// 12-16 owner: "add the megaman boss music to boss fights" -- imported earlier for the jukebox, never pooled
+	_nm_boss = array_concat(_nm_boss, ["mus_MM3_WilyCastleBoss"]); // MM4 FinalBattle + MM6 WilyBattle were pooled already (Codex music audit 12-16)
+	// === 2026-12-16 Mega Man boss themes (xmas_import.py) ===
+	_nm_boss = array_concat(_nm_boss, ["mus_MM1_Boss", "mus_MM1_WilyBoss", "mus_MM2_Boss"]);
 	_nm_boss = array_concat(_nm_boss, ["mus_Astyanax_Boss", "mus_BatmanRotJ_Boss", "mus_Battletoads_Boss", "mus_BlasterMaster_Boss2", "mus_CV3_BigBattle1", "mus_CV3_Overture", "mus_CV_BlackNight", "mus_GargoylesQ2_Battle", "mus_GargoylesQ2_FinalBoss", "mus_Gradius_Boss", "mus_Kabuki_Boss", "mus_LifeForce_Boss", "mus_MM4_FinalBattle", "mus_MM6_WilyBattle", "mus_NG1_Battlefield", "mus_PowerBlade_Boss", "mus_Rygar_Boss", "mus_ShadowNinja_Boss", "mus_Vice_Boss", "mus_Zanac_Boss"]);
 	_nm_ow_town = array_concat(_nm_ow_town, ["mus_BatmanRotJ_SnowMountain", "mus_GargoylesQ2_GhoulRealm", "mus_GargoylesQ2_GhoulTown", "mus_Metroid_Brinstar", "mus_Rygar_Garloz", "mus_Rygar_GranMountain"]);
 	_nm_title = array_concat(_nm_title, ["mus_BatmanRotJ_Title", "mus_BlasterMaster_Intro", "mus_CV3_Prelude", "mus_GargoylesQ2_Title", "mus_Gradius_BeginningOfHistory", "mus_Kabuki_Title", "mus_Metroid_Intro", "mus_NG1_Determination", "mus_PowerBlade_Opening", "mus_ShadowNinja_Opening", "mus_Vice_Title"]);
 	_nm_tunnel = array_concat(_nm_tunnel, ["mus_BatmanRotJ_Sewer", "mus_Battletoads_WookieHole", "mus_Metroid_Tourian", "mus_ShadowNinja_Sewers", "mus_Silius_Stage2Underground"]);
 	// === end 2026-10-28 NES round ===
+// === 2026-12-09 MK arcade round (mk_arcade_fetch.py / mk_arcade_import.py): MK1/2/3 arcade stage music, boss pool ===
+	_nm_boss = array_concat(_nm_boss, ["mus_MK1_Courtyard", "mus_MK1_GorosLair", "mus_MK1_PalaceGates", "mus_MK1_ThePit", "mus_MK1_ThroneRoom", "mus_MK2_Armory", "mus_MK2_DeadPool", "mus_MK2_KombatTomb", "mus_MK2_LivingForest", "mus_MK2_Portal", "mus_MK2_Tower", "mus_MK2_Wasteland", "mus_MK3_Bank", "mus_MK3_Bridge", "mus_MK3_Church", "mus_MK3_Graveyard", "mus_MK3_Pit3", "mus_MK3_Rooftop", "mus_MK3_SoulChamber", "mus_MK3_Street", "mus_MK3_Subway"]);
+	// === end 2026-12-09 MK arcade round ===
 	var _nm_buckets_tracks = [_nm_ow_town, _nm_level, _nm_boss, _nm_ending, _nm_title, _nm_minigame, _nm_tunnel];
 	var _nm_buckets_themes = [_nm_ow_themes, _nm_dun_themes, _nm_boss_themes, _nm_end_themes, _nm_title_themes, _nm_minigame_themes, _nm_tunnel_themes];
 	for (var _nm_b=0; _nm_b<array_length(_nm_buckets_tracks); _nm_b++)
@@ -1531,6 +1538,24 @@ function Audio_Create() {
 
 
 
+	// XMAS (12-16): mus_Xmas_* for towns + the overworld in season (tw_xmas). The name list is written by
+	// _scripts/xmas_tools/xmas_import.py between the markers; the tracks are NOT in the everyday pools.
+	global.dl_Xmas_MUSIC = ds_list_create();
+	var _xm = [
+		// === XMAS TRACKS BEGIN (xmas_import.py) ===
+		"mus_Xmas_Daze_ChristmasEveFlight",
+		"mus_Xmas_Daze_HillsOfSnow",
+		"mus_Xmas_Daze_MerryChristmas",
+		"mus_Xmas_Daze_SantasWorkshop",
+		"mus_Xmas_HA1_House",
+		"mus_Xmas_HA1_Title",
+		"mus_Xmas_HA2SNES_CentralPark",
+		"mus_Xmas_HA2SNES_PlazaHotel",
+		"mus_Xmas_HA2_ChristmasTree",
+		"mus_Xmas_HA2_PlazaHotel",
+		// === XMAS TRACKS END ===
+	];
+	for (var _xi = 0; _xi < array_length(_xm); _xi++) { _val = asset_get_index(_xm[_xi]); if (_val != -1) ds_list_add(global.dl_Xmas_MUSIC, _val); }
 	global.dl_Halloween_TOWN_MUSIC = ds_list_create();
 	_val=asset_get_index("mus_Wyng1_MazeIsland_Body"); if (_val!=-1){ds_list_add(global.dl_Halloween_TOWN_MUSIC,_val);}
 	_val=asset_get_index("mus_IsabelleChiming_OldKasuto"); if (_val!=-1){ds_list_add(global.dl_Halloween_TOWN_MUSIC,_val);}

@@ -212,6 +212,20 @@ function Audio_Room_Start() {
 	{
 	    mus_rm_body = val(dm[?STR_Halloween+STR_Music+_dest_town_name], mus_rm_body);
 	}
+	// XMAS (12-16): in season, towns and the overworld play a Christmas track; one fixed pick per music theme, so a
+	// place keeps its tune for the session. Nothing else changes (palaces, caves, bosses keep their pools).
+	if (tw_xmas() && variable_global_exists("dl_Xmas_MUSIC") && ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_size(global.dl_Xmas_MUSIC) > 0
+	&& (_ROOM_C || (_ROOM_A && (val(g.dm_rm[?_dest_scene+STR_Town+STR_Outside]) || val(g.dm_rm[?_dest_scene+STR_Town+STR_House])))))
+	{
+	    var _xk = "XMAS" + string(rm_music_theme);
+	    if (!ds_map_exists(dm, _xk)) dm[?_xk] = global.dl_Xmas_MUSIC[| irandom(ds_list_size(global.dl_Xmas_MUSIC) - 1)];
+	    mus_rm_body = dm[?_xk];
+	}
+	else if (variable_global_exists("dl_Xmas_MUSIC") && ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_find_index(global.dl_Xmas_MUSIC, mus_rm_body) >= 0)
+	{
+	    // Codex 12-16: XMAS MODE off (or Jan 7) left the Christmas body playing in RANDOM mode until the theme changed
+	    mus_rm_body = string_pos("RANDOM", string_upper(audio_set)) ? get_audio_theme_track_random(rm_music_theme) : get_audio_theme_track(rm_music_theme);
+	}
 	//mus_Wyng1_MazeIsland_Body, mus_IsabelleChiming_OldKasuto, mus_Z1_Dungeon_Triangle_1a, mus_Castlevania2_BloodyTears_Body, mus_Castlevania2_Town_Body, 
 	//mus_Wyng1_MazeIsland_Body, mus_IsabelleChiming_OldKasuto, mus_SteelCrescent3_OldKasuto, mus_Z1_Dungeon_Triangle_1a, mus_Castlevania2_BloodyTears_Body, mus_Castlevania2_Town_Body, mus_Castlevania2_Night_Body
 

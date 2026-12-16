@@ -181,6 +181,66 @@ function OptionsMenu_ChatX_update() {
 	    }
 	    break;}
 
+	    // KAHN HECKLES (kahn=), 12-09: Shao Kahn taunts at bosses, on by default.
+	    case ChatX.KAHN:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (!variable_global_exists("tw_kahn")) global.tw_kahn = true;
+	        global.tw_kahn = !global.tw_kahn;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // VS SCREEN (vs_screen=), 12-09: LINK VS <BOSS> banner, on by default.
+	    case ChatX.VSSCREEN:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (!variable_global_exists("tw_vs_screen")) global.tw_vs_screen = true;
+	        global.tw_vs_screen = !global.tw_vs_screen;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // DEATH JOKES (death_jokes=), 12-09: game over / death gag lines, on by default.
+	    case ChatX.DEATHJOKES:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (!variable_global_exists("tw_death_jokes")) global.tw_death_jokes = true;
+	        global.tw_death_jokes = !global.tw_death_jokes;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // CAMEO MOBS (cameo=), 12-09: guest enemies matched to the music, on by default.
+	    case ChatX.CAMEO:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (!variable_global_exists("tw_cameo")) global.tw_cameo = true;
+	        global.tw_cameo = !global.tw_cameo;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // XMAS MODE (xmas=), 12-16: the Christmas bundle in season, on by default.
+	    case ChatX.XMAS:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (!variable_global_exists("tw_xmas_on")) global.tw_xmas_on = true;
+	        global.tw_xmas_on = !global.tw_xmas_on;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
 	    // HELP CARD: !help / !commands draw the full card over the game (help_card=), off by default
 	    // (10-24 VOD 0:55:51, the card blocked Lane's screen mid-fight)
 	    case ChatX.HELPCARD:{ if (timer) break;

@@ -60,9 +60,18 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 	                || (variable_global_exists("tw_challenge") && global.tw_challenge); // !challenge: no help for the whole palace
 	if (_no_reprieve)
 	{
-	    switch (_v)
+	    // Codex 12-16: "!spell life" / "!spell protect" walked past this gate (it ran before the spell translation)
+	    var _gate_v = _v;
+	    if (_v == "spell" || _v == "magic")
+	    {
+	        var _ga = string_lower(tw_trim(string(_arg)));
+	        if (_ga == "life" || _ga == "protect" || _ga == "shield" || _ga == "reflect" || _ga == "jump" || _ga == "fairy" || _ga == "fary") _gate_v = _ga;
+	    }
+	    switch (_gate_v)
 	    {
 	        case "heal": case "mp": case "refill": case "1up": case "life":
+	        case "present": case "gift": case "presents": // 12-16 XMAS: jars, fairies and lives in a box are still help
+	        case "sleigh": case "santa": case "hohoho": // 12-16 XMAS: the sleigh drops one of those boxes
 	        case "fairy": case "fary": case "invuln": case "protect": case "prtc":
 	        case "shield": case "reflect": case "rflc": case "arise":
 	        case "cucco": case "cuco": case "chicken":
@@ -614,8 +623,15 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					frames  : _spd_frames,
 					fast    : _fast,
 					prev    : _prev,
-					reapply : function() { if (instance_exists(global.pc)) global.pc.hspd_max = self.fast; },
-					restore : function() { if (instance_exists(global.pc)) global.pc.tw_speed_mul = 1; }
+					speed   : true,
+					reapply : function() { if (instance_exists(global.pc)) { global.pc.tw_speed_mul = 1.5; global.pc.hspd_max = self.fast; } },
+					// Codex 12-16: a second !speed used to die with the first one's expiry; the multiplier follows the surviving entries
+					restore : function() {
+						if (!instance_exists(global.pc)) return;
+						var _more = false;
+						for (var _k = 0; _k < array_length(global.tw_active); _k++) { var _o = global.tw_active[_k]; if (_o != self && is_struct(_o) && variable_struct_exists(_o, "speed") && _o.frames > 0) _more = true; }
+						global.pc.tw_speed_mul = _more ? 1.5 : 1;
+					}
 				});
 				global.tw_toast       = _who_s + " -> speed " + string(_spd_frames div 60) + "s";
 				global.tw_toast_timer = 180;
@@ -1028,7 +1044,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 
 		case "arise":
 		case "chicken":
-		case "cucco":
+		case "cucco": case "cuco": // Codex 12-16: priced + in the no-mercy list, never dispatched
 			// FUN: turn Link into a CUCCO (chicken) for the duration. The cucco form is
 			// driven entirely by (g.mod_PC_CUCCO_1 && g.spells_active & SPL_FARY) -- and
 			// PC_update_1 recomputes global.pc.is_cucco from those every frame -- so we
@@ -1193,6 +1209,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		case "np":
 		case "nowplaying":
 		case "track":
+		case "song": case "z2song": // Codex 12-16: the documented spelling
 			// Helpful, no effect: answer chat's perennial "what song is this" with the current
 			// track (tracked by tw_nowplaying_set from aud_play_sound). Free of the cooldown
 			// in spirit, but it still passes the global gate like everything else.
@@ -1517,6 +1534,54 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			}
 			break;
 
+		case "present": case "gift": case "presents":
+			// XMAS (owner 12-16): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy
+			// or an extra life. 1 in N (present_coal_1in=, default 4) is coal: a Santa Moblin. "!present coal" forces coal.
+			if (!tw_xmas())
+			{
+				global.tw_toast = _who_s + " -> presents only at Christmas (XMAS MODE row, Dec 1 - Jan 6)"; global.tw_toast_timer = 240;
+				global.tw_apply_refused = true; break;
+			}
+			if (!tw_spawn_window_ok(_v, _who_s)) break; // Codex review 12-16: no drops mid-cutscene / menu / room change
+			if (!instance_exists(g) || !instance_exists(global.pc) || g.room_type != "A" || global.pc.is_dead)
+			{
+				global.tw_toast = _who_s + " -> presents drop on side-scroll screens only"; global.tw_toast_timer = 240;
+				global.tw_apply_refused = true; break;
+			}
+			{
+				var _pr = tw_present_drop(_who_s, _arg);
+				if (string_pos("PRESENT", _pr) == 0) global.tw_apply_refused = true;
+				global.tw_toast = _who_s + " -> " + _pr; global.tw_toast_timer = 240;
+			}
+			break;
+
+		case "sleigh": case "santa": case "hohoho":
+			// XMAS (owner 12-16): Santa's sleigh crosses the top of the screen (5 s) and drops one present in front of Link.
+			if (!tw_xmas())
+			{
+				global.tw_toast = _who_s + " -> the sleigh only flies at Christmas (XMAS MODE row, Dec 1 - Jan 6)"; global.tw_toast_timer = 240;
+				global.tw_apply_refused = true; break;
+			}
+			if (!global.tw_sleigh_on)
+			{
+				global.tw_toast = _who_s + " -> the sleigh is parked (santa_sleigh=0)"; global.tw_toast_timer = 240;
+				global.tw_apply_refused = true; break;
+			}
+			if (global.tw_sleigh_p >= 0)
+			{
+				global.tw_toast = _who_s + " -> the sleigh is already overhead"; global.tw_toast_timer = 180;
+				global.tw_apply_refused = true; break;
+			}
+			if (global.tw_sleigh_cd > 0)
+			{
+				global.tw_toast = _who_s + " -> Santa is busy, " + string(ceil(global.tw_sleigh_cd / 60)) + " s"; global.tw_toast_timer = 180;
+				global.tw_apply_refused = true; break;
+			}
+			tw_sleigh_start(true);
+			global.tw_sleigh_cd = 60 * 60;
+			global.tw_toast = _who_s + " -> HO HO HO! Santa's sleigh is passing"; global.tw_toast_timer = 240;
+			break;
+
 		case "boulder":
 			// !BOULDER [1-5] (owner 11-06 1:12:24 + Lane 1:11:49, Lane's rules 11-09): a wall of the game's own
 			// hammer boulders right in front of Link on the overworld ("a viewer makes me step out of the way
@@ -1774,7 +1839,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				}
 				else
 				{
-					var _chip = min(16, max(0, f.hp - 1)); // two hearts, never a kill (same floor as !hurt)
+					var _chip = min(2 * Container_AMT, max(0, f.hp - 1)); // two hearts (Codex 12-16: 16 was half a heart), never a kill (same floor as !hurt)
 					if (_chip > 0) adjust_stat(-_chip, 0);
 					var _skulls = 0;
 					if (instance_exists(g) && g.room_type == "A" && g.gui_state == g.gui_state_NONE && !g.cutscene && g.ChangeRoom_timer <= 0 && !g.FallScene_timer)
@@ -2037,7 +2102,12 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 						if (self.tick <= 0)
 						{
 							self.tick = 60;
-							if (instance_exists(f) && f.hp > 0) adjust_stat(-2, 0);
+							if (instance_exists(f) && f.hp > 0)
+							{
+								adjust_stat(-2, 0);
+								// Codex 12-16: adjust_stat clamps HP at 0 but never sets is_dead -> Link walked on with an empty bar
+								if (f.hp <= 0 && instance_exists(global.pc) && !global.pc.is_dead && instance_exists(g) && g.room_type == "A") global.pc.is_dead = true;
+							}
 						}
 					}
 				});
@@ -2536,7 +2606,7 @@ function tw_force_link_form() {
 /// FAIRY / locks onto the next life and even onto a freshly loaded file. Called from the
 /// death transition (PC_update_death) and file_load. on_death keeps entries tagged
 /// keep_on_death (!challenge lasts the palace, not one life). Returns how many it cleared.
-function tw_effects_clear_all(_on_death) {
+function tw_effects_clear_all(_on_death, _session = true) {
 
 	// A !swarm typed off a battle screen waits in tw_swarm_queue for the next one; left
 	// alone it landed on the first fight of the next life, or of a freshly loaded file.
@@ -2549,6 +2619,27 @@ function tw_effects_clear_all(_on_death) {
 			if (is_struct(_qe) && variable_struct_exists(_qe, "paid") && _qe.paid > 0) tw_points_add(_qe.payer, _qe.paid);
 		}
 		global.tw_swarm_queue = [];
+	}
+
+	// Codex 12-16: a vote begun on one life fired on the next (or on a freshly loaded file); queued splash steps with a
+	// gameplay callback (the Babality shrink) outlived the reset; chat boulders survived the panic button.
+	if (_session && !_on_death && variable_global_exists("tw_vote") && is_struct(global.tw_vote))
+	{
+		if (variable_struct_exists(global.tw_vote, "voters") && ds_exists(global.tw_vote.voters, ds_type_map)) ds_map_destroy(global.tw_vote.voters);
+		global.tw_vote = undefined;
+	}
+	if (_session && !_on_death && variable_global_exists("tw_splash_queue") && is_array(global.tw_splash_queue))
+	{
+		for (var _si = array_length(global.tw_splash_queue) - 1; _si >= 0; _si--)
+		{
+			var _se = global.tw_splash_queue[_si];
+			if (is_struct(_se) && variable_struct_exists(_se, "fn") && is_method(_se.fn)) array_delete(global.tw_splash_queue, _si, 1);
+		}
+	}
+	if (_session && !_on_death)
+	{
+		if (variable_global_exists("tw_boulder_pending")) global.tw_boulder_pending = undefined;
+		tw_boulder_restore();
 	}
 
 	// !flute waiting for the overworld: a death keeps it, a file load hands the points back
