@@ -1,6 +1,6 @@
 # ZALiA chat commands
 
-<!-- VERSION: 2.1.12 -->
+<!-- VERSION: 2.1.13 -->
 **Current for ZALiA 2.1.12.** This page is checked against the game code before every
 release (`_scripts/check_commands_doc.py`), so if the game has a command, it is on this page.
 `!version` in chat tells you which build the streamer is running.
@@ -59,17 +59,19 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 - `!flame` (`!heckler`) a jumping flame with your name over it.
 - `!freeze` (`!stun`) freeze on-screen non-boss mobs (timed). `!smite` (`!clearscreen`) kill all on-screen non-boss mobs.
 - `!crush` (`!drop` `!block`) a palace block falls from above Link (palaces only).
-- `!arise` (`!chicken` `!cucco`) turn Link into a CHICKEN (timed). Needs CUCCO mode on that save.
+- `!arise` (`!chicken` `!cucco` `!cuco`) turn Link into a CHICKEN (timed). Needs CUCCO mode on that save.
 - `!reshuffle` (`!reroll`) re-roll the seed's enemy randomizer mid-run (rando saves).
 - `!challenge` (`!nomercy`) flipped screen, 4 hearts max, no helpful verbs until the runner leaves the palace. A death does not end it; a game over does. The streamer can switch it off (NO MERCY row).
 
 ## Fun / meta
 
 - `!music <track>` play a jukebox track, part of the name is enough; `!music` alone shuffles. One song: the room's own music comes back when it ends.
-- `!song` (`!np` `!nowplaying` `!track`) what's playing.
+- `!song` (`!np` `!nowplaying` `!track` `!z2song`) what's playing.
 - `!meth` moon plus jump plus speed. `!quantumentangle [s]` (`!qe`) one random effect (shake, disco, moon, shrink or grow); 3 s unless you give seconds.
 - `!fatality` `!friendship` `!flawless` `!finisher` `!babality` fire the MK2 splash, no gameplay effect (`!babality` = jingle plus baby Link, `!finisher` = random).
 - `!toasty` the FLAWLESS splash with the Toasty pop guaranteed. 30 points. Refused if the streamer has Toasty off.
+- `!present [coal]` (`!gift`, `!presents`) Christmas only (Dec 1 to Jan 6, XMAS MODE row): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal: a Santa Moblin. 10 points.
+- `!sleigh` (`!santa` `!hohoho`): Christmas only. Santa's sleigh crosses the sky and drops one present over Link. 60 s cooldown, 10 points.
 - `!trickortreat` Halloween week only (Oct 24-31): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. One knock per chatter per 5 min.
 - `!haunt` 20 s of `!dark` plus `!ghost`, three skulls and the Castlevania boss track. Any day; free during Halloween week.
 - `!suggest <idea>` log an idea for the dev. `!points` (`!bal` `!pts`) your balance. `!top` (`!leaderboard`) richest chatters. `!kills` (`!blame`) who has killed the runner most.

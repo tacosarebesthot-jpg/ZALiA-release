@@ -136,6 +136,11 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | CHAT EXTRAS > INFINITE LIVES | Link still dies and restarts the area, but the life count never drops: no game over, no XP penalty. For chat-vs-Link streams (Lane's ask). Off by default | `inf_lives=1/0` |
 | CHAT EXTRAS > NO MERCY | `!challenge` allowed (default on). Off refuses it and ends a running one; with INFINITE LIVES a challenge never ends on its own | `challenge=1/0` |
 | CHAT EXTRAS > FAST MUSIC | the music speeds up while `!speed` or `!meth` runs (default on) | `fast_music=1/0` |
+| CHAT EXTRAS > KAHN HECKLES | Shao Kahn taunts Link when he gets hit or dies at a boss (default on, rare on purpose) | `kahn=1/0` |
+| CHAT EXTRAS > VS SCREEN | a LINK VS BOSS banner when a boss shows up (default on) | `vs_screen=1/0` |
+| CHAT EXTRAS > DEATH JOKES | the death and game over screens sometimes say something other than RETURN OF GANON (default on) | `death_jokes=1/0` |
+| CHAT EXTRAS > CAMEO MOBS | guest enemies that match the music: a Medusa Head on Castlevania tracks, a Met on Mega Man tracks (default on). `cameo_met=0` parks just the Met | `cameo=1/0` |
+| CHAT EXTRAS > XMAS MODE | the Christmas bundle, December 1 to January 6: snow, Santa hats, snowball beams, Santa Moblins, Christmas music, Santa's sleigh, `!present` and `!sleigh` (default on). Config only: `xmas_force=1` any day / `0` never, `santa_sleigh=0` parks the sleigh, `present_coal_1in=N` coal odds (default 4) | `xmas=1/0` |
 | MUSIC TOASTS | NOW PLAYING plate: OFF (default) or 1-30 seconds on screen | `toast_music=0-30` |
 | CHAT TOASTS | plates for what chat did: OFF or 1-30 seconds (default 4) | `toast_chat=0-30` |
 | GAME TOASTS | killed by, crushed, level up, hints: OFF (default) or 1-30 seconds | `toast_game=0-30` |

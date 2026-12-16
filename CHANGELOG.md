@@ -2,6 +2,46 @@
 
 Version shows bottom-right of the title screen and answers `!version` in chat. Playtest zips are named after it. Dates are the day the build went out.
 
+## 2.1.13 — 2026-12-16
+
+Christmas, Mortal Kombat and a round of chat fixes from five code audits. Every new thing has an on/off row under **Twitch options > Chat extras**, and every row is listed in [TWITCH_SETUP.md](TWITCH_SETUP.md).
+
+**Christmas mode** (XMAS MODE row, on; runs December 1 to January 6 by the PC clock)
+
+- **Snow** on the overworld, in towns, on the title and on the game over screen. **Santa hats** on Toasty, the title logo and (a black one, like his shadow) on game over Ganon. **MERRY CHRISTMAS** on the title.
+- **Snowball sword beams.** Every beam is a snowball for the season.
+- **Santa Moblins**: the Moblin cameo wears the hat.
+- **Christmas music** in towns and on the overworld: Home Alone 1 and 2 (NES), Home Alone 2 (SNES) and Daze Before Christmas (SNES). Seven more of those tracks are in the jukebox. Out of season the normal music comes back on its own.
+- **Santa's sleigh** flies across the sky every few minutes on the title, the overworld and the cutscenes. Some passes drop a present on Link.
+- **`!present`** (`!gift`, `!presents`; 10 points): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal, and coal is a Santa Moblin. `!present coal` asks for the Moblin. A wrapped Moblin stays still until the box opens.
+- **`!sleigh`** (`!santa`, `!hohoho`; 10 points, 60 s cooldown): Santa flies over now and drops one present on Link.
+- Config only: `xmas_force=1` turns the season on any day (0 off), `santa_sleigh=0` parks the sleigh, `present_coal_1in=N` sets the coal odds.
+
+**Mortal Kombat** (from Lane's 12-06 stream)
+
+- **21 arcade stage tracks** from MK1, MK2 and MK3 in the boss music pool and the jukebox.
+- **LINK VS BOSS banner** when a boss shows up (VS SCREEN row).
+- **Shao Kahn heckles** Link when he gets hit or dies at a boss (KAHN HECKLES row). Rare on purpose. "I am Shao Kahn" and "feel the wrath" are out of the pool at Lane's request.
+- **Death jokes** (DEATH JOKES row): the death and game over screens sometimes say something other than RETURN OF GANON.
+- **Cameo mobs** (CAMEO MOBS row): guest enemies that match the music. Medusa Heads on Castlevania tracks, Mets on Mega Man tracks (`cameo_met=0` parks the Met). Both ripped from the original cartridges. Cameos stay out of towns and boss fights, face the way they travel, and the Met shoots toward Link.
+- **Mega Man boss themes** in the boss pool: MM1 Boss and Wily Boss, MM2 Boss, MM3 Wily Castle Boss (MM4 and MM6 were already there).
+
+**Fixed**
+
+- **`!toasty` never showed Toasty** since 2.1.12: the splash fired but the Toasty pop was skipped. Found by the audit, fixed, and a selftest row now watches it.
+- **`!song`** (`!np`, `!nowplaying`, `!track`, `!z2song`) and **`!cuco`** were documented and priced but did nothing.
+- **`!poison` could never kill**: at 0 HP Link kept walking. It kills in side-scroll rooms now.
+- **NO MERCY and VS CHAT** gates missed `!spell life`, `!spell shield` and the other helpful spells cast through `!spell`.
+- **Stacked `!speed`** ended when the first one ran out. The multiplier now holds while any speed request is live.
+- **Shrink, grow and beef colours** smeared into off-palette shades: the scaled draw sampled the sprite bilinearly. It samples nearest now, so a 1.5x or 0.6x Link and a beefed mob keep flat NES colours and crisp edges.
+- **Trick-or-treat** tails took more than two hearts on a big life bar.
+- **Session cleanup** on a file load, the title screen or the panic key now also cancels a running `!vote`, drops queued splash lines and clears a pending `!boulder`.
+- Christmas music no longer lingers after January 6 on a room that was still playing it.
+
+**Docs**
+
+- [TWITCH_COMMANDS.txt](TWITCH_SETUP.md) in the game folder: 30 lines rewritten for a first-time viewer, every cost and duration checked against the code. [COMMANDS.md](COMMANDS.md) has `!present`, `!sleigh`, `!cuco` and `!z2song`.
+
 ## 2.1.12 — 2026-11-22
 
 Lane's 2026-11-20 stream (his first on 2.1.11; seed completed) plus two long-standing port bugs found the same week.
