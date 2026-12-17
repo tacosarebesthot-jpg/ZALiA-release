@@ -102,11 +102,12 @@ MOBS / DUNGEON MASTER
 
 FUN / META
   !music <track>      play a jukebox track (part of the name is enough); !music alone shuffles.
+                      !music metalxmas = a metal Christmas carol, !music evilsanta = the Anti-Claus theme.
                       One song: the room's own music returns after one pass through the requested track
   !song (!np !nowplaying !track !z2song)   what's playing
   !meth               quarter gravity + higher jumps + fast legs
   !quantumentangle [s] (!qe)  random shake/disco/moon/shrink/grow; 3 s default, max 60
-  !toasty             the FLAWLESS splash with the Toasty pop guaranteed (30 points; refused if TOASTY is off)
+  !toasty             the MK2 Toasty head pops out of the corner, on its own (30 points; refused if TOASTY is off)
   !present [coal] (!gift !presents)  CHRISTMAS ONLY (XMAS MODE row): a wrapped box drops in front of Link and opens into a
                       P-bag, a magic jar, a fairy or an extra life. Normally 1 in 4 is coal: a Santa Moblin
                       (present_coal_1in=, range 0-50, 0 disables random coal); !present coal guarantees coal.

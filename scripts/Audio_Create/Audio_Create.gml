@@ -1540,6 +1540,8 @@ function Audio_Create() {
 
 	// XMAS (12-16): mus_Xmas_* for towns + the overworld in season (tw_xmas). The name list is written by
 	// _scripts/xmas_tools/xmas_import.py between the markers; the tracks are NOT in the everyday pools.
+	// === 2026-12-17 open-licence metal xmas (metal_import.py; LICENSE_NOTES in output/_ZALiA_songs/xmas_metal_2026-12-17) ===
+	global.tw_metal_xmas = ["mus_XmasMetal_DavidKBD_JingleBells", "mus_XmasMetal_DavidKBD_SilentNight", "mus_XmasMetal_DavidKBD_WeWishYou", "mus_XmasMetal_DavidKBD_DeckTheHalls", "mus_XmasMetal_DavidKBD_FirstNoel", "mus_XmasMetal_DavidKBD_OChristmasTree", "mus_XmasMetal_JustMEr0_HellishSleighs", "mus_XmasMetal_Gundatsch_SantaRiff"]; // jukebox + `!music metalxmas`, never a pool
 	global.dl_Xmas_MUSIC = ds_list_create();
 	var _xm = [
 		// === XMAS TRACKS BEGIN (xmas_import.py) ===

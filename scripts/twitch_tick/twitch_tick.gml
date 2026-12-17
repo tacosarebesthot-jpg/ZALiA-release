@@ -348,7 +348,7 @@ function tw_flawless_event(_which) {
 	{
 		// Codex review 12-16: this returned before the Toasty step, so !toasty (11-20) never showed Toasty. A forced
 		// one rides the FLAWLESS line; the plain FLAWLESS event stays Toasty-free (the 1-in-N pop belongs to the finisher).
-		if (variable_global_exists("tw_toasty_force") && global.tw_toasty_force) tw_toasty_enqueue();
+		// 12-17 owner: Toasty is its own thing now (tw_toasty_pop / the downthrust roll); the FLAWLESS line carries nothing.
 		return;
 	}
 	// BABALITY (10-14 fun round): a flawless while Link is !shrink-ed is always one; otherwise a
@@ -374,7 +374,8 @@ function tw_flawless_event(_which) {
 	if (_which == "friendship" && _p_frd >= 0) tw_splash_enqueue(_p_frd, _s_frd, 20, "");
 	else if (_p_fat >= 0)                       tw_splash_enqueue(_p_fat, _s_fat, 20, "");
 	else { global.tw_toast = "FATALITY."; global.tw_toast_timer = 240; }
-	tw_toasty_enqueue();
+	// 12-17: the finisher no longer rolls Toasty (owner: separate things). The splash selftest still wants its frame.
+	if (variable_global_exists("tw_selftest_mode") && global.tw_selftest_mode == "splash") tw_toasty_enqueue();
 }
 
 /// @description  tw_toasty_enqueue() -- 10-09 VOD 2:53:59, Lane: "We need to get Claude to put Toasty
@@ -383,6 +384,26 @@ function tw_flawless_event(_which) {
 /// pop (no dim, slides in from the right edge and back out over ~1.3 s). Assets by name, like the
 /// rest of the MK2 set: spr_mk2_toasty (origin TOP-LEFT, arcade pixels) + snd_mk2_toasty. Until
 /// they are imported this is a no-op. toasty= in twitch_config.txt is the percent chance (50, Lane 10-14).
+function tw_toasty_pop() {
+	/* 12-17 owner: "is Toasty tied to flawless victory? they need to be separate things". The corner pop on its own: no
+	   FLAWLESS line, no dim, the game keeps running. !toasty and the downthrust-kill roll call this. */
+	if (variable_global_exists("tw_splash_enabled") && !global.tw_splash_enabled) return;
+	var _p = asset_get_index("spr_mk2_toasty");
+	if (_p < 0 || !sprite_exists(_p)) return;
+	tw_splash_enqueue(_p, asset_get_index("snd_mk2_toasty"), 0, "", 60, -1, true);
+}
+
+function tw_toasty_kill_roll() {
+	/* from damage_gob when an enemy dies: a DOWNTHRUST kill is Zelda II's uppercut -> Toasty 1 in toasty_1in (TOASTY row;
+	   0 = off). Never over a splash that is already running or queued. */
+	if (!instance_exists(global.pc) || global.pc.behavior != global.pc.behavior_STAB_DOWN) return;
+	var _n1 = variable_global_exists("tw_toasty_1in") ? global.tw_toasty_1in : 10;
+	if (_n1 <= 0 || irandom(_n1 - 1) != 0) return;
+	if (variable_global_exists("tw_splash_spr") && global.tw_splash_spr >= 0) return;
+	if (is_array(global.tw_splash_queue) && array_length(global.tw_splash_queue) > 0) return;
+	tw_toasty_pop();
+}
+
 function tw_toasty_enqueue() {
 	if (variable_global_exists("tw_splash_enabled") && !global.tw_splash_enabled) return;
 	var _p = asset_get_index("spr_mk2_toasty");
@@ -620,13 +641,17 @@ function tw_sleigh_tick() {
 		return;
 	}
 	if (_menu) return;
+	if (!tw_xmas() || !global.tw_sleigh_on) { global.tw_sleigh_p = -1; return; } // audit #4: the season / the row went off mid-pass
 	global.tw_sleigh_p += 1 / 300;
-	if (global.tw_sleigh_gift && !global.tw_sleigh_dropped && global.tw_sleigh_p >= 0.5)
+	// audit #5: "dropped" only when a box really landed; the pass keeps trying until 90% of the way across.
+	// audit #1: a gift is help, so NO MERCY / VS CHAT block it like they block !present.
+	var _no_help = (variable_global_exists("tw_vs_mode") && global.tw_vs_mode) || (variable_global_exists("tw_challenge") && global.tw_challenge);
+	if (global.tw_sleigh_gift && !global.tw_sleigh_dropped && global.tw_sleigh_p >= 0.5 && global.tw_sleigh_p <= 0.9 && !_no_help)
 	{
-		global.tw_sleigh_dropped = true;
 		if (instance_exists(g) && g.room_type == "A" && instance_exists(global.pc) && !global.pc.is_dead
 		&&  !g.cutscene && !g.FallScene_timer && g.ChangeRoom_timer <= 0)
 		{
+			global.tw_sleigh_dropped = true;
 			var _pr = tw_present_drop("Santa", "");
 			if (string_pos("PRESENT", _pr) > 0) { global.tw_toast = "SANTA -> " + _pr; global.tw_toast_timer = 240; }
 		}
@@ -644,9 +669,12 @@ function tw_sleigh_draw() {
 	var _gh = display_get_gui_height(); if (_gh <= 0) _gh = 270;
 	var _k  = max(1, _gh / 240) * 1.5;
 	var _p  = global.tw_sleigh_p, _d = global.tw_sleigh_dir;
-	var _x  = (_d > 0) ? (-0.1 + 1.2 * _p) * _gw : (1.1 - 1.2 * _p) * _gw;
+	var _m  = sprite_get_width(_spr) * _k; // audit #13: start and end fully off screen whatever the sprite size
+	var _x  = (_d > 0) ? (-_m + (_gw + 2 * _m) * _p) : (_gw + _m - (_gw + 2 * _m) * _p);
 	var _y  = _gh * 0.21 + 6 * _k * sin(_p * 6 * pi); // under the HUD row (owner's frame 12-16)
-	draw_sprite_ext(_spr, 0, _x, _y, _k * _d, _k, 0, c_white, 1);
+	var _tf = gpu_get_tex_filter(); gpu_set_tex_filter(false); /* 12-17: crisp pixels at the GUI scale, like the scaled Link draw */
+	draw_sprite_ext(_spr, 0, round(_x), round(_y), _k * _d, _k, 0, c_white, 1);
+	gpu_set_tex_filter(_tf);
 }
 
 /// @description  tw_xmas_tick() -- per frame from twitch_tick (works with the mod off, like the cameos).
@@ -736,6 +764,7 @@ function tw_present_drop(_who, _arg = "") {
 	var _x = clamp(global.pc.xl + 40 * _face, 16, g.rm_w - 16), _y = global.pc.yt - 24;
 	var _n1 = variable_global_exists("tw_present_coal_1in") ? global.tw_present_coal_1in : 4;
 	var _coal = (string_lower(tw_trim(string(_arg))) == "coal") || (_n1 > 0 && irandom(_n1 - 1) == 0);
+	if (g.town_num > 0 || instance_exists(Boss)) _coal = false; // audit #3: no Moblin in a town or a boss room, the box is a real gift there
 	var _id = noone, _what = "";
 	if (_coal)
 	{
@@ -852,7 +881,7 @@ function tw_cameo_draw() {
 	if (!can_draw_self) exit;
 	if (variable_instance_exists(id, "stun_timer") && stun_timer && (current_time div 50) & 1) exit; // hit flash
 	var _name = "", _yo = 0;
-	if (tw_cameo == "santa")
+	if (tw_cameo == "santa" && tw_xmas()) // audit #11: a guest that outlives the season keeps the Moblin, loses the hat
 	{
 		// a Moblin in a Santa hat: its own sprite, then the hat on the top of the head (16x32, origin 8,16; head top at y 0)
 		if (variable_instance_exists(id, "spear_spr1")) Moblin_draw(); else GameObject_draw_1a(sprite, palidx);

@@ -66,6 +66,8 @@ function options_reset_to_defaults() {
 	global.tw_cameo_met            = true;
 	global.tw_xmas_on              = true;
 	global.tw_sleigh_on            = true;
+	global.tw_xmas_force           = -1;   // audit 12-17 #8: the config-only keys reset too
+	global.tw_present_coal_1in     = 4;
 	global.tw_points_on            = true; // POINTS ECONOMY (written by twitch_config_save below)
 	global.tw_autosave             = true;
 	global.tw_rl                   = true;

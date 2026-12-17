@@ -30,6 +30,7 @@ function usd_pc_proj_1a() {
 
 	palidx = palidx_base;
 	//palidx = get_pi(palidx_base,palidx_permut);
+	if (_BEAM && tw_xmas()) { GO_set_sprite(id, spr_xmas_snowball); palidx = 0; } // 12-17 audit #10: LINK's beam is the snowball too (as-drawn colours, same 8x16 origin 4,8)
 
 	update_draw_xy();
 

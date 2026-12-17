@@ -420,6 +420,12 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					case "mario2": case "smb2": case "supermario2": case "mariobros2": _q = "supermariobros2"; break;
 					case "mm2":    case "mega2":                                    _q = "megaman2";        break;
 					case "drmario": case "dr":                                      _q = "drmario";         break;
+					// 12-17 owner: the metal xmas easter egg (open-licence tracks, metal_import.py) and the Daze evil-Santa theme
+					case "evilsanta": case "anticlaus": case "antiklaus": case "darksanta": _q = "xmasdazeanticlaus"; break;
+					case "metalxmas": case "xmasmetal": case "metalchristmas": case "christmasmetal":
+						if (variable_global_exists("tw_metal_xmas") && array_length(global.tw_metal_xmas) > 0)
+							_q = tw_slug(string_delete(global.tw_metal_xmas[irandom(array_length(global.tw_metal_xmas) - 1)], 1, 4));
+						break;
 				}
 				var _hit   = -1;
 				if (_q != "")
@@ -1189,8 +1195,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				global.tw_apply_refused = true;
 				break;
 			}
-			global.tw_toasty_force = true; // tw_toasty_enqueue skips the 1-in-N roll once
-			tw_flawless_event("flawless");
+			tw_toasty_pop(); // 12-17 owner: on its own, no FLAWLESS line
 			global.tw_toast       = _who_s + " -> TOASTY!";
 			global.tw_toast_timer = 120;
 			break;
@@ -2640,6 +2645,13 @@ function tw_effects_clear_all(_on_death, _session = true) {
 	{
 		if (variable_global_exists("tw_boulder_pending")) global.tw_boulder_pending = undefined;
 		tw_boulder_restore();
+		// audit 12-17 #6: the sleigh, the present boxes and the cameo guests are session state too
+		if (variable_global_exists("tw_sleigh_p")) global.tw_sleigh_p = -1;
+		with (all)
+		{
+			if ((variable_instance_exists(id, "tw_present") && tw_present > 0) || variable_instance_exists(id, "tw_cameo")) instance_destroy();
+		}
+		if (variable_global_exists("tw_cameo_room_n")) global.tw_cameo_room_n = 0;
 	}
 
 	// !flute waiting for the overworld: a death keeps it, a file load hands the points back

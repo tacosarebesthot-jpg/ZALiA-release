@@ -27,6 +27,7 @@ function RestoreFairy_update() {
 	    // --------------------------------------------------
 	    case SUB_STATE_IDLE:{
 	    if!(cs&CS_BD1) break;
+	    if (variable_instance_exists(id, "tw_present") && tw_present > 0) break; // 12-17 audit #2: not while wrapped
     
     
 	    g.pc_lock = PC_LOCK_ALL;

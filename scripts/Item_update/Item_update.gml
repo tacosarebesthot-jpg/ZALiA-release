@@ -31,7 +31,8 @@ function Item_update() {
 	    if (IS_HOLD_ITEM
 	    &&  cs&CS_BD1
 	    // && !global.pc.ogr  // MOD removed: engage hold-item invuln on contact even airborne (was: grabbing a hold item airborne deferred HoldItem_timer until landing -> vulnerable mid-air)
-	    && !global.pc.HoldItem_timer )
+	    && !global.pc.HoldItem_timer
+	    && !(variable_instance_exists(id, "tw_present") && tw_present > 0) ) // 12-17 audit #2: not while wrapped
 	    {   // E726, E538: JSR E771
 	        Item_update_1(); // E771
         
@@ -59,7 +60,8 @@ function Item_update() {
     
     
 	    if(!IS_HOLD_ITEM 
-	    && !stun_timer )
+	    && !stun_timer
+	    && !(variable_instance_exists(id, "tw_present") && tw_present > 0) ) // 12-17 audit #2: not while wrapped
 	    {
 	        if (cs&CS_SW1  // Note: TYPE1's react_swrd value does NOT collide w/ PC swrd
 	        || (global.pc.SwordHB2_colliding==id && isVal(ITEM_TYPE,STR_KEY,STR_JAR,STR_PBAG)) )

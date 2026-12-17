@@ -235,6 +235,7 @@ function GOB_body_collide_pc_sword() {
 	    if!((_react_sword>>$18) & _REACT_BITS)
 	    {
 	        damage_gob(id, get_pc_attack_damage(), false);
+	        if (hp <= 0 && is_ancestor(object_index, Enemy)) tw_toasty_kill_roll(); // 12-17: a SWORD downthrust kill -> Toasty 1 in N (audit #14: not !smite, not projectiles)
 	    }
 	}
 

@@ -1963,20 +1963,21 @@ function Dev_TwSelftest_Step() {
 			{
 				global.tw_xmas_on = true; global.tw_xmas_force = 1; global.tw_splash_enabled = true; global.tw_toasty_force = true;
 				tw_toast_push("TOASTY x3", "BOTTOM RIGHT, EVERY 6 SECONDS", "info", "game");
+				global.tws_po_toasty = global.tw_points_on; global.tw_points_on = false; // the songs below are chat lines
 			}
 			if (global.tws_t == 120 || global.tws_t == 480 || global.tws_t == 840)
 			{
-				global.tw_toasty_force = true; tw_flawless_event("flawless");
-				var _hasc = false;
+				tw_toasty_pop();
+				var _hasc = (variable_global_exists("tw_splash_corner") && global.tw_splash_corner);
 				for (var _qi = 0; _qi < array_length(global.tw_splash_queue); _qi++) { var _qe = global.tw_splash_queue[_qi]; if (is_struct(_qe) && variable_struct_exists(_qe, "corner") && _qe.corner) _hasc = true; }
 				tws_log((_hasc ? "PASS" : "FAIL") + "  [toasty]  Toasty queued  ->  t=" + string(global.tws_t));
 			}
 			if (global.tws_t == 180) tws_shot("toasty_a"); // frames for the release post: bracket the corner pop
 			if (global.tws_t == 210) tws_shot("toasty_b");
 			if (global.tws_t == 240) tws_shot("toasty_c");
-			if (global.tws_t == 900) tw_sleigh_start(false); // Santa over the lit room, mid-screen 150 frames later
+			if (global.tws_t == 900) { tw_sleigh_start(false); tws_line("tstchatter", "!music metalxmas"); } // Santa over the lit room + a metal carol (owner: "play them in the test")
 			if (global.tws_t == 1050) tws_shot("sleigh");
-			if (global.tws_t == 1200) { global.tw_xmas_force = -1; tws_finish("toasty x3 done"); }
+			if (global.tws_t == 1200) { global.tw_xmas_force = -1; global.tw_points_on = global.tws_po_toasty; tws_finish("toasty x3 done"); }
 			exit;
 		}
 		if (global.tws_show_stage == 15)
@@ -1987,6 +1988,7 @@ function Dev_TwSelftest_Step() {
 				global.tw_xmas_on = true; global.tw_xmas_force = 1; global.tw_points_on = false; global.tw_snow_force = true; // snow here too (not a town)
 				global.tw_cameo_room_n = 3; global.tw_cameo_timer = -1; // no timer-spawned Santa Moblin on top of the coal one (owner 12-16: "a shadow on top of the hat")
 				tw_toast_push("SHOW 5 OF 6: XMAS MODE", "SNOW, HATS, SNOWBALLS, PRESENTS", "info", "game");
+				tws_line("tstchatter", "!music merrychristmas"); // Daze "Merry Christmas": the season track, audible in the show (owner 12-17)
 				tws_log((tw_xmas() ? "PASS" : "FAIL") + "  [show]  XMAS forced on  ->  " + string(tw_xmas()));
 			}
 			if (global.tws_t == 30)  { global.tw_sleigh_cd = 0; var _ts = tws_line("tstchatter", "!sleigh"); tws_log((string_pos("HO HO HO", _ts) > 0 ? "PASS" : "FAIL") + "  [show]  !sleigh  ->  " + _ts); }
@@ -2002,7 +2004,7 @@ function Dev_TwSelftest_Step() {
 				if (global.tws_t == 480) tws_log((instance_exists(_sb) && _sb.sprite == asset_get_index("spr_xmas_snowball") ? "PASS" : "FAIL") + "  [show]  snowball beam  ->  " + (instance_exists(_sb) ? sprite_get_name(_sb.sprite) : "none"));
 			}
 			if (global.tws_t == 660) tws_shot("xmas");
-			if (global.tws_t == 720) { global.tw_toasty_force = true; tw_flawless_event("flawless"); } // Toasty in a hat
+			if (global.tws_t == 720) tw_toasty_pop(); // Toasty in a hat, on its own (12-17)
 			if (global.tws_t == 1080)
 			{
 				with (Enemy) { if (variable_instance_exists(id, "tw_cameo")) instance_destroy(); }
@@ -2286,10 +2288,10 @@ function Dev_TwSelftest_Step() {
 		if (global.tws_t == 298)
 		{   // Codex review 12-16: !toasty = a forced Toasty on the FLAWLESS path (it returned before the enqueue since 11-20)
 			var _se0 = global.tw_splash_enabled; global.tw_splash_enabled = true;
-			global.tw_splash_queue = []; global.tw_toasty_force = true; tw_flawless_event("flawless");
-			var _hasc = false;
-			for (var _qi = 0; _qi < array_length(global.tw_splash_queue); _qi++) { var _qe = global.tw_splash_queue[_qi]; if (is_struct(_qe) && variable_struct_exists(_qe, "corner") && _qe.corner) _hasc = true; }
-			tws_feat("!toasty: a forced Toasty rides the FLAWLESS splash (corner pop queued)", _hasc, "queue=" + string(array_length(global.tw_splash_queue)));
+			global.tw_splash_queue = []; twitch_apply("toasty", "", "tstfeat", 0);
+			var _hasc = false, _hasf = false;
+			for (var _qi = 0; _qi < array_length(global.tw_splash_queue); _qi++) { var _qe = global.tw_splash_queue[_qi]; if (is_struct(_qe) && variable_struct_exists(_qe, "corner") && _qe.corner) _hasc = true; else _hasf = true; }
+			tws_feat("!toasty: Toasty pops on its own (corner entry queued, no FLAWLESS line)", _hasc && !_hasf, "queue=" + string(array_length(global.tw_splash_queue)));
 			global.tw_splash_queue = []; global.tw_splash_spr = -1; global.tw_splash_wait = 0; global.tw_toasty_force = false; global.tw_splash_enabled = _se0;
 			var _kp2 = ["snd_mk2_flawless"]; for (var _ki2 = 0; _ki2 < array_length(_kp2); _ki2++) { var _ka2 = asset_get_index(_kp2[_ki2]); if (_ka2 >= 0) audio_stop_sound(_ka2); }
 		}
@@ -2433,6 +2435,17 @@ function Dev_TwSelftest_Step() {
 		}
 		if (global.tws_t == 709) tws_shot("beef");
 		if (global.tws_t == 710) { if (instance_exists(global.tws_beef_mob)) instance_destroy(global.tws_beef_mob); tw_effects_clear_all(false, false); }
+		if (global.tws_t == 711)
+		{   // 12-17: the music aliases resolve to real tracks
+			var _po_m = global.tw_points_on; global.tw_points_on = false;
+			var _ma = tws_line("tstchatter", "!music evilsanta");
+			var _man = (global.jukebox_idx >= 0 && global.jukebox_idx < array_length(global.jukebox_names)) ? string(global.jukebox_names[global.jukebox_idx]) : "";
+			tws_feat("!music evilsanta plays the Daze Anti-Claus theme", global.jukebox_on && string_pos("ANTICLAUS", string_upper(_man)) > 0, "now playing=" + _man + "   " + _ma);
+			var _mb = tws_line("tstchatter", "!music metalxmas");
+			var _mbn = (global.jukebox_idx >= 0 && global.jukebox_idx < array_length(global.jukebox_names)) ? string(global.jukebox_names[global.jukebox_idx]) : "";
+			tws_feat("!music metalxmas picks an open-licence metal carol", global.jukebox_on && string_pos("XMASMETAL", string_upper(_mbn)) > 0, "now playing=" + _mbn + "   " + _mb);
+			global.tw_points_on = _po_m;
+		}
 		if (global.tws_t == 712)
 		{
 			global.tw_points_on = false;
