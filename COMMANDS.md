@@ -65,11 +65,11 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 
 ## Fun / meta
 
-- `!music <track>` play a jukebox track, part of the name is enough; `!music` alone shuffles. One song: the room's own music comes back when it ends.
+- `!music <track>` play a jukebox track, part of the name is enough; `!music` alone shuffles. One song: the room's own music comes back when it ends. `!music metalxmas` plays a metal Christmas carol, `!music evilsanta` the Anti-Claus theme.
 - `!song` (`!np` `!nowplaying` `!track` `!z2song`) what's playing.
 - `!meth` moon plus jump plus speed. `!quantumentangle [s]` (`!qe`) one random effect (shake, disco, moon, shrink or grow); 3 s unless you give seconds.
 - `!fatality` `!friendship` `!flawless` `!finisher` `!babality` fire the MK2 splash, no gameplay effect (`!babality` = jingle plus baby Link, `!finisher` = random).
-- `!toasty` the FLAWLESS splash with the Toasty pop guaranteed. 30 points. Refused if the streamer has Toasty off.
+- `!toasty` the MK2 Toasty head pops out of the corner, on its own. 30 points. Refused if the streamer has Toasty off.
 - `!present [coal]` (`!gift`, `!presents`) Christmas only (Dec 1 to Jan 6, XMAS MODE row): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal: a Santa Moblin. 10 points.
 - `!sleigh` (`!santa` `!hohoho`): Christmas only. Santa's sleigh crosses the sky and drops one present over Link. 60 s cooldown, 10 points.
 - `!trickortreat` Halloween week only (Oct 24-31): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. One knock per chatter per 5 min.

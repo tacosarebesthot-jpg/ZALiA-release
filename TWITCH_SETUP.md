@@ -126,7 +126,7 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | CHAT EXTRAS > FIRST-USE HINT | first time a verb hits you in a session, a toast says what it does (off by default) | `first_use_hint=1/0` |
 | CHAT EXTRAS > 1UP REMINDER | minutes on your last life before a toast reminds chat that `!1up` exists: OFF (default) or 1-30 | `oneup_nudge=0-30` |
 | CHAT EXTRAS > SWARM CAP | `!swarm` is refused once this many enemies are on screen, 4-40 (default 14) | `swarm_cap=4-40` |
-| CHAT EXTRAS > TOASTY | how often the MK2 Toasty pops after a flawless: OFF or 1 in 2 to 1 in 50 (default 1 in 10) | `toasty_1in=0,2-50` |
+| CHAT EXTRAS > TOASTY | how often the MK2 Toasty head pops out of the corner on a downthrust kill, on its own: OFF or 1 in 2 to 1 in 50 (default 1 in 10) | `toasty_1in=0,2-50` |
 | CHAT EXTRAS > MK2 ANNOUNCER | FIGHT / FINISH HIM / EXCELLENT voice samples | `announcer=1/0` |
 | CHAT EXTRAS > BABALITY | chance a flawless is a Babality when Link is not shrunk: OFF or 5-100% (default 15) | `babality=0-100` |
 | CHAT EXTRAS > CHAT BETS | `!bet` on the boss fight (needs points on) | `bets=1/0` |

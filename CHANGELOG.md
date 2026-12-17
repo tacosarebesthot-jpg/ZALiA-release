@@ -4,6 +4,14 @@ Version shows bottom-right of the title screen and answers `!version` in chat. P
 
 ## 2.1.13 — 2026-12-16
 
+**Refresh, 2026-12-17.** The release zips were replaced in place (same version number) after an audit of what shipped the day before. If your title screen says V2.1.13 but you downloaded on the 16th, grab it again.
+
+- **Link's sword beam is the snowball** in season. The 16th only swapped the enemy beam.
+- **Toasty is its own thing.** `!toasty` pops the corner head alone, with no FLAWLESS line. The random Toasty rolls on a sword downthrust kill (Zelda II's uppercut) at the TOASTY row's odds, instead of riding a finisher.
+- **Santa's sleigh redrawn** (Codex, from the live frame): readable Santa, curled runner, real antlers. Drawn crisp at the GUI scale, and it now starts and ends fully off screen.
+- **Metal Christmas, open licence**: `!music metalxmas` plays one of six metal carols by DavidKBD (CC BY 4.0) or "Metal Christmas Hellish Sleighs" by JustMEr0 (CC BY 4.0); `!music evilsanta` plays the Anti-Claus theme. They live in the jukebox only, never in the room pools.
+- **Audit fixes**: a sleigh gift obeys NO MERCY and VS CHAT like `!present` does; a wrapped box can't hurt Link or be picked up before it opens; no coal Moblin in towns or boss rooms; a sleigh in flight ends when the season or the row goes off; a `!sleigh` only counts as delivered when a box really dropped (it retries across the pass); session cleanup ends the sleigh and removes boxes and cameo guests; the Santa hat comes off a guest that outlives the season; reset-to-defaults covers `xmas_force` and `present_coal_1in`.
+
 Christmas, Mortal Kombat and a round of chat fixes from five code audits. Every new thing has an on/off row under **Twitch options > Chat extras**, and every row is listed in [TWITCH_SETUP.md](TWITCH_SETUP.md).
 
 **Christmas mode** (XMAS MODE row, on; runs December 1 to January 6 by the PC clock)
