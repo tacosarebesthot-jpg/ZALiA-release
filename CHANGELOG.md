@@ -4,6 +4,10 @@ Version shows bottom-right of the title screen and answers `!version` in chat. P
 
 ## 2.1.13 — 2026-12-16
 
+**Refresh, 2026-12-18.** The zips were replaced in place again, still V2.1.13. If you downloaded before the 18th, grab it again for this:
+
+- **Navi finally talks.** Her "Hey, listen!" was coded but the sound was never in the game, so she has been silent all along. On about 1 in 150 chat commands she now says "Hey, listen!", "Look!" or "Hello!", and "Watch out!" only when chat does something nasty to Link. On/off: **NAVI VOICE** under Twitch options > Chat extras (`navi_voice=`, on by default).
+
 **Refresh, 2026-12-17.** The release zips were replaced in place (same version number) after an audit of what shipped the day before. If your title screen says V2.1.13 but you downloaded on the 16th, grab it again.
 
 - **Link's sword beam is the snowball** in season. The 16th only swapped the enemy beam.
