@@ -981,7 +981,7 @@ function OptionsMenu_Create() {
 	             _i=ChatX.CAMEO;
 	ChatX_dg[#_i,0]="CAMEO MOBS";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="GUEST ENEMIES THAT MATCH THE MUSIC: A MEDUSA HEAD ON CASTLEVANIA TRACKS, A MET ON MEGA MAN TRACKS. A FEW PER ROOM, NEVER IN TOWNS OR AT BOSSES. OFF = NONE.";
 	             _i=ChatX.XMAS;
-	ChatX_dg[#_i,0]="XMAS MODE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="DEC 1 TO JAN 6: SNOW, SANTA HATS, A SNOWBALL SWORD BEAM, CHRISTMAS MUSIC IN TOWNS AND ON THE OVERWORLD, SANTA MOBLINS AND CHAT !PRESENT. OFF = NONE OF IT.";
+	ChatX_dg[#_i,0]="XMAS MODE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="DEC 1 TO JAN 6: SNOW, SANTA HATS, A SNOWBALL SWORD BEAM, SANTA'S SLEIGH AND CHAT !PRESENT. OFF = NONE OF IT.";
 	             _i=ChatX.NAVI;
 	ChatX_dg[#_i,0]="NAVI VOICE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="NAVI SAYS HEY LISTEN, LOOK, HELLO OR WATCH OUT ON ABOUT 1 IN 150 CHAT COMMANDS. OFF = SHE KEEPS QUIET.";
 	             _i=ChatX.BACK;

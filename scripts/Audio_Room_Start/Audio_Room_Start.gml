@@ -214,7 +214,7 @@ function Audio_Room_Start() {
 	}
 	// XMAS (12-16): in season, towns and the overworld play a Christmas track; one fixed pick per music theme, so a
 	// place keeps its tune for the session. Nothing else changes (palaces, caves, bosses keep their pools).
-	if (tw_xmas() && variable_global_exists("dl_Xmas_MUSIC") && ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_size(global.dl_Xmas_MUSIC) > 0
+	if (tw_xmas() && variable_global_exists("tw_xmas_music") && global.tw_xmas_music && variable_global_exists("dl_Xmas_MUSIC") && ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_size(global.dl_Xmas_MUSIC) > 0
 	&& (_ROOM_C || (_ROOM_A && (val(g.dm_rm[?_dest_scene+STR_Town+STR_Outside]) || val(g.dm_rm[?_dest_scene+STR_Town+STR_House])))))
 	{
 	    var _xk = "XMAS" + string(rm_music_theme);

@@ -4396,8 +4396,9 @@ function g_Create() {
 	global.tw_xmas_on             = true;              // XMAS MODE row (xmas=)
 	global.tw_xmas_force          = -1;                // xmas_force= (config file only)
 	global.tw_present_coal_1in    = 4;                 // !present: 1 in N is coal (a Santa Moblin), present_coal_1in=
+	global.tw_xmas_music          = false;             // xmas_music= (config file only): Christmas tracks in towns + overworld. OFF 12-18, owner: "none of them sound good"; still on !music / jukebox
 	global.tw_sleigh_on           = true;              // santa_sleigh= : Santa's sleigh crosses the sky now and then in season (owner 12-16)
-	global.tw_sleigh_timer        = (150 + irandom(150)) * 60; // frames to the next pass
+	global.tw_sleigh_timer        = (45 + irandom(45)) * 60;   // frames to the FIRST pass (12-18 owner: never saw Santa at 2.5-5 min); later passes 2.5-5 min
 	global.tw_sleigh_p            = -1;                // pass progress 0..1 across the GUI; <0 = no sleigh
 	global.tw_sleigh_dir          = 1;
 	global.tw_sleigh_gift         = false;             // this pass drops a present over Link

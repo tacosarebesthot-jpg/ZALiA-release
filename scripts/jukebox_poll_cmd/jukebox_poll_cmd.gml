@@ -22,6 +22,32 @@
 // ============================================================================
 function jukebox_poll_cmd() {
 
+    // 12-18 AUDITION HOLD ("asset <name>"): the held track owns the music channel. Anything that stops it
+    // (screen change, jingle, title music) used to hand the jukebox's auto-advance the next PLAYLIST track
+    // (owner: "I hit buttons but the game replays different music, the minigame tune"). While a hold is set
+    // auto-advance is off (Surface_Draw_GUI_End) and the track is started again, at most twice a second.
+    if (!variable_global_exists("jukebox_hold_asset")) { global.jukebox_hold_asset = -1; global.jukebox_hold_cd = 0; global.jukebox_hold_n = 0; }
+    if (global.jukebox_hold_asset != -1)
+    {
+        if (!global.jukebox_on || !audio_exists(global.jukebox_hold_asset)) global.jukebox_hold_asset = -1;
+        else
+        {
+            if (global.jukebox_hold_cd > 0) global.jukebox_hold_cd--;
+            var _hold_alive = global.jukebox_inst && audio_exists(global.jukebox_inst) && (audio_is_playing(global.jukebox_inst) || audio_is_paused(global.jukebox_inst))
+                           && audio_get_name(global.jukebox_inst) == audio_get_name(global.jukebox_hold_asset);
+            if (!_hold_alive && global.jukebox_hold_cd <= 0 && instance_exists(Audio))
+            {
+                global.jukebox_hold_cd = 30;
+                global.jukebox_hold_n++;
+                audio_group_stop_all(audiogroup_mus);
+                Audio.mus_rm_inst = 0;
+                global.jukebox_inst = aud_play_sound(global.jukebox_hold_asset, -1, true, -1, "JUKEBOX");
+                var _hf = file_text_open_write("jukebox_hold.txt"); /* readback for the picker: name | starts | instance */
+                if (_hf != -1) { file_text_write_string(_hf, audio_get_name(global.jukebox_hold_asset) + "|" + string(global.jukebox_hold_n) + "|" + string(global.jukebox_inst)); file_text_close(_hf); }
+            }
+        }
+    }
+
     var _path = working_directory + "jukebox_cmd.txt";
     if (!file_exists(_path)) return;
 
@@ -50,6 +76,8 @@ function jukebox_poll_cmd() {
     }
 
     if (DEV) show_debug_message("[JUKEBOX] cmd: " + _verb + " " + _arg);
+
+    if (_verb != "asset") global.jukebox_hold_asset = -1; /* any other jukebox command lets the audition hold go */
 
     switch (_verb)
     {
@@ -115,6 +143,23 @@ function jukebox_poll_cmd() {
                 // area music restarts on its own -- Audio_update_2's room-music
                 // restart is gated on !global.jukebox_on
             }
+        break;
+
+        // 12-18: "asset <sound name>" plays ONE named track on loop, whatever the playlist holds
+        // (the audition picker, _scripts/xmas_tools/xmas_picker.pyw). The line is lower-cased above,
+        // so the name is matched case-insensitively against every sound asset.
+        case "asset":
+            var _as_id = -1;
+            for (var _as_i = 0; audio_exists(_as_i); _as_i++) { if (string_lower(audio_get_name(_as_i)) == _arg) { _as_id = _as_i; break; } }
+            if (_as_id != -1 && instance_exists(Audio))
+            {
+                global.jukebox_on = true;
+                if (global.jukebox_inst && audio_exists(global.jukebox_inst)) audio_stop_sound(global.jukebox_inst);
+                global.jukebox_inst = 0;
+                global.jukebox_hold_asset = _as_id; global.jukebox_hold_cd = 0; global.jukebox_hold_n = 0; /* the hold block above starts it next frame and keeps it */
+                global.tw_toast = "NOW PLAYING " + string_upper(string_delete(audio_get_name(_as_id), 1, 4)); global.tw_toast_timer = 600;
+            }
+            else { global.tw_toast = "NO SUCH TRACK " + _arg; global.tw_toast_timer = 300; }
         break;
 
         case "play":

@@ -1558,6 +1558,11 @@ function Audio_Create() {
 		// === XMAS TRACKS END ===
 	];
 	for (var _xi = 0; _xi < array_length(_xm); _xi++) { _val = asset_get_index(_xm[_xi]); if (_val != -1) ds_list_add(global.dl_Xmas_MUSIC, _val); }
+	// 12-18 (Lane live: towns + overworld "just clicking"): the mus_Xmas* tracks were never passed through
+	// add_sound_data, so they had no STR_AudioGroup -> aud_play_sound took them for SFX (no music instance,
+	// restarted every frame = clicks). Register EVERY mus_Xmas* asset (season, jukebox-only, metal) with a
+	// non-string theme: that sets only AudioGroup + Volume, no theme pools.
+	for (var _xs = 0; audio_exists(_xs); _xs++) { if (string_pos("mus_Xmas", audio_get_name(_xs)) == 1) add_sound_data(_xs, 0.9); }
 	global.dl_Halloween_TOWN_MUSIC = ds_list_create();
 	_val=asset_get_index("mus_Wyng1_MazeIsland_Body"); if (_val!=-1){ds_list_add(global.dl_Halloween_TOWN_MUSIC,_val);}
 	_val=asset_get_index("mus_IsabelleChiming_OldKasuto"); if (_val!=-1){ds_list_add(global.dl_Halloween_TOWN_MUSIC,_val);}

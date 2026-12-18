@@ -819,8 +819,8 @@ function tw_cameo_set() {
 	// 12-16 owner: "disable mega man stuff for now till I see it" -- Met only when cameo_met=1 (config key, default off)
 	if (string_pos("mus_MM", _n) == 1 || string_pos("mus_Mega_Man", _n) == 1 || string_pos("mus_MegaMan", _n) == 1)
 		return (variable_global_exists("tw_cameo_met") && global.tw_cameo_met) ? "mm" : "";
-	// 12-16 XMAS: no music match in season -> a Santa Moblin now and then (one a room, see tw_cameo_tick)
-	if (tw_xmas()) return "santa";
+	// 12-18 owner: the stand-alone Santa Moblin cameo "appears out of thin air for no reason" -- removed.
+	// Santa Moblins now only come out of Santa's presents (coal, tw_present_drop).
 	return "";
 }
 

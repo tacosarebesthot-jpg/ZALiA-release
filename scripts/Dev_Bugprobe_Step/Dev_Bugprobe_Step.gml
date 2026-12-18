@@ -2241,6 +2241,8 @@ function Dev_TwSelftest_Step() {
 			if (instance_exists(_sb)) instance_destroy(_sb);
 			tws_feat("XMAS: hat / snowball / present sprites are in the build", asset_get_index("spr_xmas_hat") >= 0 && asset_get_index("spr_xmas_snowball") >= 0 && asset_get_index("spr_xmas_present") >= 0, "");
 			tws_feat("XMAS: Christmas track list built (mus_Xmas_*)", ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_size(global.dl_Xmas_MUSIC) > 0, "tracks=" + string(ds_list_size(global.dl_Xmas_MUSIC)));
+			var _xmu = 0, _xbad = ""; for (var _xq = 0; audio_exists(_xq); _xq++) { var _xqn = audio_get_name(_xq); if (string_pos("mus_Xmas", _xqn) == 1) { if (sound_is_audio_group(_xq, audiogroup_mus)) _xmu++; else _xbad = _xqn; } } /* 12-18: unregistered = played as SFX, restarted every frame (clicking) */
+			tws_feat("XMAS: every mus_Xmas* track is registered as MUSIC", _xmu > 0 && _xbad == "", "music=" + string(_xmu) + " first_bad=" + _xbad);
 			global.tw_points_on = _xp0;
 		}
 		if (global.tws_t == 296) tws_shot("xmas_present");

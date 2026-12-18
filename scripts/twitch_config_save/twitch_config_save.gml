@@ -97,6 +97,7 @@ function twitch_config_save() {
         ["cameo_met",      (!variable_global_exists("tw_cameo_met")   || global.tw_cameo_met)   ? "1" : "0"],
         // 12-16 XMAS MODE row (the calendar override xmas_force= and present_coal_1in= are read-only keys)
         ["xmas",           (!variable_global_exists("tw_xmas_on")     || global.tw_xmas_on)     ? "1" : "0"],
+        ["xmas_music",     (variable_global_exists("tw_xmas_music") && global.tw_xmas_music) ? "1" : "0"],
         ["santa_sleigh",   (!variable_global_exists("tw_sleigh_on")   || global.tw_sleigh_on)   ? "1" : "0"],
         // 12-18 NAVI VOICE row
         ["navi_voice",     (!variable_global_exists("tw_navi_voice")  || global.tw_navi_voice)  ? "1" : "0"]
