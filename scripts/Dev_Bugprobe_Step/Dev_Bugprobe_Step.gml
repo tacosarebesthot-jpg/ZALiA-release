@@ -1559,6 +1559,7 @@ function tws_chatx_tests(_om) {
 		[ChatX.BOUNTY,    "BOUNTIES",       "bounty",         function() { return global.tw_bounty_on; }],
 		[ChatX.HELPCARD,  "HELP CARD",      "help_card",      function() { return global.tw_help_card; }],
 		[ChatX.XMAS,      "XMAS MODE",      "xmas",           function() { return global.tw_xmas_on; }],
+		[ChatX.NAVI,      "NAVI VOICE",     "navi_voice",     function() { return global.tw_navi_voice; }],
 		[ChatX.PRICES,    "COMMAND PRICES", "cmd_prices",     function() { return global.tw_cmd_prices; }],
 		[ChatX.INFLIVES,  "INFINITE LIVES", "inf_lives",      function() { return global.tw_inf_lives; }]
 	];
@@ -2294,6 +2295,19 @@ function Dev_TwSelftest_Step() {
 			tws_feat("!toasty: Toasty pops on its own (corner entry queued, no FLAWLESS line)", _hasc && !_hasf, "queue=" + string(array_length(global.tw_splash_queue)));
 			global.tw_splash_queue = []; global.tw_splash_spr = -1; global.tw_splash_wait = 0; global.tw_toasty_force = false; global.tw_splash_enabled = _se0;
 			var _kp2 = ["snd_mk2_flawless"]; for (var _ki2 = 0; _ki2 < array_length(_kp2); _ki2++) { var _ka2 = asset_get_index(_kp2[_ki2]); if (_ka2 >= 0) audio_stop_sound(_ka2); }
+		}
+		if (global.tws_t == 300)
+		{   // 12-18 NAVI VOICE: the clip exists and plays; row off = silent
+			var _nv0 = global.tw_navi_voice, _ns = asset_get_index("snd_navi_heylisten");
+			global.tw_navi_voice = false; if (_ns != -1) audio_stop_sound(_ns);
+			var _noff = tw_navi_say();
+			global.tw_navi_voice = true;  var _non = tw_navi_say();
+			var _nl = ["snd_navi_watchout", "snd_navi_look", "snd_navi_hello"], _nn = 0;
+			for (var _ni = 0; _ni < 3; _ni++) if (tw_navi_say(_nl[_ni])) _nn++;
+			var _nbad = 0; repeat (200) { if (tw_navi_pick(false) == "snd_navi_watchout") _nbad++; var _np1 = tw_navi_pick(true); if (_np1 == "snd_navi_look" || _np1 == "snd_navi_hello") _nbad++; }
+			tws_feat("NAVI VOICE: watch out / look / hello all play, watch out only on a nasty verb", _nn == 3 && _nbad == 0, "played=" + string(_nn) + " wrong picks=" + string(_nbad));
+			global.tw_navi_voice = _nv0;
+			tws_feat("NAVI VOICE: hey listen plays when on, silent when off", _ns != -1 && !_noff && _non, "asset=" + string(_ns) + " off=" + string(_noff) + " on=" + string(_non) + " len=" + string(_ns != -1 ? audio_sound_length(_ns) : 0));
 		}
 		if (global.tws_t == 299 + 60)
 		{

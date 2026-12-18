@@ -138,6 +138,10 @@ function OptionsMenu_Draw_ChatX() {
 	        _text = (!variable_global_exists("tw_xmas_on") || global.tw_xmas_on) ? _ON : _OFF;
 	    break;
 
+	    case ChatX.NAVI:
+	        _text = (!variable_global_exists("tw_navi_voice") || global.tw_navi_voice) ? _ON : _OFF;
+	    break;
+
 	    }//switch(_enum)
 
 	    if (_text != 0)

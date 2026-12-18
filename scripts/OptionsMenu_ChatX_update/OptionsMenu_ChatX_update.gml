@@ -241,6 +241,18 @@ function OptionsMenu_ChatX_update() {
 	    }
 	    break;}
 
+	    // NAVI VOICE (navi_voice=), 12-18: the rare "hey, listen" on a chat command, on by default.
+	    case ChatX.NAVI:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (!variable_global_exists("tw_navi_voice")) global.tw_navi_voice = true;
+	        global.tw_navi_voice = !global.tw_navi_voice;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
 	    // HELP CARD: !help / !commands draw the full card over the game (help_card=), off by default
 	    // (10-24 VOD 0:55:51, the card blocked Lane's screen mid-fight)
 	    case ChatX.HELPCARD:{ if (timer) break;

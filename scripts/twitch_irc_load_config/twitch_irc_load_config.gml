@@ -119,6 +119,7 @@ function twitch_irc_load_config() {
 			case "vs_screen": case "vsscreen":     global.tw_vs_screen   = (tw_num(_val, 1) != 0); break;
 			case "death_jokes": case "deathjokes": global.tw_death_jokes = (tw_num(_val, 1) != 0); break;
 			case "cameo": case "cameos":           global.tw_cameo       = (tw_num(_val, 1) != 0); break;
+			case "navi_voice": case "navi":        global.tw_navi_voice  = (tw_num(_val, 1) != 0); break; // 12-18 NAVI VOICE row
 			case "xmas": case "christmas":        global.tw_xmas_on     = (tw_num(_val, 1) != 0); break; // 12-16 XMAS MODE row
 			case "santa_sleigh": case "sleigh":    global.tw_sleigh_on   = (tw_num(_val, 1) != 0); break; // 12-16: 0 parks Santa's sleigh
 			case "xmas_force":                     global.tw_xmas_force  = tw_num(_val, -1); break;        // 1 on any day, 0 off, else Dec 1 - Jan 6

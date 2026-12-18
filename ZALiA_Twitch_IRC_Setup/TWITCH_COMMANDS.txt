@@ -155,6 +155,8 @@ STREAMER SWITCHES (Options > Twitch options > Chat extras): file booleans use 0=
               a Met on Mega Man tracks. A few per room, never in towns or at bosses.
               cameo_met=0/1 (config file only, default 1): 0 parks the Met half; Medusa Heads are
               not affected.
+  NAVI VOICE  on/off (navi_voice=, default on) Navi speaks on about 1 in 150 chat commands:
+              "Hey, listen!", "Look!", "Hello!", or "Watch out!" when chat hurts Link.
   XMAS MODE   on/off (xmas=, default on) active Dec 1 to Jan 6: snow, Santa hats, a snowball sword beam, Christmas
               music in
               towns and on the overworld, Santa Moblins, Santa's sleigh now and then (santa_sleigh=0 parks it),

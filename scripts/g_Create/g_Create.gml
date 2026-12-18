@@ -4389,6 +4389,7 @@ function g_Create() {
 	global.tw_vs_screen           = true;              // VS SCREEN row: LINK VS <BOSS> banner when a boss shows up (vs_screen=)
 	global.tw_vs_timer            = 0;                 // frames the VS banner has left
 	global.tw_vs_name             = "";                // boss name on the banner
+	global.tw_navi_voice          = true;              // NAVI VOICE row: "hey, listen" on 1 in 150 chat commands (navi_voice=)
 	global.tw_death_jokes         = true;              // DEATH JOKES row: gag lines on the game over screen + some deaths (death_jokes=)
 	global.tw_cameo               = true;              // CAMEO MOBS row: Medusa Heads on Castlevania tracks, Mets on Mega Man tracks (cameo=)
 	// XMAS bundle (12-16): one row + the calendar (tw_xmas). xmas_force= 1 forces it on any day, 0 off, -1 = Dec 1 - Jan 6

@@ -2239,14 +2239,28 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 
 		// Navi "HEY LISTEN" easter egg. Was 1 in 10,000 commands: Gainey 10-24 (2:03:11) "not once
 		// have I ever heard her say hey listen" -- a 300-command stream had a 3% chance. Now 1 in 150
-		// (about twice a stream). GUARDED asset lookup: it stays a no-op until a clip named
-		// snd_navi_heylisten is imported (there is none in the project as of 2.1.10).
-		if (irandom(149) == 0)
-		{
-			var _s = asset_get_index("snd_navi_heylisten");
-			if (_s != -1 && audio_exists(_s)) aud_play_sound(_s);
-		}
+		// (about twice a stream). Clip ripped from the owner's OoT ROM 12-18; NAVI VOICE row turns it off.
+		if (irandom(149) == 0) tw_navi_say(tw_navi_pick(global.tw_last_hurt_verb == _v));
 	}
+}
+
+
+/// @description  tw_navi_pick(nasty) -- which line: half the time "Hey! Listen!", else WATCH OUT when chat
+/// hurt Link, LOOK or HELLO when it did not. Same 1 in 150 roll for all of them.
+function tw_navi_pick(_nasty) {
+	if (irandom(1) == 0) return "snd_navi_heylisten";
+	if (_nasty) return "snd_navi_watchout";
+	return (irandom(1) == 0) ? "snd_navi_look" : "snd_navi_hello";
+}
+
+
+/// @description  tw_navi_say(asset name) -- one Navi line now, unless the NAVI VOICE row is off. Returns true if it played.
+function tw_navi_say(_name = "snd_navi_heylisten") {
+	if (variable_global_exists("tw_navi_voice") && !global.tw_navi_voice) return false;
+	var _s = asset_get_index(_name);
+	if (_s == -1 || !audio_exists(_s)) return false;
+	aud_play_sound(_s);
+	return audio_is_playing(_s);
 }
 
 
