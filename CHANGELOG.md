@@ -29,8 +29,8 @@ Christmas, Mortal Kombat and a round of chat fixes from five code audits. Every 
 
 - **Snow** on the overworld, in towns, on the title and on the game over screen. **Santa hats** on Toasty, the title logo and (a black one, like his shadow) on game over Ganon. **MERRY CHRISTMAS** on the title.
 - **Snowball sword beams.** Every beam is a snowball for the season.
-- **Santa Moblins**: the Moblin cameo wears the hat.
-- **Christmas music** in towns and on the overworld: Home Alone 1 and 2 (NES), Home Alone 2 (SNES) and Daze Before Christmas (SNES). Seven more of those tracks are in the jukebox. Out of season the normal music comes back on its own.
+- **Santa Moblins**: a Moblin in a Santa hat. *(Changed 12-18: they only come out of presents now, see the second refresh above.)*
+- **Christmas music** in towns and on the overworld: Home Alone 1 and 2 (NES), Home Alone 2 (SNES) and Daze Before Christmas (SNES). Seven more of those tracks are in the jukebox. Out of season the normal music comes back on its own. *(Changed 12-18: off by default now, the tracks are on `!music` and in the jukebox; `xmas_music=1` turns it back on.)*
 - **Santa's sleigh** flies across the sky every few minutes on the title, the overworld and the cutscenes. Some passes drop a present on Link.
 - **`!present`** (`!gift`, `!presents`; 10 points): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal, and coal is a Santa Moblin. `!present coal` asks for the Moblin. A wrapped Moblin stays still until the box opens.
 - **`!sleigh`** (`!santa`, `!hohoho`; 10 points, 60 s cooldown): Santa flies over now and drops one present on Link.
