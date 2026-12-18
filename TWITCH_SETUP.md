@@ -141,7 +141,7 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | CHAT EXTRAS > DEATH JOKES | the death and game over screens sometimes say something other than RETURN OF GANON (default on) | `death_jokes=1/0` |
 | CHAT EXTRAS > CAMEO MOBS | guest enemies that match the music: a Medusa Head on Castlevania tracks, a Met on Mega Man tracks (default on). `cameo_met=0` parks just the Met | `cameo=1/0` |
 | CHAT EXTRAS > NAVI VOICE | Navi speaks on about 1 in 150 chat commands: "Hey, listen!", "Look!", "Hello!", or "Watch out!" when chat hurts Link (default on) | `navi_voice=1/0` |
-| CHAT EXTRAS > XMAS MODE | the Christmas bundle, December 1 to January 6: snow, Santa hats, snowball beams, Santa Moblins, Christmas music, Santa's sleigh, `!present` and `!sleigh` (default on). Config only: `xmas_force=1` any day / `0` never, `santa_sleigh=0` parks the sleigh, `present_coal_1in=N` coal odds (default 4) | `xmas=1/0` |
+| CHAT EXTRAS > XMAS MODE | the Christmas bundle, December 1 to January 6: snow, Santa hats, snowball beams, Santa's sleigh, `!present` and `!sleigh` (default on). Santa Moblins only come out of presents (coal). Christmas music in towns and on the overworld is off unless `xmas_music=1`. Config only: `xmas_force=1` any day / `0` never, `santa_sleigh=0` parks the sleigh, `present_coal_1in=N` coal odds (default 4) | `xmas=1/0` |
 | MUSIC TOASTS | NOW PLAYING plate: OFF (default) or 1-30 seconds on screen | `toast_music=0-30` |
 | CHAT TOASTS | plates for what chat did: OFF or 1-30 seconds (default 4) | `toast_chat=0-30` |
 | GAME TOASTS | killed by, crushed, level up, hints: OFF (default) or 1-30 seconds | `toast_game=0-30` |

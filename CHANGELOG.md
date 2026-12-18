@@ -4,6 +4,13 @@ Version shows bottom-right of the title screen and answers `!version` in chat. P
 
 ## 2.1.13 — 2026-12-16
 
+**Second refresh, 2026-12-18 (evening).** Zips replaced in place once more, still V2.1.13. If your Christmas music was clicking, grab it again:
+
+- **Christmas music clicking fixed.** With XMAS MODE on, towns and the overworld played nothing but a clicking noise: the Christmas tracks were never registered as music, so the game restarted them every frame. They are registered now, and `!music` / the jukebox play them properly.
+- **Towns and the overworld keep their normal music in December.** The Christmas tracks are still in the jukebox and on `!music`. `xmas_music=1` in `twitch_config.txt` puts them back in towns and on the overworld.
+- **No more Moblins out of thin air.** A Santa Moblin used to walk into every side-view room on its own. Now one only ever comes out of a present (the 1 in 4 that is coal).
+- **Santa shows up sooner.** The first sleigh pass comes 45 to 90 seconds in, then every 2.5 to 5 minutes as before.
+
 **Refresh, 2026-12-18.** The zips were replaced in place again, still V2.1.13. If you downloaded before the 18th, grab it again for this:
 
 - **Navi finally talks.** Her "Hey, listen!" was coded but the sound was never in the game, so she has been silent all along. On about 1 in 150 chat commands she now says "Hey, listen!", "Look!" or "Hello!", and "Watch out!" only when chat does something nasty to Link. On/off: **NAVI VOICE** under Twitch options > Chat extras (`navi_voice=`, on by default).
