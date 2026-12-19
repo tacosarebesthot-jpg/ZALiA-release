@@ -126,7 +126,7 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | CHAT EXTRAS > FIRST-USE HINT | first time a verb hits you in a session, a toast says what it does (off by default) | `first_use_hint=1/0` |
 | CHAT EXTRAS > 1UP REMINDER | minutes on your last life before a toast reminds chat that `!1up` exists: OFF (default) or 1-30 | `oneup_nudge=0-30` |
 | CHAT EXTRAS > SWARM CAP | `!swarm` is refused once this many enemies are on screen, 4-40 (default 14) | `swarm_cap=4-40` |
-| CHAT EXTRAS > TOASTY | how often the MK2 Toasty head pops out of the corner on a downthrust kill, on its own: OFF or 1 in 2 to 1 in 50 (default 1 in 10) | `toasty_1in=0,2-50` |
+| CHAT EXTRAS > TOASTY | how often the MK2 Toasty head pops out of the corner on a downthrust kill, on its own: OFF or 1 in 2 to 1 in 50 (default 1 in 10), and never more than once every 20 minutes | `toasty_1in=0,2-50` |
 | CHAT EXTRAS > MK2 ANNOUNCER | FIGHT / FINISH HIM / EXCELLENT voice samples | `announcer=1/0` |
 | CHAT EXTRAS > BABALITY | chance a flawless is a Babality when Link is not shrunk: OFF or 5-100% (default 15) | `babality=0-100` |
 | CHAT EXTRAS > CHAT BETS | `!bet` on the boss fight (needs points on) | `bets=1/0` |
@@ -136,11 +136,11 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | CHAT EXTRAS > INFINITE LIVES | Link still dies and restarts the area, but the life count never drops: no game over, no XP penalty. For chat-vs-Link streams (Lane's ask). Off by default | `inf_lives=1/0` |
 | CHAT EXTRAS > NO MERCY | `!challenge` allowed (default on). Off refuses it and ends a running one; with INFINITE LIVES a challenge never ends on its own | `challenge=1/0` |
 | CHAT EXTRAS > FAST MUSIC | the music speeds up while `!speed` or `!meth` runs (default on) | `fast_music=1/0` |
-| CHAT EXTRAS > KAHN HECKLES | Shao Kahn taunts Link when he gets hit or dies at a boss (default on, rare on purpose) | `kahn=1/0` |
+| CHAT EXTRAS > KAHN HECKLES | Shao Kahn taunts Link when he gets hit or dies at a boss (default on; at most 4 a fight) | `kahn=1/0` |
 | CHAT EXTRAS > VS SCREEN | a LINK VS BOSS banner when a boss shows up (default on) | `vs_screen=1/0` |
 | CHAT EXTRAS > DEATH JOKES | the death and game over screens sometimes say something other than RETURN OF GANON (default on) | `death_jokes=1/0` |
 | CHAT EXTRAS > CAMEO MOBS | guest enemies that match the music: a Medusa Head on Castlevania tracks, a Met on Mega Man tracks (default on). `cameo_met=0` parks just the Met | `cameo=1/0` |
-| CHAT EXTRAS > NAVI VOICE | Navi speaks on about 1 in 150 chat commands: "Hey, listen!", "Look!", "Hello!", or "Watch out!" when chat hurts Link (default on) | `navi_voice=1/0` |
+| CHAT EXTRAS > NAVI VOICE | Navi speaks on her own every 4 to 8 minutes and on about 1 in 150 chat commands: "Hey, listen!", "Look!", "Hello!", or "Watch out!" when chat hurts Link (default on) | `navi_voice=1/0` |
 | CHAT EXTRAS > XMAS MODE | the Christmas bundle, December 1 to January 6: snow, Santa hats, snowball beams, Santa's sleigh, `!present` and `!sleigh` (default on). Santa Moblins only come out of presents (coal). Christmas music in towns and on the overworld is off unless `xmas_music=1`. Config only: `xmas_force=1` any day / `0` never, `santa_sleigh=0` parks the sleigh, `present_coal_1in=N` coal odds (default 4) | `xmas=1/0` |
 | MUSIC TOASTS | NOW PLAYING plate: OFF (default) or 1-30 seconds on screen | `toast_music=0-30` |
 | CHAT TOASTS | plates for what chat did: OFF or 1-30 seconds (default 4) | `toast_chat=0-30` |

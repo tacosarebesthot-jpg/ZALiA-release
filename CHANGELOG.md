@@ -12,6 +12,9 @@ Version shows bottom-right of the title screen and answers `!version` in chat. P
 - **`!beef` mobs stand on the floor.** Beefed-up enemies grew from their middle and sank into the ground. They grow up from their feet now.
 - **Ignored yourself? Type `!unignore`.** A chatter who ignores themselves can lift it themselves. If someone else ignored them, only a mod can.
 - **New: `!taunt`** (`!kahn`) plays a Shao Kahn line (KAHN HECKLES row), and **`!heylisten`** (`!listen`) makes Navi speak (NAVI VOICE row). 5 points each.
+- **Navi speaks on her own** every 4 to 8 minutes while chat is connected (NAVI VOICE row turns it off).
+- **More Shao Kahn at bosses:** he taunts on 1 in 2 hits instead of 1 in 4, up to 4 times a fight instead of 2.
+- **Toasty less often:** a random Toasty now comes at most once every 20 minutes, so it is a surprise when it pops. `!toasty` still works any time.
 - **New spellings:** `!big` (grow), `!araise` (arise), `!rooted` (root), `!blackout` (dark), `!treasurechest` / `!freeshit` / `!magicalsurprise` (present).
 
 **Second refresh, 2026-12-18 (evening).** Zips replaced in place once more, still V2.1.13. If your Christmas music was clicking, grab it again:
