@@ -812,9 +812,14 @@ function tw_present_draw() {
 // only the draw is replaced (scr_draw), with the NES colours drawn as ripped (palette index 0).
 
 /// @description  tw_cameo_set() -- "cv" / "mm" / "" from the track that is playing (asset name prefix).
-function tw_cameo_set() {
+function tw_cameo_set(_force = "") {
 	if (!variable_global_exists("tw_np_last")) return "";
 	var _n = string(global.tw_np_last);
+	// 12-19 (12-18 VOD 3:46, 3:51 owner: "Mega Man Met spawning when CV music is on"): tw_np_last is the last
+	// track ANNOUNCED, and a track that never announced left it stale. Ask the live music instance first.
+	if (instance_exists(Audio) && Audio.mus_rm_inst && audio_exists(Audio.mus_rm_inst) && audio_is_playing(Audio.mus_rm_inst))
+		_n = audio_get_name(Audio.mus_rm_inst);
+	if (_force != "") _n = _force; // self-test: judge a named track
 	if (string_pos("mus_CV", _n) == 1 || string_pos("mus_Castlevania", _n) == 1 || string_pos("mus_SCV", _n) == 1) return "cv";
 	// 12-16 owner: "disable mega man stuff for now till I see it" -- Met only when cameo_met=1 (config key, default off)
 	if (string_pos("mus_MM", _n) == 1 || string_pos("mus_Mega_Man", _n) == 1 || string_pos("mus_MegaMan", _n) == 1)

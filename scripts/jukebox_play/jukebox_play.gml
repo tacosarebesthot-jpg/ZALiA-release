@@ -76,6 +76,17 @@ function jukebox_play() {
 	        audio_sound_gain(_inst, Audio.mus_vol / 10, 0);
 	    }
 	}
+	else if (instance_exists(Audio) && !sound_is_audio_group(_asset, audiogroup_mus))
+	{
+	    // 12-18 (owner: "!music overlaps what is already playing, 2 songs"): tracks that never went
+	    // through add_sound_data (mus_NESJUKE_*, the MK / Mega Man imports...) have no STR_AudioGroup,
+	    // so aud_play_sound took them for SFX: the room music was never stopped and both played.
+	    // Do the music branch by hand: stop the group, play, own the room-music instance.
+	    audio_group_stop_all(audiogroup_mus);
+	    _inst = audio_play_sound(_asset, 100, _loop);
+	    Audio.mus_rm_inst = _inst;
+	    tw_nowplaying_set(_asset, 0);
+	}
 	else if (instance_exists(Audio))
 	{
 	    _inst = aud_play_sound(_asset, -1, _loop, -1, "JUKEBOX");

@@ -1399,6 +1399,11 @@ function tws_zone_cases() {
 		["confuse 3",  "toast", ""],
 		["arise",      "arise", "SHOT"],
 		["heckler",    "toast", "SHOT name tag"],
+		["taunt",      "toast", "12-19: Shao Kahn on demand"],
+		["heylisten",  "toast", "12-19: Navi on demand"],
+		["big",        "toast", "12-19: alias of grow"],
+		["beef",       "toast", "SHOT feet on the floor after the 12-19 anchor fix?"],
+		["haunt",      "toast", "12-19: skulls again after a screen change"],
 		["spawn goriya", "toast", ""],
 		["swarm",      "toast", ""],
 		["ambush 4 30", "ambush", "overworld only: blobs hunt Link (11-08)"],
@@ -2127,6 +2132,15 @@ function Dev_TwSelftest_Step() {
 			_t  = tws_line("tstmod", "!unignore tstvic", true);
 			_t2 = tws_line("tstvic", "!shake");
 			tws_feat("!unignore lets them back in", !tw_ignore_has("tstvic") && _t2 != "", _t + "  /  victim got '" + _t2 + "'");
+			/* 12-19 (12-18 VOD 1:11): self-ignored may lift it themselves; ignored by a mod may not */
+			tws_line("tstmod", "!ignore tstvic", true);
+			tws_line("tstvic", "!unignore");
+			tws_feat("ignored by a mod: their own !unignore does nothing", tw_ignore_has("tstvic"), "");
+			tws_line("tstmod", "!unignore tstvic", true);
+			_t = tws_line("tstmod", "!ignore tstmod", true);
+			var _selfin = tw_ignore_has("tstmod") && tw_ignore_is_self("tstmod");
+			tws_line("tstmod", "!unignore", true);
+			tws_feat("ignored themselves: their own !unignore brings them back", _selfin && !tw_ignore_has("tstmod"), _t);
 			if (!global.tws_feat0.ign_file && tw_ignore_count() == 0 && file_exists("ignored.txt")) file_delete("ignored.txt"); // leave the save folder as it was
 
 			// points: a broke viewer buys nothing directly. A vote is FREE to start and its
@@ -2201,13 +2215,18 @@ function Dev_TwSelftest_Step() {
 		{
 			var _np0 = variable_global_exists("tw_np_last") ? global.tw_np_last : "";
 			var _xs0 = global.tw_xmas_force; global.tw_xmas_force = 0; // out of season: in December a plain track picks the Santa Moblin
-			global.tw_np_last = "mus_CV3_MadForest";            var _c1 = tw_cameo_set();
+			var _c1 = tw_cameo_set("mus_CV3_MadForest");
 			var _met0 = variable_global_exists("tw_cameo_met") ? global.tw_cameo_met : false;
 			global.tw_cameo_met = true;
-			global.tw_np_last = "mus_Mega_Man_2_Heat_Man_Stage"; var _c2 = tw_cameo_set();
-			global.tw_cameo_met = false;                        var _c2off = tw_cameo_set();
+			var _c2 = tw_cameo_set("mus_Mega_Man_2_Heat_Man_Stage");
+			global.tw_cameo_met = false;                        var _c2off = tw_cameo_set("mus_Mega_Man_2_Heat_Man_Stage");
+			global.tw_cameo_met = true;
+			/* 12-19 (12-18 VOD: Mets under Castlevania music): a stale "last announced" name must lose to the track that is playing */
+			var _clive = (instance_exists(Audio) && Audio.mus_rm_inst && audio_is_playing(Audio.mus_rm_inst)) ? audio_get_name(Audio.mus_rm_inst) : "";
+			global.tw_np_last = "mus_Mega_Man_2_Heat_Man_Stage"; var _c4 = tw_cameo_set();
+			if (_clive != "" && string_pos("mus_M", _clive) != 1) tws_feat("CAMEO MOBS: the set follows the track that is PLAYING, not the last one announced", _c4 != "mm", "playing=" + _clive + " set='" + _c4 + "'");
 			global.tw_cameo_met = _met0;
-			global.tw_np_last = "mus_MK2_DeadPool";             var _c3 = tw_cameo_set();
+			var _c3 = tw_cameo_set("mus_MK2_DeadPool");
 			global.tw_np_last = _np0; global.tw_xmas_force = _xs0;
 			tws_feat("CAMEO MOBS: Castlevania / Mega Man / other tracks pick cv / mm / nothing", _c1 == "cv" && _c2 == "mm" && _c3 == "", _c1 + " " + _c2 + " '" + _c3 + "'");
 			tws_feat("CAMEO MOBS: cameo_met=0 parks the Met (a Mega Man track picks nothing); default is on (owner 12-16)", _c2off == "" && _met0, "'" + _c2off + "' default=" + string(_met0));
@@ -2243,6 +2262,23 @@ function Dev_TwSelftest_Step() {
 			tws_feat("XMAS: Christmas track list built (mus_Xmas_*)", ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_size(global.dl_Xmas_MUSIC) > 0, "tracks=" + string(ds_list_size(global.dl_Xmas_MUSIC)));
 			var _xmu = 0, _xbad = ""; for (var _xq = 0; audio_exists(_xq); _xq++) { var _xqn = audio_get_name(_xq); if (string_pos("mus_Xmas", _xqn) == 1) { if (sound_is_audio_group(_xq, audiogroup_mus)) _xmu++; else _xbad = _xqn; } } /* 12-18: unregistered = played as SFX, restarted every frame (clicking) */
 			tws_feat("XMAS: every mus_Xmas* track is registered as MUSIC", _xmu > 0 && _xbad == "", "music=" + string(_xmu) + " first_bad=" + _xbad);
+			/* 12-18 (owner: "!music overlaps, 2 songs"): an UNREGISTERED jukebox track must still stop the room music */
+			if (variable_global_exists("jukebox_count") && global.jukebox_count > 0)
+			{
+				jukebox_build_playlist();
+				var _ju = -1; for (var _jq = 0; _jq < global.jukebox_count; _jq++) { var _ja = global.jukebox_assets[_jq]; if (_ja != -1 && !sound_is_audio_group(_ja, audiogroup_mus)) { _ju = _jq; break; } }
+				if (_ju >= 0)
+				{
+					var _jroom = Audio.mus_rm_inst, _jidx0 = global.jukebox_idx, _jon0 = global.jukebox_on;
+					var _jwas = (_jroom && audio_is_playing(_jroom));
+					global.jukebox_idx = _ju; global.jukebox_on = true; jukebox_play();
+					var _jnew = global.jukebox_inst;
+					tws_feat("JUKEBOX: an unregistered track stops the room music (no 2 songs)", _jnew && audio_is_playing(_jnew) && !(_jwas && audio_is_playing(_jroom)) && Audio.mus_rm_inst == _jnew, "track=" + audio_get_name(global.jukebox_assets[_ju]) + " room_was_playing=" + string(_jwas));
+					if (_jnew && audio_is_playing(_jnew)) audio_stop_sound(_jnew);
+					global.jukebox_inst = 0; global.jukebox_idx = _jidx0; global.jukebox_on = _jon0;
+				}
+				else tws_feat("JUKEBOX: an unregistered track stops the room music (no 2 songs)", true, "no unregistered tracks in this build");
+			}
 			global.tw_points_on = _xp0;
 		}
 		if (global.tws_t == 296) tws_shot("xmas_present");
@@ -3490,6 +3526,8 @@ function tw_selftest_cases() {
 		// -- hostile spawns -------------------------------------------------------
 		["flame",      "toast", ""],
 		["heckler",    "toast", "SHOT: name tag floats over the flame"],
+		["taunt",      "toast", "12-19: a Shao Kahn line on demand"],
+		["heylisten",  "toast", "12-19: a Navi line on demand"],
 		["spawn",      "toast", "default daira"],
 		["spawn goriya", "toast", ""],
 		["spawn wibble", "toast", "unknown-enemy list toast"],

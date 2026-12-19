@@ -219,7 +219,13 @@ function tw_alias_verb(_v) {
 		case "conuse": case "confiuse":   return "confuse";
 		case "filp":                      return "flip";
 		case "speeed":                    return "speed";
-		case "huge":                      return "grow";
+		case "huge": case "big":          return "grow";     // !big: owner + Lane 12-18 3:39 "big didn't work, it's grow"
+		case "araise": case "arize": case "rise": return "arise"; // owner 12-18 3:21
+		case "rooted": case "roots":      return "root";     // SivUO 12-18 0:53
+		case "treasurechest": case "treasure": case "freeshit": case "magicalsurprise": case "surprise": return "present"; // Lane 12-18 0:40 "make those commands"
+		case "blackout":                  return "dark";     // SivUO 12-18 2:24
+		case "heylissen": case "heylistin": case "listen": return "heylisten"; // owner 12-18 1:00
+		case "kahn": case "shaokahn": case "shaokhan":     return "taunt";
 		case "tiny":  case "small":       return "shrink";   // !small: Gainey 09-11 2:01:16
 		case "restore":                   return "refill";
 		case "suggestion":                return "suggest";  // asm0deus 09-11 1:07:44 "!suggestion !meth"
@@ -289,6 +295,7 @@ function tw_verb_all() {
 		"trickortreat","haunt", // Halloween week 2026
 		"beef", // Lane 10-24 / 10-28: beefed-up mobs
 		"present","gift","presents", // 12-16 XMAS
+		"taunt","heylisten", // owner 12-18 VOD: a Shao Kahn line / a Navi line on demand
 		"sleigh","santa","hohoho", // 12-16 XMAS: Santa's sleigh
 		"ambush", // owner 11-06/11-08: overworld blobs hunt Link
 		"prison", // Lane 11-09: locked room, 3 waves
@@ -362,12 +369,16 @@ function tw_fuzzy_verb(_typed) {
 // name per line) so a restart does not un-mute anyone.
 function tw_ignore_load() {
 	global.tw_ignored = [];
+	global.tw_ignored_self = [];
 	if (!file_exists("ignored.txt")) return;
 	var _fh = file_text_open_read("ignored.txt");
 	if (_fh == -1) return;
 	while (!file_text_eof(_fh))
 	{
 		var _n = string_lower(tw_trim(file_text_readln(_fh)));
+		// 12-19: "name self" = that chatter ignored themselves and may lift it themselves
+		var _sfx = string_pos(" self", _n);
+		if (_sfx > 1) { _n = string_copy(_n, 1, _sfx - 1); array_push(global.tw_ignored_self, _n); }
 		if (_n != "") array_push(global.tw_ignored, _n);
 	}
 	file_text_close(_fh);
@@ -376,7 +387,7 @@ function tw_ignore_load() {
 function tw_ignore_save() {
 	if (!variable_global_exists("tw_ignored")) return;
 	var _text = "";
-	for (var _i = 0; _i < array_length(global.tw_ignored); _i++) _text += global.tw_ignored[_i] + "\r\n";
+	for (var _i = 0; _i < array_length(global.tw_ignored); _i++) _text += global.tw_ignored[_i] + (tw_ignore_is_self(global.tw_ignored[_i]) ? " self" : "") + "\r\n";
 	file_text_write_atomic(working_directory + "ignored.txt", _text);
 }
 
@@ -392,11 +403,21 @@ function tw_ignore_count() {
 	return array_length(global.tw_ignored);
 }
 
-function tw_ignore_add(_who) {
+function tw_ignore_add(_who, _self = false) {
 	if (tw_ignore_has(_who)) return false;
 	array_push(global.tw_ignored, string_lower(string(_who)));
+	if (_self) array_push(global.tw_ignored_self, string_lower(string(_who)));
 	tw_ignore_save();
 	return true;
+}
+
+/// @description  tw_ignore_is_self(name) -- true when that chatter put THEMSELVES on the list (12-19, owner:
+/// "they need to be able to unlock themselves if they blocked themselves; if a mod did it they can't").
+function tw_ignore_is_self(_who) {
+	if (!variable_global_exists("tw_ignored_self")) return false;
+	var _k = string_lower(string(_who));
+	for (var _i = 0; _i < array_length(global.tw_ignored_self); _i++) if (global.tw_ignored_self[_i] == _k) return true;
+	return false;
 }
 
 function tw_ignore_remove(_who) {
@@ -404,7 +425,12 @@ function tw_ignore_remove(_who) {
 	var _k = string_lower(string(_who));
 	for (var _i = array_length(global.tw_ignored) - 1; _i >= 0; _i--)
 	{
-		if (global.tw_ignored[_i] == _k) { array_delete(global.tw_ignored, _i, 1); tw_ignore_save(); return true; }
+		if (global.tw_ignored[_i] == _k)
+		{
+			array_delete(global.tw_ignored, _i, 1);
+			for (var _j = array_length(global.tw_ignored_self) - 1; _j >= 0; _j--) if (global.tw_ignored_self[_j] == _k) array_delete(global.tw_ignored_self, _j, 1);
+			tw_ignore_save(); return true;
+		}
 	}
 	return false;
 }

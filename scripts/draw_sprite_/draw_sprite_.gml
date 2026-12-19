@@ -37,7 +37,16 @@ function draw_sprite_() {
 		var _gro = (argument_count > 9) ? argument[9] : 0;
 		var _gtf = gpu_get_tex_filter();
 		if (_bf) gpu_set_tex_filter(false); // owner 12-16: bilinear sampling at 1.5x blurred the palette colours (same fix as Link's grow/shrink)
-		draw_sprite_ext(argument[0], argument[1], argument[2], argument[3], _gxs, _gys, _gro, _gco, _gal);
+		// 12-19 (12-18 VOD 3:49 owner: "beefed up mobs clip through the floor"): 1.5x around each sprite's own
+		// origin pushed the feet into the ground. Scale every part's POSITION around the instance's feet
+		// (xc, yb) instead: the mob grows up from the floor and multi-sprite mobs stay in one piece.
+		var _gdx = argument[2], _gdy = argument[3];
+		if (_bf && variable_instance_exists(id, "xc") && variable_instance_exists(id, "yb") && variable_instance_exists(id, "hh") && hh > 0)
+		{
+			_gdx = xc + (_gdx - xc) * _gsc;
+			_gdy = yb + (_gdy - yb) * _gsc;
+		}
+		draw_sprite_ext(argument[0], argument[1], _gdx, _gdy, _gxs, _gys, _gro, _gco, _gal);
 		gpu_set_tex_filter(_gtf);
 		if (_gp && _gp < global.palette_image_w) pal_swap_reset();
 		exit;

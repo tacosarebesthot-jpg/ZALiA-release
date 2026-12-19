@@ -126,7 +126,24 @@ function twitch_irc_handle_line(_line) {
 
 	// IGNORE LIST (!ignore <name>, mods only): a muted chatter is invisible to the whole
 	// system -- no commands, no votes, no points, not even the joke pools.
-	if (tw_ignore_has(_sender)) return;
+	if (tw_ignore_has(_sender))
+	{
+		// 12-19 (12-18 VOD 1:11, a mod ignored himself and was stuck): whoever ignored THEMSELVES may type
+		// !unignore (bare, or with their own name) to come back. Ignored by someone else: still silent.
+		var _um = string_lower(_msg);
+		if (tw_ignore_is_self(_sender) && (string_pos("!unignore", _um) == 1 || string_pos("!unmute", _um) == 1 || string_pos("!z2unignore", _um) == 1))
+		{
+			var _ua = "", _usp = string_pos(" ", _um);
+			if (_usp > 0) _ua = tw_trim(string_replace(string_delete(_um, 1, _usp), "@", ""));
+			if (_ua == "" || _ua == string_lower(_sender))
+			{
+				tw_ignore_remove(_sender);
+				global.tw_toast       = _sender + " -> un-ignored themselves. welcome back.";
+				global.tw_toast_timer = 240;
+			}
+		}
+		return;
+	}
 
 	tw_chatter_note(_sender); // CHAT JOKES: {chatter} pool -- every talker, command or not
 	tw_points_earn(_sender);  // POINTS: 1 per message (twitch_points)
@@ -186,8 +203,9 @@ function twitch_irc_handle_line(_line) {
 		}
 		else if (_verb == "ignore" || _verb == "mute")
 		{
-			tw_ignore_add(_target);
-			global.tw_toast       = _sender + " -> " + _target + " IGNORED (mods: !unignore " + _target + ")";
+			var _selfig = (_target == string_lower(_sender));
+			tw_ignore_add(_target, _selfig);
+			global.tw_toast       = _selfig ? (_sender + " IGNORED THEMSELVES (type !unignore to come back)") : (_sender + " -> " + _target + " IGNORED (mods: !unignore " + _target + ")");
 			global.tw_toast_timer = 300;
 		}
 		else

@@ -92,6 +92,8 @@ MOBS / DUNGEON MASTER
                       them to walk free. Not in boss rooms; dying or falling down a pit ends it.
                       Last wave plays the fast music. 10 min cooldown for all of chat.
   !flame (!heckler)   a jumping flame with the chatter's name over it
+  !taunt (!kahn)      Shao Kahn taunts Link (KAHN HECKLES row)
+  !heylisten (!listen) Navi says a line (NAVI VOICE row)
   !freeze (!stun)     freeze on-screen non-boss mobs [timed]
   !smite (!clearscreen)  kill all on-screen non-boss mobs
   !crush (!drop !block)  a palace block falls from above Link (palaces only)

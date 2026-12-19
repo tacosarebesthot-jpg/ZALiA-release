@@ -100,7 +100,7 @@ function tw_points_cost(_v) {
 		case "slow": return 15;   case "root": return 20;  case "spawn": return 15;  case "swarm": return 25;  case "ambush": return 35;  case "prison": return 50;  case "flute": return 40;  case "boulder": return 20;
 		case "slimed": return 25; case "rust": return 20;  case "adhd": return 15; // 10-24 !suggest round
 		case "beef": return 40; // dmgup (30) plus the HP and the size
-		case "flame": case "heckler": return 5;  case "deny": case "undeny": return 25;
+		case "flame": case "heckler": case "taunt": case "heylisten": return 5;  case "deny": case "undeny": return 25;
 		case "tax": case "dmgup": case "attrition": return 30;  case "stasis": return 20;  case "challenge": return 50;
 		case "confuse": return 15; case "disorient": return 25; case "flip": return 10;  case "dark": return 15;
 		case "ice": case "icefloor": return 15; case "moon": return 10;  case "disco": return 5;  case "party": return 15;

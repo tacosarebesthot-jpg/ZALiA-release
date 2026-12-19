@@ -735,6 +735,36 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			}
 			break;
 
+		// 12-19 (12-18 VOD 3:47 owner: "add taunt to use Shao Kahn please"): one Kahn line on demand.
+		// Follows the KAHN HECKLES row; never the same line twice running.
+		case "taunt":
+			if (variable_global_exists("tw_kahn") && !global.tw_kahn)
+			{
+				global.tw_toast = _who_s + " -> taunt: KAHN HECKLES is off"; global.tw_toast_timer = 180;
+				global.tw_apply_refused = true;
+				break;
+			}
+			var _kp = TW_KAHN_HIT, _kh = [];
+			for (var _ki = 0; _ki < array_length(_kp); _ki++)
+			{
+				var _ka = asset_get_index(_kp[_ki]);
+				if (_ka >= 0 && audio_exists(_ka) && _kp[_ki] != global.tw_kahn_last) array_push(_kh, _kp[_ki]);
+			}
+			if (array_length(_kh) > 0)
+			{
+				global.tw_kahn_last = _kh[irandom(array_length(_kh) - 1)];
+				aud_play_sound(asset_get_index(global.tw_kahn_last));
+			}
+			global.tw_toast       = _who_s + " -> SHAO KAHN taunts you";
+			global.tw_toast_timer = 180;
+			break;
+		// 12-19 (12-18 VOD 1:00 owner typed !heylissen): Navi speaks on demand. Follows the NAVI VOICE row.
+		case "heylisten":
+			if (tw_navi_say(tw_navi_pick(false))) { global.tw_toast = _who_s + " -> HEY! LISTEN!"; }
+			else { global.tw_toast = _who_s + " -> navi: NAVI VOICE is off"; global.tw_apply_refused = true; }
+			global.tw_toast_timer = 180;
+			break;
+
 		case "flame":
 		case "heckler":
 			// spawn a jumping flame next to the PC, tagged with the chatter's name.
@@ -1875,6 +1905,26 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				}
 				global.pc.iframes_timer = max(global.pc.iframes_timer, 4);
 			}
+			// 12-19 (12-18 VOD 1:22 owner: "you zoned so it broke that"): the skulls died with the screen.
+			// For the 20 s of the haunt, every new battle screen gets its three skulls again.
+			array_push(global.tw_active, {
+				frames  : 1200,
+				zoned   : false,
+				reapply : function() {
+					if (!instance_exists(g) || !instance_exists(global.pc)) return;
+					if (g.ChangeRoom_timer > 0) { self.zoned = true; return; }
+					if (!self.zoned) return;
+					if (g.room_type != "A" || g.gui_state != g.gui_state_NONE || g.cutscene || g.FallScene_timer || g.town_num > 0) return;
+					self.zoned = false;
+					for (var _hk2 = 0; _hk2 < 3; _hk2++)
+					{
+						var _hid2 = GameObject_create(global.pc.xl - 48 + 48 * _hk2, global.pc.yt - 32, BubbA, 1);
+						if (_hid2 != noone && instance_exists(_hid2)) _hid2.tw_spawned = true;
+					}
+					global.pc.iframes_timer = max(global.pc.iframes_timer, 4);
+				},
+				restore : function() { }
+			});
 			twitch_apply("music", "poison mind", _who_s, "");
 			// the song request would run the whole track; the haunt is 20 s
 			for (var _hi = array_length(global.tw_active) - 1; _hi >= 0; _hi--)
