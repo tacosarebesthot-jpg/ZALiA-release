@@ -973,7 +973,7 @@ function OptionsMenu_Create() {
 	             _i=ChatX.FASTMUSIC;
 	ChatX_dg[#_i,0]="FAST MUSIC";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="WHILE CHAT'S !SPEED OR !METH IS ON YOU, THE MUSIC PLAYS FASTER, LIKE MARIO UNDER 100 SECONDS. OFF = MUSIC STAYS NORMAL.";
 	             _i=ChatX.KAHN;
-	ChatX_dg[#_i,0]="KAHN HECKLES";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="SHAO KAHN TAUNTS YOU AT BOSSES WHEN YOU GET HIT OR DIE. RARE ON PURPOSE: TWO A FIGHT AT MOST. OFF = HE KEEPS QUIET.";
+	ChatX_dg[#_i,0]="KAHN HECKLES";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="SHAO KAHN TAUNTS YOU AT BOSSES WHEN YOU GET HIT OR DIE. FOUR A FIGHT AT MOST. OFF = HE KEEPS QUIET.";
 	             _i=ChatX.VSSCREEN;
 	ChatX_dg[#_i,0]="VS SCREEN";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="A LINK VS BOSS BANNER WHEN A BOSS SHOWS UP, LIKE THE ARCADE. OFF = NO BANNER.";
 	             _i=ChatX.DEATHJOKES;

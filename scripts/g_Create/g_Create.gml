@@ -4383,6 +4383,8 @@ function g_Create() {
 	// 12-09 MK round (owner): Shao Kahn heckles, VS banner, death gags. Each has its own CHAT EXTRAS row "for purists".
 	global.tw_kahn                = true;              // KAHN HECKLES row: Shao Kahn taunts at bosses, sparse (kahn=)
 	global.tw_kahn_cd             = 0;                 // frames until the next hit taunt is allowed
+	global.tw_toasty_gap          = 0;                 // 12-19: frames until the next RANDOM Toasty is allowed (20 min apart)
+	global.tw_navi_idle           = (240 + irandom(240)) * 60; // 12-19: frames until Navi next speaks on her own (4-8 min)
 	global.tw_kahn_fight_n        = 0;                 // hit taunts spent on this boss fight (max 2)
 	global.tw_kahn_last           = "";                // last line played, never twice in a row
 	global.tw_kahn_death_said     = false;             // the death taunt for this fight is spent

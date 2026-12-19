@@ -14,6 +14,8 @@ function twitch_tick() {
 
 	tw_splash_step(); // MK2 splash queue (runs even with the twitch mod off: boss callouts are for everyone)
 	if (variable_global_exists("tw_kahn_cd")  && global.tw_kahn_cd  > 0) global.tw_kahn_cd--;   // KAHN HECKLES spacing (12-09)
+	if (variable_global_exists("tw_toasty_gap") && global.tw_toasty_gap > 0) global.tw_toasty_gap--; // 12-19: random Toasty spacing
+	tw_navi_idle_tick(); // 12-19: Navi speaks on her own now and then
 	if (variable_global_exists("tw_vs_timer") && global.tw_vs_timer > 0) global.tw_vs_timer--;  // VS banner (12-09)
 	// toast countdown (independent of the effect list)
 	if (variable_global_exists("tw_toast_timer") && global.tw_toast_timer > 0)
@@ -401,7 +403,26 @@ function tw_toasty_kill_roll() {
 	if (_n1 <= 0 || irandom(_n1 - 1) != 0) return;
 	if (variable_global_exists("tw_splash_spr") && global.tw_splash_spr >= 0) return;
 	if (is_array(global.tw_splash_queue) && array_length(global.tw_splash_queue) > 0) return;
+	// 12-19 owner: "make Toasty trigger less often". On top of the 1 in N roll, a random pop is at least 20 minutes (owner: "we want it to scare when it pops")
+	// after the last one. !toasty is not held back by this.
+	if (variable_global_exists("tw_toasty_gap") && global.tw_toasty_gap > 0) return;
+	global.tw_toasty_gap = 20 * 60 * 60;
 	tw_toasty_pop();
+}
+
+/// @description  tw_navi_idle_tick() -- 12-19 (owner, 12-18 VOD 1:04: "sometimes Navi should speak every so often").
+/// While the twitch mod is on and Link is in play, Navi says one line every 4 to 8 minutes. Follows the NAVI VOICE
+/// row (tw_navi_say checks it). Quiet in cutscenes, menus, room changes and at bosses.
+function tw_navi_idle_tick() {
+	if (!variable_global_exists("tw_enabled") || !global.tw_enabled) return;
+	if (variable_global_exists("tw_navi_voice") && !global.tw_navi_voice) return;
+	if (!variable_global_exists("tw_navi_idle")) global.tw_navi_idle = (240 + irandom(240)) * 60;
+	if (!instance_exists(g) || !instance_exists(global.pc) || global.pc.is_dead) return;
+	if (g.gui_state != g.gui_state_NONE || g.cutscene || g.ChangeRoom_timer > 0 || instance_exists(Boss)) return;
+	global.tw_navi_idle--;
+	if (global.tw_navi_idle > 0) return;
+	global.tw_navi_idle = (240 + irandom(240)) * 60;
+	tw_navi_say(tw_navi_pick(false));
 }
 
 function tw_toasty_enqueue() {
@@ -511,8 +532,9 @@ function tw_kahn_heckle(_why) {
 	else
 	{
 		if (!variable_global_exists("tw_boss_seen") || !global.tw_boss_seen) return;
-		if (global.tw_kahn_cd > 0 || global.tw_kahn_fight_n >= 2) return;
-		if (irandom(3) != 0) return;
+		// 12-19 (owner, 12-18 VOD 2:35 "I was expecting to see more Shao Kahn taunts"): 1 in 2 (was 1 in 4), 4 a fight (was 2), 20 s apart (was 25)
+		if (global.tw_kahn_cd > 0 || global.tw_kahn_fight_n >= 4) return;
+		if (irandom(1) != 0) return;
 		_pool = TW_KAHN_HIT;
 	}
 	var _have = [];
@@ -524,7 +546,7 @@ function tw_kahn_heckle(_why) {
 	if (array_length(_have) == 0) return;
 	var _pick = _have[irandom(array_length(_have) - 1)];
 	global.tw_kahn_last = _pick;
-	if (_why != "death") { global.tw_kahn_fight_n++; global.tw_kahn_cd = 25 * 60; }
+	if (_why != "death") { global.tw_kahn_fight_n++; global.tw_kahn_cd = 20 * 60; }
 	aud_play_sound(asset_get_index(_pick));
 }
 
