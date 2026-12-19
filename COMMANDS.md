@@ -35,7 +35,7 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 
 ## Chaos / screen (all timed)
 
-- `!speed [s]` fast legs. `!slow` marsh-slow legs. `!shrink` (`!tiny` `!small`). `!grow` (`!huge`).
+- `!speed [s]` fast legs. `!slow` marsh-slow legs. `!shrink` (`!tiny` `!small`). `!grow` (`!huge` `!big`).
 - `!flip` mirror the screen. `!confuse` swap LEFT/RIGHT. `!disorient` confuse plus swap UP/DOWN. `!party` disco plus flip.
 - `!disco` color cycle. `!shake` screen shake. `!dark` darken the room: only in rooms with a dark version, anywhere else it waits for the next one.
 - `!ice` (`!icefloor`) the floor is ice. `!moon` quarter gravity. `!root` can't walk or jump, can still swing.
@@ -57,6 +57,8 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 - `!flute` (`!warp` `!tp`) warp Link to a random town he has already visited. Off the overworld it waits until he is back on the map. 10 min cooldown for all of chat.
 - `!prison` (`!jail` `!lockdown`) the room's exits lock: 3 waves of 3 random mobs, harder each wave. Not in boss rooms; dying or falling down a pit ends it. 10 min cooldown for all of chat.
 - `!flame` (`!heckler`) a jumping flame with your name over it.
+- `!taunt` (`!kahn`) Shao Kahn taunts Link. Follows the KAHN HECKLES row. 5 points.
+- `!heylisten` (`!listen`) Navi says a line. Follows the NAVI VOICE row. 5 points.
 - `!freeze` (`!stun`) freeze on-screen non-boss mobs (timed). `!smite` (`!clearscreen`) kill all on-screen non-boss mobs.
 - `!crush` (`!drop` `!block`) a palace block falls from above Link (palaces only).
 - `!arise` (`!chicken` `!cucco` `!cuco`) turn Link into a CHICKEN (timed). Needs CUCCO mode on that save.
@@ -70,7 +72,7 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 - `!meth` moon plus jump plus speed. `!quantumentangle [s]` (`!qe`) one random effect (shake, disco, moon, shrink or grow); 3 s unless you give seconds.
 - `!fatality` `!friendship` `!flawless` `!finisher` `!babality` fire the MK2 splash, no gameplay effect (`!babality` = jingle plus baby Link, `!finisher` = random).
 - `!toasty` the MK2 Toasty head pops out of the corner, on its own. 30 points. Refused if the streamer has Toasty off.
-- `!present [coal]` (`!gift`, `!presents`) Christmas only (Dec 1 to Jan 6, XMAS MODE row): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal: a Santa Moblin. 10 points.
+- `!present [coal]` (`!gift`, `!presents`, `!treasurechest`, `!freeshit`, `!magicalsurprise`) Christmas only (Dec 1 to Jan 6, XMAS MODE row): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal: a Santa Moblin. 10 points.
 - `!sleigh` (`!santa` `!hohoho`): Christmas only. Santa's sleigh crosses the sky and drops one present over Link. 60 s cooldown, 10 points.
 - `!trickortreat` Halloween week only (Oct 24-31): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. One knock per chatter per 5 min.
 - `!haunt` 20 s of `!dark` plus `!ghost`, three skulls and the Castlevania boss track. Any day; free during Halloween week.
@@ -83,7 +85,7 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 
 ## Mods and the broadcaster
 
-- `!ignore <name>` (`!mute`) that chatter is muted for the whole system: no commands, no votes, no points. Survives a restart.
+- `!ignore <name>` (`!mute`) that chatter is muted for the whole system: no commands, no votes, no points. Survives a restart. If you ignore yourself, typing `!unignore` brings you back; if someone else ignored you, only a mod can.
 - `!unignore <name>` (`!unmute`) let them play again.
 - Mods skip both cooldowns when the MODS SKIP COOLDOWN row is on.
 

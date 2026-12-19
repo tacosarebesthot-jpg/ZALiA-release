@@ -4,6 +4,16 @@ Version shows bottom-right of the title screen and answers `!version` in chat. P
 
 ## 2.1.13 — 2026-12-16
 
+**Third refresh, 2026-12-19.** Zips replaced in place again, still V2.1.13. Fixes from the 12-18 stream:
+
+- **`!music` no longer plays two songs at once.** Many jukebox tracks were started as a sound effect, so the room music kept going underneath. The jukebox now stops the room music first. Same fix for the in-game jukebox.
+- **`!haunt` keeps its skulls.** They used to vanish when Link changed screen. For the 20 seconds of the haunt, every new battle screen gets them again.
+- **Cameo mobs match the music.** Mega Man Mets could show up under Castlevania music (and the other way round) because the game went by the last track it announced. It now goes by the track that is playing.
+- **`!beef` mobs stand on the floor.** Beefed-up enemies grew from their middle and sank into the ground. They grow up from their feet now.
+- **Ignored yourself? Type `!unignore`.** A chatter who ignores themselves can lift it themselves. If someone else ignored them, only a mod can.
+- **New: `!taunt`** (`!kahn`) plays a Shao Kahn line (KAHN HECKLES row), and **`!heylisten`** (`!listen`) makes Navi speak (NAVI VOICE row). 5 points each.
+- **New spellings:** `!big` (grow), `!araise` (arise), `!rooted` (root), `!blackout` (dark), `!treasurechest` / `!freeshit` / `!magicalsurprise` (present).
+
 **Second refresh, 2026-12-18 (evening).** Zips replaced in place once more, still V2.1.13. If your Christmas music was clicking, grab it again:
 
 - **Christmas music clicking fixed.** With XMAS MODE on, towns and the overworld played nothing but a clicking noise: the Christmas tracks were never registered as music, so the game restarted them every frame. They are registered now, and `!music` / the jukebox play them properly.
