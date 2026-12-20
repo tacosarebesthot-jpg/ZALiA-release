@@ -202,11 +202,11 @@ BROOMIETUNES · ANARKHYA · STEEL CRESCENTS · the Link Is Adventuresome communi
 
 ### 2026 port patrons and donators
 
-**LANEAGE** · **DOW_PY72O** (cumqueefador) · **MrB**
+**LANEAGE** · **DOW_PY72O** (cumqueefador) · **(DR)MR.Munib**
 
 ### 2026 port special thanks
 
-**LANEAGE** · **DOW_PY72O** (cumqueefador) · **MrB** ·
+**LANEAGE** · **DOW_PY72O** (cumqueefador) · **(DR)MR.Munib** ·
 **Claude** (Anthropic), who wrote the 2026 rounds at gainey's direction · Laneage's Twitch chat, for every idea in the command list
 
 ### Original *Zelda II: The Adventure of Link* staff — Nintendo, 1987

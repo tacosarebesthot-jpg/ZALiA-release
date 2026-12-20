@@ -296,7 +296,7 @@ The big one. Everything below is on top of 2.0.x.
 
 **Fixes from the 09-11 stream.** `!tiny` `!huge` `!filp` `!span` `!restore` `!gorilla` `!steal` work over chat; `!deny downstab` / `crouchstab` / `upstab` mean what they say; `!root` is 7 to 12 s; chat auto-connects on boot and reconnects on its own; `!arise` toggles, `!link` forces Link; typing into the key-4 note box no longer triggers dev hotkeys; bigger run timer; a warning before walking into the Maze Island palace without REFLECT.
 
-**Credits.** HoverBat's patrons and thanks kept as his; the port's own supporters (LANEAGE, DOW_PY72O, MrB) as their own section, with the Patreon address.
+**Credits.** HoverBat's patrons and thanks kept as his; the port's own supporters (LANEAGE, DOW_PY72O, (DR)MR.Munib) as their own section, with the Patreon address.
 
 **Tools.** `GRAB_LOGS.bat` in the game folder zips logs, saves and marked spots to the desktop for bug reports.
 
