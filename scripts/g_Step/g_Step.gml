@@ -23,6 +23,8 @@ function g_Step() {
 	// In-game Twitch IRC (no-bot mode): cheap per-frame tick (advances the cooldown
 	// frame counter). Early-returns instantly while global.tw_irc_enabled is false.
 	twitch_irc_step();
+	// HOME BUILD: post one queued bug report every few seconds (returns at once in public copies).
+	home_report_tick();
 
 
 	// ── NOTE SYSTEM freeze guard (revert: delete this block + the NOTE SYSTEM blocks

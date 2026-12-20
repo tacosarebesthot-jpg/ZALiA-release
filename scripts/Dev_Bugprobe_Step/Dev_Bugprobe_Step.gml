@@ -2123,6 +2123,46 @@ function Dev_TwSelftest_Step() {
 			global.tw_user_cooldown_frames = 0;
 			global.tw_mod_bypass = global.tws_feat0.mod_byp;
 
+			// 12-19 HOME BUILD (scripts/home_report): !bug and report files. No network here: the
+			// simulated key leaves global.home_report_url EMPTY, so home_report_tick never posts,
+			// and the one report written is read back and deleted in this same frame.
+			var _hb0 = global.home_build, _hu0 = global.home_report_url;
+			var _hn0 = home_report_count();
+			var _hd0 = directory_exists(home_report_dir());
+			if (!file_exists(working_directory + "home_config.txt"))
+			{
+				_t = tws_line("tstbug", "!bug public copy test");
+				tws_feat("no home_config.txt: home_build off and !bug queues nothing, says nothing", !global.home_build && home_report_count() == _hn0 && _t == "",
+				         "home_build=" + string(global.home_build) + " reports " + string(_hn0) + " -> " + string(home_report_count()) + " toast='" + _t + "'");
+			}
+			else tws_feat("no home_config.txt: home_build off (skipped, this box HAS a key file)", true, "home_build=" + string(global.home_build));
+			var _kp = working_directory + "_tws_home_config.txt";
+			var _kf = file_text_open_write(_kp);
+			file_text_write_string(_kf, "# test key"); file_text_writeln(_kf);
+			file_text_write_string(_kf, " report_webhook = tws-dummy-key "); file_text_writeln(_kf);
+			file_text_close(_kf);
+			var _ku = home_config_read(_kp);
+			file_delete(_kp);
+			tws_feat("key file parser reads report_webhook", _ku == "tws-dummy-key" && home_config_read(_kp) == "", "'" + _ku + "'");
+			global.home_build = true; global.home_report_url = "";
+			ds_map_delete(global.home_bug_last, "tstbug");
+			global.home_last_report = "";
+			_t = tws_line("tstbug", "!bug the bridge ate my sword");
+			var _rf = global.home_last_report;
+			var _rt = "";
+			if (_rf != "" && file_exists(_rf)) { var _rb = buffer_load(_rf); if (_rb >= 0) { _rt = buffer_read(_rb, buffer_text); buffer_delete(_rb); } }
+			tws_feat("simulated key: !bug writes a report with the text, the viewer, the room and recent commands",
+			         string_pos("the bridge ate my sword", _rt) > 0 && string_pos("tstbug", _rt) > 0 && string_pos(string(g.rm_name), _rt) > 0
+			      && string_pos(ZALIA_VERSION, _rt) > 0 && string_pos("!shake", _rt) > 0,
+			         _t + "  |  " + string_replace_all(string_replace_all(string_copy(_rt, 1, 300), "\r", ""), "\n", " / "));
+			_t2 = tws_line("tstbug", "!bug again");
+			tws_feat("!bug per-viewer cooldown", global.home_last_report == _rf && string_pos("again in", _t2) > 0, _t2);
+			if (_rf != "" && file_exists(_rf)) file_delete(_rf);
+			ds_map_delete(global.home_bug_last, "tstbug");
+			global.home_build = _hb0; global.home_report_url = _hu0;
+			if (!_hd0 && home_report_count() == 0 && directory_exists(home_report_dir())) directory_destroy(home_report_dir()); /* leave no empty reports/ behind */
+			tws_feat("report folder left as it was", home_report_count() == _hn0, string(_hn0) + " -> " + string(home_report_count()));
+
 			// ignore list: mods only, drops the chatter everywhere, reversible
 			_t = tws_line("tstcd", "!ignore tstvic");
 			tws_feat("!ignore from a non-mod is refused", string_pos("mods only", _t) > 0 && !tw_ignore_has("tstvic"), _t);

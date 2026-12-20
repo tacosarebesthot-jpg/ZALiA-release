@@ -122,6 +122,8 @@ FUN / META
   !haunt              20 s of !dark + !ghost, 3 skulls, Castlevania boss track. Any day; free during
                       Halloween week
   !suggest <idea>     log an idea for the dev      !points (!bal !pts)  your balance
+  !bug <what broke>   STREAMER'S COPY ONLY: sends a bug report to the dev (one per viewer
+                      a minute). In every other copy it does nothing.
   !top (!leaderboard) richest chatters             !kills (!blame)  who has killed the runner most
   !vote <x> <y> [s]   (!poll) chat picks between two effects, 20 s default (10-60).
                       While it runs, type  x  or  y  (or 1 / 2) in chat to vote. Starting a vote

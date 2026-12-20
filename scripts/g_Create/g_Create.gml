@@ -35,6 +35,18 @@ function g_Create() {
 	        file_text_close(_cf);
 	    }
 	    catch (_e) { }
+	    // HOME BUILD (home_report): the streamer's copy also queues a report file for the
+	    // developer. Written only, never sent here -- the next launch sends it. No-op (and
+	    // no file) without the home_config.txt key, i.e. in every public copy.
+	    try
+	    {
+	        home_report_write("CRASH", "",
+	              "msg: " + string(e.message)
+	            + "\nscript: " + string(e.script) + " line " + string(e.line)
+	            + "\nlong: " + string(e.longMessage)
+	            + "\nstack: " + (variable_struct_exists(e,"stacktrace") ? string(e.stacktrace) : "n/a"));
+	    }
+	    catch (_e3) { }
 	    // DEV AUTOSWEEP / single-category sweep: log the crashing scene so one unattended
 	    // run finds every crash (same screen_check/crashes.txt the filtered RM sweeps use).
 	    if ((variable_global_exists("autosweep")    && global.autosweep)
@@ -54,6 +66,10 @@ function g_Create() {
 	    }
 	    return true; // true = handled, suppresses the built-in error popup
 	});
+
+	// HOME BUILD key (%LOCALAPPDATA%\ZALiA\home_config.txt, report_webhook=...). Absent in
+	// public copies -> global.home_build = false and the report code never writes or sends.
+	home_build_init();
 
 	// DEV AUTOSWEEP harness state. Enabled by presence of "_autosweep.flag" in working_directory.
 	global.autosweep            = DEV && file_exists(working_directory + "_autosweep.flag"); // dev-only: forced false in final builds

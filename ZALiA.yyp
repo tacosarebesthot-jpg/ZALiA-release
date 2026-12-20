@@ -3121,6 +3121,7 @@
     {"id":{"name":"gui_tmr_cursor_hv","path":"scripts/gui_tmr_cursor_hv/gui_tmr_cursor_hv.yy",},},
     {"id":{"name":"gui_tmr_cursor_v","path":"scripts/gui_tmr_cursor_v/gui_tmr_cursor_v.yy",},},
     {"id":{"name":"hINh","path":"scripts/hINh/hINh.yy",},},
+    {"id":{"name":"home_report","path":"scripts/home_report/home_report.yy",},},
     {"id":{"name":"hINhAll","path":"scripts/hINhAll/hINhAll.yy",},},
     {"id":{"name":"hexStr","path":"scripts/hexStr/hexStr.yy",},},
     {"id":{"name":"hex_str","path":"scripts/hex_str/hex_str.yy",},},

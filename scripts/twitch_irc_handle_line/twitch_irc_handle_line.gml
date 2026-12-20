@@ -179,6 +179,15 @@ function twitch_irc_handle_line(_line) {
 	if (string_length(_verb) > 2 && string_copy(_verb, 1, 2) == "z2" && tw_irc_is_verb(string_delete(_verb, 1, 2)))
 		_verb = string_delete(_verb, 1, 2);
 
+	// ---- !bug <text>: HOME BUILD only (home_report). Any viewer, one a minute each. In a
+	// public copy (no home_config.txt key) it is swallowed silently: no toast, no file.
+	if (_verb == "bug")
+	{
+		var _bt = home_bug_command(_sender, _arg);
+		if (_bt != "") { global.tw_toast = _bt; global.tw_toast_timer = 240; }
+		return;
+	}
+
 	// ---- MOD VERBS: handled here because only this layer knows who is a mod --------
 	// !ignore <name> / !unignore <name> (aliases !mute / !unmute). Never cost points, never
 	// touch the cooldowns, never reach the dispatcher.
@@ -321,7 +330,9 @@ function twitch_irc_handle_line(_line) {
 	var _queue0  = (variable_global_exists("tw_swarm_queue") && is_array(global.tw_swarm_queue)) ? array_length(global.tw_swarm_queue) : 0;
 
 	twitch_apply(_verb, _arg, _sender, "");
-	if (variable_global_exists("tw_apply_ok") && global.tw_apply_ok) tw_points_deduct(_sender, _bill_verb);
+	var _fired = variable_global_exists("tw_apply_ok") && global.tw_apply_ok;
+	if (_fired) tw_points_deduct(_sender, _bill_verb);
+	home_cmd_log(_sender, _verb, _arg, _fired); // HOME BUILD: recent commands for bug reports
 
 	// A queued !swarm is paid for now and delivered later. Note what was really paid on the
 	// queue entry itself, so tw_effects_clear_all can hand it back if a death or a file load
