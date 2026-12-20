@@ -328,7 +328,7 @@ function Cutscene_GameEnd_1B_init() {
 	ds_grid_resize(dg_CREDITS, (++_idx)+1, CREDITS_COUNT2);
 	dg_CREDITS[#_idx,1] = "LANEAGE";
 	dg_CREDITS[#_idx,2] = "DOW-PY72O"; // DOW_PY72O aka cumqueefador (the font draws "_" blank)
-	dg_CREDITS[#_idx,3] = "MRB";
+	dg_CREDITS[#_idx,3] = "(DR)MR.MUNIB";
 	dg_CREDITS[#_idx,5] = _text; // 5: staff text
 	dg_CREDITS[#_idx,6] = 1; // Center credit text
 	//                                                  //
@@ -337,7 +337,7 @@ function Cutscene_GameEnd_1B_init() {
 	ds_grid_resize(dg_CREDITS, (++_idx)+1, CREDITS_COUNT2);
 	dg_CREDITS[#_idx,1] = "LANEAGE";
 	dg_CREDITS[#_idx,2] = "DOW-PY72O (CUMQUEEFADOR)";
-	dg_CREDITS[#_idx,3] = "MRB";
+	dg_CREDITS[#_idx,3] = "(DR)MR.MUNIB";
 	dg_CREDITS[#_idx,5] = _text; // 5: staff text
 	dg_CREDITS[#_idx,6] = 1; // Center credit text
 	ds_grid_resize(dg_CREDITS, (++_idx)+1, CREDITS_COUNT2);
