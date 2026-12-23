@@ -1565,6 +1565,7 @@ function tws_chatx_tests(_om) {
 		[ChatX.HELPCARD,  "HELP CARD",      "help_card",      function() { return global.tw_help_card; }],
 		[ChatX.XMAS,      "XMAS MODE",      "xmas",           function() { return global.tw_xmas_on; }],
 		[ChatX.NAVI,      "NAVI VOICE",     "navi_voice",     function() { return global.tw_navi_voice; }],
+		[ChatX.TTS,       "TTS",            "tts",            function() { return global.tts_on; }],
 		[ChatX.PRICES,    "COMMAND PRICES", "cmd_prices",     function() { return global.tw_cmd_prices; }],
 		[ChatX.INFLIVES,  "INFINITE LIVES", "inf_lives",      function() { return global.tw_inf_lives; }]
 	];
@@ -1586,7 +1587,9 @@ function tws_chatx_tests(_om) {
 		[ChatX.ONEUP,     "1UP REMINDER", "oneup_nudge", function() { return global.tw_oneup_nudge_min; }, 1],
 		[ChatX.SWARM_CAP, "SWARM CAP",    "swarm_cap",   function() { return global.tw_swarm_cap; },       2],
 		[ChatX.TOASTY,    "TOASTY",       "toasty_1in",  function() { return global.tw_toasty_1in; },      1],
-		[ChatX.BABALITY,  "BABALITY",     "babality",    function() { return global.tw_babality_pct; },    5]
+		[ChatX.BABALITY,  "BABALITY",     "babality",    function() { return global.tw_babality_pct; },    5],
+		[ChatX.TTS_WHO,   "TTS WHO",      "tts_who",     function() { return global.tts_who; },            1],
+		[ChatX.TTS_VOLUME,"TTS VOLUME",   "tts_volume",  function() { return global.tts_volume; },         10]
 	];
 	for (var _j = 0; _j < array_length(_val); _j++)
 	{
@@ -1594,7 +1597,7 @@ function tws_chatx_tests(_om) {
 		var _w0 = _g();
 		// step away from a clamp edge first so one press in each direction is visible
 		if (_r[0] == ChatX.TOASTY && _w0 <= 2) { global.tw_toasty_1in = 10; _w0 = 10; } // 0 and 2 jump over 1 in 1
-		var _dir = (_w0 >= 100 || (_r[0] == ChatX.SWARM_CAP && _w0 >= 40) || (_r[0] == ChatX.ONEUP && _w0 >= 30) || (_r[0] == ChatX.TOASTY && _w0 >= 50)) ? -1 : 1;
+		var _dir = (_w0 >= 100 || (_r[0] == ChatX.SWARM_CAP && _w0 >= 40) || (_r[0] == ChatX.ONEUP && _w0 >= 30) || (_r[0] == ChatX.TOASTY && _w0 >= 50) || (_r[0] == ChatX.TTS_WHO && _w0 >= 2)) ? -1 : 1;
 		tws_chatx_press_h(_om, _r[0], _dir);
 		var _w1 = _g(); var _h1 = tws_cfg_read(_r[2]);
 		tws_chatx_press_h(_om, _r[0], -_dir);
@@ -1613,6 +1616,24 @@ function tws_chatx_tests(_om) {
 	var _sc0 = global.tw_swarm_cap; global.tw_swarm_cap = 4; tws_chatx_press_h(_om, ChatX.SWARM_CAP, -1);
 	var _sc_lo = global.tw_swarm_cap; global.tw_swarm_cap = _sc0;
 	tws_feat("value rows clamp (TOASTY off..1 in 50, skips 1 in 1; SWARM CAP floor 4)", _tp_hi == 50 && _tp_lo == 0 && _sc_lo == 4, "toasty hi=" + string(_tp_hi) + " lo=" + string(_tp_lo) + " swarm lo=" + string(_sc_lo));
+	// 12-19 TTS rows: WHO stays 0..2, VOLUME 0..100; VOICE cycles the installed voices and wraps
+	var _tw0 = global.tts_who, _tv0 = global.tts_volume;
+	global.tts_who = 2;    tws_chatx_press_h(_om, ChatX.TTS_WHO, 1);     var _tw_hi = global.tts_who;
+	global.tts_who = 0;    tws_chatx_press_h(_om, ChatX.TTS_WHO, -1);    var _tw_lo = global.tts_who;
+	global.tts_volume = 100; tws_chatx_press_h(_om, ChatX.TTS_VOLUME, 1);  var _tv_hi = global.tts_volume;
+	global.tts_volume = 0;   tws_chatx_press_h(_om, ChatX.TTS_VOLUME, -1); var _tv_lo = global.tts_volume;
+	global.tts_who = _tw0; global.tts_volume = _tv0;
+	tws_feat("TTS WHO clamps 0..2, TTS VOLUME clamps 0..100", _tw_hi == 2 && _tw_lo == 0 && _tv_hi == 100 && _tv_lo == 0, "who " + string(_tw_lo) + ".." + string(_tw_hi) + " vol " + string(_tv_lo) + ".." + string(_tv_hi));
+	var _vn = tts_voice_count(), _vv0 = global.tts_voice;
+	if (_vn <= 0) tws_feat("TTS VOICE (skipped: TTS unavailable or not ready yet)", true, "available=" + string(tts_available()) + " state=" + string(global.tts_state));
+	else
+	{
+		tws_chatx_press_h(_om, ChatX.TTS_VOICE, 1);  var _vv1 = global.tts_voice; var _vf1 = tws_cfg_read("tts_voice"); var _vl1 = tts_voice_label(_vv1);
+		tws_chatx_press_h(_om, ChatX.TTS_VOICE, -1); var _vv2 = global.tts_voice; var _vf2 = tws_cfg_read("tts_voice");
+		tws_feat("TTS VOICE: right moves to the next installed voice (wraps), the file follows, left puts it back",
+		         _vv1 == (_vv0 + 1) mod _vn && _vv2 == _vv0 && _vf1 == string(_vv1) && _vf2 == string(_vv0),
+		         string(_vn) + " voice(s): " + string(_vv0) + " -> " + string(_vv1) + " " + _vl1 + " (file " + _vf1 + ") -> " + string(_vv2) + " (file " + _vf2 + ")");
+	}
 	twitch_config_save(); // leave the file matching the restored globals
 	with (_om) { ChatX_cursor = ChatX.BOUNTY; timer = 0; }
 }
@@ -1859,7 +1880,8 @@ function Dev_TwSelftest_Step() {
 			tws_feat("CHAT EXTRAS page is open with every row", _cx_ok, "ChatX.COUNT=" + string(ChatX.COUNT));
 			tws_chatx_tests(_om);
 		}
-		if (global.tws_t == 290) { tws_shot("menu_chatextras_bounty");      with (_om) { menu_state = menu_state_MAIN; timer = 0; sub_state = sub_state_CLOSING1; } }
+		if (global.tws_t == 290) { tws_shot("menu_chatextras_bounty");      with (_om) ChatX_cursor = ChatX.TTS_VOICE; } /* 12-19: the four TTS rows at the bottom */
+		if (global.tws_t == 305) { tws_shot("menu_chatextras_tts");         with (_om) { menu_state = menu_state_MAIN; timer = 0; sub_state = sub_state_CLOSING1; } }
 		if (global.tws_t == 380)
 		{
 			tws_feat("the options menu closed again", g.gui_state == g.gui_state_NONE, "gui_state=" + string(g.gui_state));
@@ -1874,6 +1896,7 @@ function Dev_TwSelftest_Step() {
 			global.tw_effect_secs          = 33;
 			global.tw_user_cooldown_frames = 77;
 			global.tw_points_on            = false;
+			global.tts_on = true; global.tts_who = 0; global.tts_volume = 30; /* 12-19 TTS rows */
 			if (instance_exists(Audio)) Audio.snd_vol = 1;
 			var _tn0 = variable_global_exists("tw_toasts") ? array_length(global.tw_toasts) : 0;
 			var _dm0 = global.DisplayMode; // the DISPLAY page is kept (owner 2026-10-01)
@@ -1881,11 +1904,13 @@ function Dev_TwSelftest_Step() {
 			tws_feat("RESET ALL SETTINGS leaves the display scaling mode alone", global.DisplayMode == _dm0, "DisplayMode " + string(_dm0) + " -> " + string(global.DisplayMode));
 			var _tn1 = variable_global_exists("tw_toasts") ? array_length(global.tw_toasts) : 0;
 			var _rok = !g.all_bg_black_only && g.ScreenShake_user_pref && global.tw_effect_secs == 5 && global.tw_user_cooldown_frames == 1800
-			        && global.tw_points_on && !global.dbg_death_counter_show && (!instance_exists(Audio) || Audio.snd_vol == Audio.Volume_DEFAULT);
+			        && global.tw_points_on && !global.dbg_death_counter_show && (!instance_exists(Audio) || Audio.snd_vol == Audio.Volume_DEFAULT)
+			        && !global.tts_on && global.tts_who == 2 && global.tts_volume == 70;
 			tws_feat("RESET ALL SETTINGS runs and puts every poked setting back", _rok,
 			         "black_bgr=" + string(g.all_bg_black_only) + " shake=" + string(g.ScreenShake_user_pref) + " effect_secs=" + string(global.tw_effect_secs)
 			         + " chatter_cd=" + string(global.tw_user_cooldown_frames) + " points=" + string(global.tw_points_on)
-			         + " death_counter=" + string(global.dbg_death_counter_show) + " snd_vol=" + (instance_exists(Audio) ? string(Audio.snd_vol) : "-"));
+			         + " death_counter=" + string(global.dbg_death_counter_show) + " snd_vol=" + (instance_exists(Audio) ? string(Audio.snd_vol) : "-")
+			         + " tts=" + string(global.tts_on) + "/" + string(global.tts_who) + "/" + string(global.tts_volume));
 			tws_feat("the SETTINGS RESET notice was queued (it used to be filed under a toast type that is OFF)", _tn1 > _tn0, "toast plates " + string(_tn0) + " -> " + string(_tn1));
 		}
 		if (global.tws_t == 470) tws_shot("reset_toast");
@@ -2600,13 +2625,90 @@ function Dev_TwSelftest_Step() {
 			if (_mi > 0 && audio_is_playing(_mi)) tws_feat("FAST MUSIC: pitch is back to 1 when !speed ends", abs(audio_sound_get_pitch(_mi) - 1) < 0.01 && global.pc.tw_speed_mul == 1, "pitch=" + string(audio_sound_get_pitch(_mi)));
 			global.tw_fast_music = global.tws_fm0;
 		}
+		// 12-19 TEXT TO SPEECH (scripts/tts, zalia_tts.dll): !say / !shutup through raw chat lines.
+		// Volume 0 the whole time (silent), the owner's TTS settings put back at 640.
+		if (global.tws_t == 600)
+		{
+			global.tws_tts0 = { on : global.tts_on, who : global.tts_who, vol : global.tts_volume, voice : global.tts_voice, names : global.tts_names,
+			                    byp : (!variable_global_exists("tw_mod_bypass") || global.tw_mod_bypass) };
+			global.tts_volume = 0; tts_apply();
+			global.tts_names  = false;
+			global.tw_mod_bypass = true;
+			tws_feat("TTS: zalia_tts.dll loaded and tts_ready() reached 1", tts_available() && global.tts_state == 1,
+			         "dll_ok=" + string(global.tts_dll_ok) + " state=" + string(global.tts_state) + " voices=" + string(tts_voice_count()) + " voice0=" + tts_voice_label(0));
+			if (ds_exists(global.tts_user_last, ds_type_map)) ds_map_clear(global.tts_user_last);
+			global.tts_last_ms = -1000000; global.tts_last_text = "";
+			// TTS off: nothing at all, not even for a mod
+			global.tts_on = false;
+			var _s1 = tws_line("tstmod", "!say this should stay silent", true);
+			var _a1 = tts_say("internal call, row off");
+			tws_feat("TTS off: !say (even a mod's) and tts_say() do nothing", _s1 == "" && !_a1 && global.tts_last_text == "" && !tts_is_speaking(), "toast='" + _s1 + "' api=" + string(_a1) + " speaking=" + string(tts_is_speaking()));
+			// TTS on, WHO = MODS: a viewer is refused, a mod is read out
+			global.tts_on = true; global.tts_who = 0;
+			var _s2 = tws_line("tstsay", "!say hello from a viewer");
+			tws_feat("TTS WHO=MODS: a viewer's !say is refused", string_pos("mods", _s2) > 0 && global.tts_last_text == "" && !tts_is_speaking(), "toast='" + _s2 + "' speaking=" + string(tts_is_speaking()));
+			var _s3 = tws_line("tstmod", "!say hello from a mod", true);
+			tws_feat("TTS WHO=MODS: a mod's !say is spoken (tts_is_speaking 1)", global.tts_last_text == "hello from a mod" && tts_is_speaking(), "text='" + global.tts_last_text + "' speaking=" + string(tts_is_speaking()) + " toast='" + _s3 + "'");
+		}
+		if (global.tws_t == 610)
+		{
+			tws_feat("TTS: the voice is really running 10 frames later (SAPI status, not just the queue)", tts_is_speaking(), "speaking=" + string(tts_is_speaking()));
+			// 200-character cap, URLs -> "link", control characters out
+			var _long = ""; repeat (30) _long += "abcdefghij";
+			tws_line("tstmod", "!say " + _long, true);
+			tws_feat("TTS: text is capped at 200 characters", string_length(global.tts_last_text) == 200, "in=" + string(string_length(_long)) + " out=" + string(string_length(global.tts_last_text)));
+			tws_line("tstmod", "!say look https://evil.example/x?a=1 and www.foo.com or bit.ly/abc ok" + chr(7) + "done", true);
+			tws_feat("TTS: URLs are read as link, control characters dropped", global.tts_last_text == "look link and link or link ok done", "text='" + global.tts_last_text + "'");
+			// names prefix (tts_names=1)
+			global.tts_names = true; tws_line("tstmod", "!say named", true); global.tts_names = false;
+			tws_feat("TTS: tts_names=1 reads name says: text", global.tts_last_text == "tstmod says: named", "text='" + global.tts_last_text + "'");
+			// SUBS+VIPS: a subscriber badge is enough, a plain viewer is not
+			global.tts_who = 1; global.tts_last_text = "";
+			global.tts_last_ms = -1000000; /* 12-23: the mod lines above started the 8 s gap, which refused the sub */
+			global.tw_toast = ""; twitch_irc_handle_line("@badges=subscriber/12;mod=0 :tstsub!tstsub@tmi.twitch.tv PRIVMSG #z :!say a sub line");
+			var _sub = global.tts_last_text;
+			global.tts_last_ms = -1000000; global.tts_toast_ms = -1000000;
+			global.tw_toast = ""; twitch_irc_handle_line("@badges=vip/1;mod=0 :tstvip!tstvip@tmi.twitch.tv PRIVMSG #z :!say a vip line");
+			var _vip = global.tts_last_text; global.tts_last_ms = -1000000; global.tts_last_text = "";
+			var _s4 = tws_line("tstsay", "!say plain viewer");
+			tws_feat("TTS WHO=SUBS+VIPS: sub and VIP badges pass, a plain viewer does not", _sub == "a sub line" && _vip == "a vip line" && global.tts_last_text == "" && string_pos("subs", _s4) > 0,
+			         "sub='" + _sub + "' vip='" + _vip + "' viewer toast='" + _s4 + "'");
+			// the 8 s gap between any two: a different viewer right after one is refused
+			global.tts_who = 2; global.tts_toast_ms = -1000000;
+			tws_line("tstgap1", "!say gap one", false);
+			var _s4b = tws_line("tstgap2", "!say gap two");
+			tws_feat("TTS: 8 s gap refuses the next viewer's !say", global.tts_last_text == "gap one" && string_pos("say cooldown", _s4b) > 0, "text='" + global.tts_last_text + "' toast='" + _s4b + "'");
+			// cooldowns: EVERYONE, one viewer twice -> second refused; mods skip it
+			global.tts_who = 2; global.tts_last_ms = -1000000; global.tts_last_text = ""; global.tts_toast_ms = -1000000;
+			tws_line("tstsay", "!say first");
+			var _c1 = global.tts_last_text; global.tts_last_ms = -1000000; global.tts_toast_ms = -1000000; // past the 8 s gap: only the 30 s per-chatter one is left
+			var _s5 = tws_line("tstsay", "!say second");
+			tws_feat("TTS: per-chatter 30 s cooldown refuses a second !say (and it costs nothing)", _c1 == "first" && global.tts_last_text == "first" && string_pos("say cooldown", _s5) > 0, "first='" + _c1 + "' toast='" + _s5 + "'");
+			// !shutup: a viewer is refused, a mod stops it
+			var _s6 = tws_line("tstsay", "!shutup");
+			tws_feat("!shutup is mods only", string_pos("mods only", _s6) > 0 && tts_is_speaking(), "toast='" + _s6 + "' speaking=" + string(tts_is_speaking()));
+			var _s7 = tws_line("tstmod", "!ttsstop", true);
+			tws_feat("!ttsstop (alias) answers a mod", string_pos("tts stopped", _s7) > 0, "toast='" + _s7 + "'");
+			tws_line("tstmod", "!say one more to stop", true);
+			tws_line("tstmod", "!shutup", true);
+		}
+		if (global.tws_t == 640)
+		{
+			tws_feat("!shutup stops the voice (tts_is_speaking 0)", !tts_is_speaking(), "speaking=" + string(tts_is_speaking()));
+			var _k = global.tws_tts0;
+			global.tts_on = _k.on; global.tts_who = _k.who; global.tts_volume = _k.vol; global.tts_voice = _k.voice; global.tts_names = _k.names;
+			global.tw_mod_bypass = _k.byp;
+			tts_apply();
+			if (ds_exists(global.tts_user_last, ds_type_map)) ds_map_clear(global.tts_user_last);
+			global.tts_last_ms = -1000000; global.tts_last_text = "";
+		}
 		if (global.tws_t >= 720)
 		{
 			var _lh = variable_global_exists("tw_last_hurter") ? string(global.tw_last_hurter) : "";
 			tws_feat("the vote ended and FLIP fired in the starter's name, at no charge", !tw_vote_active() && _lh == "tstrich" && tw_points_get("tstrich") == global.tws_feat0.bal_after_swarm,
 			         "vote running=" + string(tw_vote_active()) + "  last hurter='" + _lh + "'  balance " + string(tw_points_get("tstrich")));
 			// leave nothing behind: test chatters out of the points maps, effects off, flags restored
-			var _names = ["tstchatter", "tstcd", "tstmod", "tstvic", "tstpoor", "tstrich", "tstgamb"];
+			var _names = ["tstchatter", "tstcd", "tstmod", "tstvic", "tstpoor", "tstrich", "tstgamb", "tstsay", "tstsub", "tstvip", "tstgap1", "tstgap2"];
 			for (var _ni = 0; _ni < array_length(_names); _ni++)
 			{
 				if (variable_global_exists("tw_points")      && ds_exists(global.tw_points,      ds_type_map)) ds_map_delete(global.tw_points,      _names[_ni]);

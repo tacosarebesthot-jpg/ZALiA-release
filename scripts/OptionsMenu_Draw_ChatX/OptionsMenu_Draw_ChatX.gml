@@ -142,6 +142,25 @@ function OptionsMenu_Draw_ChatX() {
 	        _text = (!variable_global_exists("tw_navi_voice") || global.tw_navi_voice) ? _ON : _OFF;
 	    break;
 
+	    // 12-19 TEXT TO SPEECH: no DLL / no voice -> the TTS row says so and the rest go dim
+	    case ChatX.TTS:
+	        if (!tts_available()) _text = "UNAVAILABLE";
+	        else _text = (variable_global_exists("tts_on") && global.tts_on) ? _ON : _OFF;
+	    break;
+
+	    case ChatX.TTS_WHO:
+	        var _tw = variable_global_exists("tts_who") ? global.tts_who : 0;
+	        _text = (_tw >= 2) ? "EVERYONE" : ((_tw == 1) ? "SUBS+VIPS" : "MODS");
+	    break;
+
+	    case ChatX.TTS_VOLUME:
+	        _text = string(variable_global_exists("tts_volume") ? global.tts_volume : 70);
+	    break;
+
+	    case ChatX.TTS_VOICE:
+	        _text = tts_voice_label(variable_global_exists("tts_voice") ? global.tts_voice : 0);
+	    break;
+
 	    }//switch(_enum)
 
 	    if (_text != 0)
@@ -150,6 +169,7 @@ function OptionsMenu_Draw_ChatX() {
 	        _xl -= string_length(_text) * _font_w;
 	        if (_enum == ChatX_cursor) _pi = PI_MENU1;
 	        else if (_text == _OFF)    _pi = PI_DARK1; // dim the off states so the eye finds what is live
+	        else if (_enum >= ChatX.TTS && _enum <= ChatX.TTS_VOICE && !tts_available()) _pi = PI_DARK1; // 12-19: no TTS on this PC
 	        else                       _pi = PI_MENU2;
 	        draw_text_(_xl,_yt1, _text, _font, _pi);
 	    }

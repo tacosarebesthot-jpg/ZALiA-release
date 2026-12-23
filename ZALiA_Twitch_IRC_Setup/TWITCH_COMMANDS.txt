@@ -122,6 +122,9 @@ FUN / META
   !haunt              20 s of !dark + !ghost, 3 skulls, Castlevania boss track. Any day; free during
                       Halloween week
   !suggest <idea>     log an idea for the dev      !points (!bal !pts)  your balance
+  !say <text>         read out loud by the Windows voice (TTS row, off by default; TTS WHO picks who may:
+                      everyone by default). Free; up to 200 characters, links are read as "link". One !say
+                      per chatter per 30 s and 8 s between any two (mods skip both with MODS SKIP COOLDOWN on)
   !bug <what broke>   STREAMER'S COPY ONLY: sends a bug report to the dev (one per viewer
                       a minute). In every other copy it does nothing.
   !top (!leaderboard) richest chatters             !kills (!blame)  who has killed the runner most
@@ -141,6 +144,7 @@ MODS AND THE BROADCASTER
   !ignore <name>      (!mute) that chatter is muted for the whole system: no commands,
                       no votes, no points. Survives a restart (ignored.txt).
   !unignore <name>    (!unmute) let them play again
+  !shutup             (!ttsstop) stop the !say voice now and drop anything queued
   Mods + broadcaster skip shared/chatter cooldowns when MODS SKIP COOLDOWN is on (default on; mod_bypass= in
   twitch_config.txt); off applies both. !flute and !prison keep their own 10 min timers.
 
@@ -161,6 +165,13 @@ STREAMER SWITCHES (Options > Twitch options > Chat extras): file booleans use 0=
               not affected.
   NAVI VOICE  on/off (navi_voice=, default on) Navi speaks on about 1 in 150 chat commands:
               "Hey, listen!", "Look!", "Hello!", or "Watch out!" when chat hurts Link.
+  TTS         on/off (tts=, default off) chat !say is read out by the Windows voice. Shows UNAVAILABLE when
+              zalia_tts.dll is missing or this PC has no working voice. tts_names=1 (config file only,
+              default 0) reads "name says: text"; 0 reads just the text.
+  TTS WHO     MODS / SUBS+VIPS / EVERYONE (tts_who=0/1/2, default 2 = EVERYONE). Mods may in every mode; the
+              broadcaster always may.
+  TTS VOLUME  0-100 in steps of 10 (tts_volume=, default 70).
+  TTS VOICE   cycles the voices installed in Windows (tts_voice= index, default 0 = the first).
   XMAS MODE   on/off (xmas=, default on) active Dec 1 to Jan 6: snow, Santa hats, a snowball sword beam, Christmas
               music in
               towns and on the overworld, Santa Moblins, Santa's sleigh now and then (santa_sleigh=0 parks it),

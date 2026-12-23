@@ -528,6 +528,7 @@
   "IncludedFiles":[
     {"$GMIncludedFile":"","%Name":"dialogue_jokes.txt","CopyToMask":9223372036854775807,"filePath":"datafiles","name":"dialogue_jokes.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"gamecontrollerdb.txt","CopyToMask":9223372036854775807,"filePath":"datafiles","name":"gamecontrollerdb.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"zalia_tts.dll","CopyToMask":9223372036854775807,"filePath":"datafiles","name":"zalia_tts.dll","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"jukebox.html","CopyToMask":9223372036854775807,"filePath":"datafiles/web","name":"jukebox.html","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"jukebox_tags.json","CopyToMask":9223372036854775807,"filePath":"datafiles/web","name":"jukebox_tags.json","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"twitch.html","CopyToMask":9223372036854775807,"filePath":"datafiles/web","name":"twitch.html","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
@@ -3122,6 +3123,7 @@
     {"id":{"name":"gui_tmr_cursor_v","path":"scripts/gui_tmr_cursor_v/gui_tmr_cursor_v.yy",},},
     {"id":{"name":"hINh","path":"scripts/hINh/hINh.yy",},},
     {"id":{"name":"home_report","path":"scripts/home_report/home_report.yy",},},
+    {"id":{"name":"tts","path":"scripts/tts/tts.yy",},},
     {"id":{"name":"hINhAll","path":"scripts/hINhAll/hINhAll.yy",},},
     {"id":{"name":"hexStr","path":"scripts/hexStr/hexStr.yy",},},
     {"id":{"name":"hex_str","path":"scripts/hex_str/hex_str.yy",},},

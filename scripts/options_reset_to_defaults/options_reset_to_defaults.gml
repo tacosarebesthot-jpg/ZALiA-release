@@ -64,6 +64,11 @@ function options_reset_to_defaults() {
 	global.tw_death_jokes          = true;
 	global.tw_cameo                = true;
 	global.tw_navi_voice           = true;
+	global.tts_on                  = false; // 12-19 TTS rows
+	global.tts_who                 = 2;
+	global.tts_volume              = 70;
+	global.tts_voice               = 0;
+	global.tts_names               = false;
 	global.tw_cameo_met            = true;
 	global.tw_xmas_on              = true;
 	global.tw_sleigh_on            = true;

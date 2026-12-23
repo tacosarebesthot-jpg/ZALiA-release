@@ -292,6 +292,61 @@ function OptionsMenu_ChatX_update() {
 	    }
 	    break;}
 
+	    // 12-19 TEXT TO SPEECH (scripts/tts). TTS flips on confirm, the other three step with left/right.
+	    case ChatX.TTS:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (!variable_global_exists("tts_on")) global.tts_on = false;
+	        global.tts_on = !global.tts_on;
+	        if (!global.tts_on) tts_stop(); /* turning it off also silences a line being read */
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // TTS WHO: 0 MODS / 1 SUBS+VIPS / 2 EVERYONE (tts_who=)
+	    case ChatX.TTS_WHO:{
+	    if (_HORIZONTAL != 0)
+	    {
+	        if (!variable_global_exists("tts_who")) global.tts_who = 0;
+	        global.tts_who = clamp(global.tts_who + _HORIZONTAL, 0, 2);
+	        twitch_config_save();
+	        aud_play_sound(_SOUND1);
+	        timer = DURATION0;
+	    }
+	    break;}
+
+	    // TTS VOLUME: 0..100 in steps of 10 (tts_volume=)
+	    case ChatX.TTS_VOLUME:{
+	    if (_HORIZONTAL != 0)
+	    {
+	        if (!variable_global_exists("tts_volume")) global.tts_volume = 70;
+	        global.tts_volume = clamp(global.tts_volume + _HORIZONTAL * 10, 0, 100);
+	        tts_apply();
+	        twitch_config_save();
+	        aud_play_sound(_SOUND1);
+	        timer = DURATION0;
+	    }
+	    break;}
+
+	    // TTS VOICE: cycles the installed voices, wraps around (tts_voice= stores the index)
+	    case ChatX.TTS_VOICE:{
+	    if (_HORIZONTAL != 0)
+	    {
+	        if (!variable_global_exists("tts_voice")) global.tts_voice = 0;
+	        var _vn = tts_voice_count();
+	        if (_vn > 0)
+	        {
+	            global.tts_voice = (global.tts_voice + _HORIZONTAL + _vn) mod _vn;
+	            tts_apply();
+	            twitch_config_save();
+	        }
+	        aud_play_sound(_SOUND1);
+	        timer = DURATION0;
+	    }
+	    break;}
+
 	    case ChatX.BACK:{ break;} // handled above with Backout_requested
 	}
 

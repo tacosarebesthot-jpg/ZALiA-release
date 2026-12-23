@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"tts",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"tts",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -25,6 +25,8 @@ function g_Step() {
 	twitch_irc_step();
 	// HOME BUILD: post one queued bug report every few seconds (returns at once in public copies).
 	home_report_tick();
+	// TEXT TO SPEECH: notice the voice coming up, push TTS VOLUME / TTS VOICE changes (one bool while unavailable)
+	tts_tick();
 
 
 	// ── NOTE SYSTEM freeze guard (revert: delete this block + the NOTE SYSTEM blocks

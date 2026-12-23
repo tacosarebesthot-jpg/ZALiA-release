@@ -100,7 +100,13 @@ function twitch_config_save() {
         ["xmas_music",     (variable_global_exists("tw_xmas_music") && global.tw_xmas_music) ? "1" : "0"],
         ["santa_sleigh",   (!variable_global_exists("tw_sleigh_on")   || global.tw_sleigh_on)   ? "1" : "0"],
         // 12-18 NAVI VOICE row
-        ["navi_voice",     (!variable_global_exists("tw_navi_voice")  || global.tw_navi_voice)  ? "1" : "0"]
+        ["navi_voice",     (!variable_global_exists("tw_navi_voice")  || global.tw_navi_voice)  ? "1" : "0"],
+        // 12-19 TEXT TO SPEECH rows (tts_names= has no row, config file only)
+        ["tts",            (variable_global_exists("tts_on")    && global.tts_on)    ? "1" : "0"],
+        ["tts_who",        string(variable_global_exists("tts_who")    ? global.tts_who    : 0)],
+        ["tts_volume",     string(variable_global_exists("tts_volume") ? global.tts_volume : 70)],
+        ["tts_voice",      string(variable_global_exists("tts_voice")  ? global.tts_voice  : 0)],
+        ["tts_names",      (variable_global_exists("tts_names") && global.tts_names) ? "1" : "0"]
     ];
     var _own_wrote = array_create(array_length(_own), false);
 

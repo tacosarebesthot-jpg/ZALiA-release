@@ -939,6 +939,7 @@ function OptionsMenu_Create() {
 	enum ChatX
 	{
 	    HINT, ONEUP, SWARM_CAP, TOASTY, ANNOUNCER, BABALITY, BETS, BOUNTY, HELPCARD, PRICES, INFLIVES, CHALLENGE, FASTMUSIC, KAHN, VSSCREEN, DEATHJOKES, CAMEO, XMAS, NAVI,
+	    TTS, TTS_WHO, TTS_VOLUME, TTS_VOICE, // 12-19 TEXT TO SPEECH (scripts/tts)
 	    BACK,
 	    COUNT
 	}
@@ -984,6 +985,14 @@ function OptionsMenu_Create() {
 	ChatX_dg[#_i,0]="XMAS MODE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="DEC 1 TO JAN 6: SNOW, SANTA HATS, A SNOWBALL SWORD BEAM, SANTA'S SLEIGH AND CHAT !PRESENT. OFF = NONE OF IT.";
 	             _i=ChatX.NAVI;
 	ChatX_dg[#_i,0]="NAVI VOICE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="NAVI SAYS HEY LISTEN, LOOK, HELLO OR WATCH OUT ON ABOUT 1 IN 150 CHAT COMMANDS. OFF = SHE KEEPS QUIET.";
+	             _i=ChatX.TTS;
+	ChatX_dg[#_i,0]="TTS";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="TEXT TO SPEECH: CHAT'S !SAY HELLO IS READ OUT BY THE WINDOWS VOICE. MODS CAN TYPE !SHUTUP. OFF = !SAY DOES NOTHING.";
+	             _i=ChatX.TTS_WHO;
+	ChatX_dg[#_i,0]="TTS WHO";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="WHO MAY USE !SAY. LEFT/RIGHT: MODS, SUBS+VIPS (AND MODS), OR EVERYONE. YOU ALWAYS CAN.";
+	             _i=ChatX.TTS_VOLUME;
+	ChatX_dg[#_i,0]="TTS VOLUME";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="HOW LOUD THE !SAY VOICE IS. LEFT/RIGHT: 0 TO 100 IN STEPS OF 10.";
+	             _i=ChatX.TTS_VOICE;
+	ChatX_dg[#_i,0]="TTS VOICE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="WHICH WINDOWS VOICE READS !SAY. LEFT/RIGHT CYCLES THE VOICES INSTALLED ON THIS PC.";
 	             _i=ChatX.BACK;
 	ChatX_dg[#_i,0]="BACK";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="RETURN TO TWITCH OPTIONS.";
 

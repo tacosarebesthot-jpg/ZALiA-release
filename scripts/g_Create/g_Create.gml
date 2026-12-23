@@ -101,6 +101,9 @@ function g_Create() {
 			file_text_close(_tfh);
 		}
 		file_delete(working_directory + "_tw_selftest.flag");
+		// 12-23 (owner): tests run on a hidden desktop now (_scripts/hidden_run.py), so nobody should hear them either.
+		// The two modes made for watching keep their sound.
+		if (global.tw_selftest_mode != "show" && global.tw_selftest_mode != "toasty") audio_master_gain(0);
 	}
 	global.tw_selftest_t        = 0;
 	global.tw_selftest_i        = -1;
@@ -4408,6 +4411,13 @@ function g_Create() {
 	global.tw_vs_timer            = 0;                 // frames the VS banner has left
 	global.tw_vs_name             = "";                // boss name on the banner
 	global.tw_navi_voice          = true;              // NAVI VOICE row: "hey, listen" on 1 in 150 chat commands (navi_voice=)
+	// 12-19 TEXT TO SPEECH (scripts/tts, zalia_tts.dll): chat !say read out by the Windows voice
+	global.tts_on                 = false;             // TTS row, OFF by default (tts=)
+	global.tts_who                = 2;                 // TTS WHO row: 0 MODS / 1 SUBS+VIPS / 2 EVERYONE, broadcaster always (tts_who=); EVERYONE = Lane 12-23
+	global.tts_volume             = 70;                // TTS VOLUME row: 0..100 in steps of 10 (tts_volume=)
+	global.tts_voice              = 0;                 // TTS VOICE row: index of the installed voice (tts_voice=)
+	global.tts_names              = false;             // tts_names= (config file only): 1 = "<name> says: <text>"
+	tts_boot();                                        // bind the DLL + start its worker (returns at once; silent when missing)
 	global.tw_death_jokes         = true;              // DEATH JOKES row: gag lines on the game over screen + some deaths (death_jokes=)
 	global.tw_cameo               = true;              // CAMEO MOBS row: Medusa Heads on Castlevania tracks, Mets on Mega Man tracks (cameo=)
 	// XMAS bundle (12-16): one row + the calendar (tw_xmas). xmas_force= 1 forces it on any day, 0 off, -1 = Dec 1 - Jan 6

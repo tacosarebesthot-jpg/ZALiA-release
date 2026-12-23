@@ -22,6 +22,7 @@ function twitch_irc_handle_line(_line) {
 	// Strip them off the front and keep the two we use: badges (broadcaster/moderator)
 	// and mod=1. Everything below parses the untagged line exactly as before.
 	var _is_mod = false;
+	var _is_subvip = false; // 12-19 TTS WHO: subscriber / founder / vip badge (or subscriber=1 / vip=1)
 	if (string_char_at(_line, 1) == "@")
 	{
 		var _tsp = string_pos(" ", _line);
@@ -35,8 +36,10 @@ function twitch_irc_handle_line(_line) {
 			var _b1 = string_pos(";", string_delete(_tl, 1, _b0 - 1));
 			var _badges = (_b1 > 0) ? string_copy(_tl, _b0, _b1 - 1) : string_delete(_tl, 1, _b0 - 1);
 			if (string_pos("broadcaster/", _badges) > 0 || string_pos("moderator/", _badges) > 0) _is_mod = true;
+			if (string_pos("subscriber/", _badges) > 0 || string_pos("founder/", _badges) > 0 || string_pos("vip/", _badges) > 0) _is_subvip = true;
 		}
 		if (string_pos(";mod=1", ";" + _tl) > 0) _is_mod = true;
+		if (string_pos(";subscriber=1", ";" + _tl) > 0 || string_pos(";vip=1", ";" + _tl) > 0) _is_subvip = true;
 	}
 	if (_line == "") return;
 
@@ -185,6 +188,31 @@ function twitch_irc_handle_line(_line) {
 	{
 		var _bt = home_bug_command(_sender, _arg);
 		if (_bt != "") { global.tw_toast = _bt; global.tw_toast_timer = 240; }
+		return;
+	}
+
+	// ---- 12-19 TEXT TO SPEECH (scripts/tts): !say <text> and the mods' !shutup / !ttsstop.
+	// Here, not in twitch_apply: only this layer knows mod / sub / VIP, and the text keeps its case.
+	// Free, own cooldowns (30 s per chatter, 8 s between any two), never arms the command cooldowns.
+	if (_verb == "say" || _verb == "z2say")
+	{
+		var _said = tts_chat_say(_sender, _arg, _is_mod, _is_subvip);
+		if (_said) home_cmd_log(_sender, "say", _arg, true); /* HOME BUILD: who said what, for bug reports */
+		return;
+	}
+	if (_verb == "shutup" || _verb == "ttsstop" || _verb == "z2shutup")
+	{
+		if (!_is_mod)
+		{
+			global.tw_toast       = _sender + " -> !" + _verb + " is mods only";
+			global.tw_toast_timer = 180;
+		}
+		else if (tts_available())
+		{
+			tts_stop();
+			global.tw_toast       = _sender + " -> tts stopped";
+			global.tw_toast_timer = 120;
+		}
 		return;
 	}
 

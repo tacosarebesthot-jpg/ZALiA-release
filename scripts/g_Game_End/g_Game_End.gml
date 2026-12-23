@@ -1,6 +1,8 @@
 /// @description  g_Game_End()
 function g_Game_End() {
 
+	tts_shutdown(); // 12-19: stop the text-to-speech worker thread (zalia_tts.dll)
+
 
 	var _i;
 
