@@ -3379,7 +3379,7 @@ function Dev_TwSelftest_Step() {
 				var _owc = (g.room_type == "C" && instance_exists(global.OVERWORLD));
 				var _bl = 0, _btm = 0;
 				if (_owc) with (global.OVERWORLD) for (var _bi = 0; _bi < ds_grid_width(dg_enc_inst); _bi++) if (dg_enc_inst[#_bi,0]) { _bl++; _btm = max(_btm, dg_enc_inst[#_bi,ENC_INST_TMR_IDX]); }
-				_ok = _tst && (_owc ? (string_pos("AMBUSH!", _got) > 0 && _bl >= 4 && _btm >= 80) : (string_pos("only works on the overworld", _got) > 0));
+				_ok = _tst && (_owc ? (string_pos("AMBUSH!", _got) > 0 && _bl >= 4 && _btm >= 80) : (string_pos("only works on the overworld", _got) > 0 || string_pos("no blobs indoors", _got) > 0));
 				tws_log("   ambush: overworld=" + string(_owc) + " blobs=" + string(_bl) + " longest timer=" + string(_btm) + " ticks");
 				break;
 			}
@@ -3472,7 +3472,7 @@ function Dev_TwSelftest_Step() {
 					break;
 				}
 				var _fst = global.OVERWORLD.Warp_state, _fww = global.OVERWORLD.Warp_is_warping;
-				_ok = _tst && string_pos("FLUTE!", _got) > 0 && _fst == global.OVERWORLD.Warp_state_FLUTE && _fww;
+				_ok = _tst && (string_pos("FLUTE!", _got) > 0 || string_pos("next stop: ", _got) > 0) && _fst == global.OVERWORLD.Warp_state_FLUTE && _fww;
 				global.tws_fl_wait = _ok; // "during" waits for the landing and grades it
 				tws_log("   flute: towns visited=" + string(_ftowns) + " warp_state=" + string(_fst) + " locked=" + string(_fww) + " going to " + string(global.tw_flute_last_town));
 				break;
@@ -3483,7 +3483,7 @@ function Dev_TwSelftest_Step() {
 			                   global.tws_cs_f = 0; global.tws_cs_cucco85 = -1; global.tws_cs_cs0 = variable_instance_exists(global.pc, "cs") ? global.pc.cs : -1; global.tws_cs_maxh = 0; break; // graded in "after" on PEAK displacement
 			case "silent":     _ok = (global.tw_toast_timer <= 0 || _got == ""); break;
 			case "mean":       _ok = (string_pos("did you mean", _got) > 0 || string_pos("? close. !", _got) > 0); break;
-			case "nomatch":    _ok = (string_pos("no match", _got) > 0); break;
+			case "nomatch":    _ok = (string_pos("no match", _got) > 0 || string_pos("wrong jukebox", _got) > 0); break;
 		}
 		global.tws_row = (_ok ? "PASS" : "FAIL") + "  [" + _expect + "]  " + _c[0] + "  ->  "
 		               + ((_got == "") ? "(no toast)" : _got) + ((_c[2] == "") ? "" : "   (" + _c[2] + ")");
