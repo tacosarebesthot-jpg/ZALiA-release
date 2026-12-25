@@ -366,6 +366,19 @@ function OptionsMenu_Other_update() {
 	    break;}
 
 	    // -------------------------------------------------
+	    case Other_SKULL_REACTS:{
+	    if (timer) break;
+
+	    if (_InputConfirm_pressed2)
+	    {
+	        global.hud_skull_reacts = !global.hud_skull_reacts;
+	        save_game_pref();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // -------------------------------------------------
 	    case Other_RESET:{
 	    if (timer) break;
 

@@ -290,6 +290,14 @@ function g_Create() {
 	// readout is moving to the 2nd tracker window). Toggled via Dev Tools (DEATH COUNTER),
 	// gated in scripts/HUD_Draw. Sits beside the other overlay-toggle globals above.
 	global.dbg_death_counter_show = false;
+	// OTHER -> SKULL REACTS (12-23, default ON): with the death counter on, the bar reacts when the count goes
+	// up -- the palace Bubble stomps the number, Ganon laughs when it passes 10, 50 or a hundred, and the small
+	// skull's eyes are red from 10 deaths on. OFF: plain skull with dark eyes, white number, nothing ever moves.
+	// Saved in prefs next to the counter's own switch; see HUD_deaths_update() in scripts/HUD_Step.
+	global.hud_skull_reacts = true;
+	// The number the bar last settled on, so a count that went up can be told from one already shown.
+	// -1 = not known: the next bar takes the count over without a show (game start; file_load sets it again).
+	global.hud_deaths_shown = -1;
 
 	// Depth-layer debug overlay (Dev Tools "DEPTH OVERLAY" / F4). Default OFF.
 	// Read unguarded by OptionsMenu_Draw_DevTools' state-text switch, so it MUST be

@@ -95,14 +95,16 @@ function HUD_Draw() {
 	    draw_text_(Keys_xl+8,Keys_yt, Keys_text, -1,-1);
 	}
 	// Deaths ---------------------------
-	// On-screen HUD death-counter ("D:N"): default OFF. Player toggle: OPTIONS -> OTHER ->
+	// On-screen HUD death-counter: default OFF. Player toggle: OPTIONS -> OTHER ->
 	// DEATH COUNTER (saved in prefs since 09-30); DEV TOOLS -> OVERLAYS flips the same flag.
-	// The tracker window has the full readout; this is the in-game one next to lives/keys.
+	// The tracker window has the full readout; this is the in-game one. Since 12-23 it is a small
+	// skull and the number in a slot of their own after the life level (it was the text "D:N" next
+	// to lives/keys), and with OTHER -> SKULL REACTS on it reacts when the count goes up.
 	if (global.dbg_death_counter_show)
 	{
 	    if (Deaths_can_draw)
 	    {
-	        draw_text_(Deaths_xl,Deaths_yt, Deaths_text, -1,-1);
+	        HUD_Draw_deaths();
 	    }
 	}
 
@@ -329,4 +331,87 @@ function HUD_Draw() {
 
 
 
+}
+
+
+
+/// @description  HUD_Draw_deaths() -- the death counter's slot: skull, number, and the visitor while a reaction plays.
+/// Called by HUD_Draw inside its pal_swap_set(.., PI_MENU1) block, so every picture comes out in the bar's own
+/// colours: the spr_Deaths_* sprites are drawn on the palette's placeholders (white / red / blue; their black is
+/// $010101, which the swap leaves alone). What to draw was worked out by HUD_deaths_update() in this frame's step.
+function HUD_Draw_deaths() {
+
+	var _i, _ca,_cb, _x;
+	var _NUM_XL = Deaths_xl+8; // the digits start one cell after the skull
+
+
+	// the skull: dark eyes, red eyes from 10 deaths on
+	if (Deaths_eyes_red) draw_spr_aligned(spr_Deaths_icon_red, Deaths_xl,Deaths_yt, -1,-1);
+	else                 draw_spr_aligned(spr_Deaths_icon,     Deaths_xl,Deaths_yt, -1,-1);
+
+
+	// the number
+	if (Deaths_num_mode==0)
+	{   // at rest, and while the visitor is still on its way down: the bar's own digits
+	    draw_text_(_NUM_XL,Deaths_yt, Deaths_text, -1,-1);
+	}
+	else if (Deaths_num_mode==2)
+	{   // after the visitor: plain red digits without the blue edge, one cell of spr_Deaths_digits each.
+	    // A digit that changes rolls up: the old one leaves through the top of its 7 rows, the new one
+	    // comes in from below. Compared from the left, as written: 99 -> 100 rolls 9>1, 9>0 and brings a 0.
+	    var _LEN_A = string_length(Deaths_text_old);
+	    var _LEN_B = string_length(Deaths_text_new);
+	    for(_i=1; _i<=max(_LEN_A,_LEN_B); _i++)
+	    {
+	        _ca = -1; // -1: no digit in this place
+	        _cb = -1;
+	        if (_i<=_LEN_A) _ca = ord(string_char_at(Deaths_text_old,_i)) - ord("0");
+	        if (_i<=_LEN_B) _cb = ord(string_char_at(Deaths_text_new,_i)) - ord("0");
+	        _x = _NUM_XL + ((_i-1)<<3);
+
+	        if (_ca==_cb 
+	        ||  Deaths_roll_px<=0 )
+	        {
+	            HUD_Draw_deaths_digit(_ca, 0,7, _x,Deaths_yt);
+	        }
+	        else if (Deaths_roll_px>=7)
+	        {
+	            HUD_Draw_deaths_digit(_cb, 0,7, _x,Deaths_yt);
+	        }
+	        else
+	        {
+	            HUD_Draw_deaths_digit(_ca, Deaths_roll_px,7-Deaths_roll_px, _x,Deaths_yt);
+	            HUD_Draw_deaths_digit(_cb, 0,Deaths_roll_px,                _x,Deaths_yt+(7-Deaths_roll_px));
+	        }
+	    }
+	}
+
+
+	// the visitor, in front of the number
+	switch(Deaths_guest)
+	{
+	    case 1:{draw_sprite_(spr_Deaths_bubble,0, Deaths_guest_xl,Deaths_guest_yt); break;}
+	    case 2:{draw_sprite_(spr_Deaths_ganon1,0, Deaths_guest_xl,Deaths_guest_yt); break;}
+	    case 3:{draw_sprite_(spr_Deaths_ganon2,0, Deaths_guest_xl,Deaths_guest_yt); break;}
+	}
+
+
+	// what is on screen now (the "hud" self-test takes its pictures by these)
+	Deaths_drawn_n++;
+	Deaths_drawn_t     = -1;
+	if (Deaths_react) Deaths_drawn_t = Deaths_react_t;
+	Deaths_drawn_kind  = Deaths_react;
+	Deaths_drawn_mode  = Deaths_num_mode;
+	Deaths_drawn_roll  = Deaths_roll_px;
+	Deaths_drawn_eyes  = Deaths_eyes_red;
+	Deaths_drawn_guest = Deaths_guest;
+	Deaths_drawn_text  = Deaths_text;
+}
+
+
+/// @description  HUD_Draw_deaths_digit(digit, top row, rows, x, y) -- rows of one plain red digit out of
+/// spr_Deaths_digits: 10 digits across, 8 px each, one row of 8 px per game font. digit -1 draws nothing.
+function HUD_Draw_deaths_digit(_digit, _top, _rows, _x, _y) {
+	if (_digit<0 || _digit>9 || _rows<=0) exit;
+	draw_sprite_part_(spr_Deaths_digits,0, _digit<<3,(Deaths_flat_row<<3)+_top, 8,_rows, _x,_y);
 }

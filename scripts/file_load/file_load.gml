@@ -74,6 +74,7 @@ function file_load(argument0) {
 
 	f.game_completed_count  =       val(_dm_file_data[?STR_Game+STR_Complete+STR_Count]);
 	f.death_count           =       val(_dm_file_data[?f.SDNAME_deathCount]);
+	global.hud_deaths_shown = -1; // DEATH COUNTER: a loaded count goes on the bar as it is, without a reaction (HUD_deaths_update)
 	// Absent on saves made before this field existed -> val() gives 0, which reads
 	// as "none of these deaths were warps". Under-reports old saves rather than
 	// inventing a split, which is the safer direction to be wrong in.

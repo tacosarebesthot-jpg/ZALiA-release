@@ -187,10 +187,15 @@ function HUD_Create() {
 	Keys_yt   = 0;
 
 
+	// DEATH COUNTER (12-23 rework, ideas board D): a small skull and the number in a slot of their own, one more
+	// step along from the life level (the step the three level icons use). Three digits end 6 px before a room
+	// name. It was the text "D:N" after lives/keys, where three digits do not fit next to a palace's key count.
 	Deaths_can_draw = false;
-	Deaths_text = "D:0";
+	Deaths_text = "0";
+	Deaths_XL   = Level_LIF_XL + _LVL_ICON_DIST;
 	Deaths_xl   = 0;
 	Deaths_yt   = 0;
+	HUD_deaths_init(); // the reaction's state and timetable (HUD_Step.gml)
 
 
 

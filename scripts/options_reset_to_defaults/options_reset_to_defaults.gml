@@ -36,6 +36,7 @@ function options_reset_to_defaults() {
 	global.HUD_state              = 2;
 	global.QuestTimer_show        = false;
 	global.dbg_death_counter_show = false;
+	global.hud_skull_reacts       = true;  // SKULL REACTS (12-23)
 	global.LowHPBeep_disabled     = false;
 
 	// TWITCH OPTIONS page (the login lines in twitch_config.txt are kept by twitch_config_save)

@@ -1593,7 +1593,16 @@ function OptionsMenu_Create() {
 	dm_options[?_dk2+STR_Option+STR_Text]              = "DEATH COUNTER";
 	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "HIDE";
 	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "SHOW";
-	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "DEATHS THIS QUEST ON THE HUD (D:N), NEXT TO LIVES. NEEDS THE EXTRA HUD.";
+	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "DEATHS THIS QUEST ON THE HUD: A SKULL AND THE COUNT. NEEDS THE EXTRA HUD.";
+	//                                                                          //
+	_j=0; _k=0;
+	Other_SKULL_REACTS = ++_i; // 12-23: the death counter's reactions (HUD_deaths_update). OFF = nothing on the bar ever moves
+	_dk2 = _dk0+hex_str(_i);
+	dm_options[?_dk2+STR_Font]                         = FONT2;
+	dm_options[?_dk2+STR_Option+STR_Text]              = "SKULL REACTS";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "OFF";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "ON";
+	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "A BUBBLE STOMPS THE DEATH COUNT WHEN IT GOES UP. GANON LAUGHS AT 10, 50, 100.";
 	//                                                                          //
 	_j=0; _k=0;
 	Other_RESET = ++_i; // 09-30 review: nothing but controls had a way back to defaults

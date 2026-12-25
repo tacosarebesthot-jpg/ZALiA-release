@@ -1770,6 +1770,11 @@ function Dev_TwSelftest_Step() {
 		global.tws_cases = [];  global.tws_death_stage = 0;  global.tws_row = "";  global.tws_show_stage = 0;
 		global.tws_devtools0 = instance_exists(g) ? g.DevTools_state : false;
 		if (!variable_global_exists("tw_selftest_mode")) global.tw_selftest_mode = "";
+		// "hud" mode, 12-23: does loading a save forget the number the bar showed last (file_load)? One is left
+		// behind here, as an earlier game would leave it, long before the autopilot loads save 1. "boot" below
+		// watches for the -1 that file_load must put in its place; tws_hud_step writes the PASS or FAIL.
+		global.tws_hud_load_reset = false;
+		if (global.tw_selftest_mode == "hud") global.hud_deaths_shown = 0;
 		// No real chat during a selftest. tw_irc_enabled is forced off below, but the boot
 		// auto-connect (frame 120) had already opened the socket by then: every run logged in
 		// to the owner's channel and stayed there, and a live chat's commands would have landed
@@ -1830,12 +1835,14 @@ function Dev_TwSelftest_Step() {
 	switch (global.tws_phase)
 	{
 	case "boot":
+		if (global.tw_selftest_mode == "hud" && global.hud_deaths_shown < 0) global.tws_hud_load_reset = true; /* file_load forgot the number left behind above */
 		if (!tws_live()) { global.tws_t = 0; exit; }
 		if (global.tws_t < 90) exit;
 		global.tw_effect_secs = 2; // short effects: each verb expires quickly, one at a time
 		tws_log("== ZALiA twitch selftest v" + ZALIA_VERSION + " (" + ZALIA_BUILD_DATE + ") -- ISOLATED, per zone ==");
 		tws_log("tier: dev_avail=" + string(dev_avail()) + " tester=" + string(global.dev_unlock_tester) + " hotkeys=" + string(dev_hotkeys_avail()));
 		if (global.tw_selftest_mode == "menus") tws_go("menus");
+		else if (global.tw_selftest_mode == "hud")   { global.tws_es = 0; global.tws_et = 0; tws_go("hud"); } /* 12-23: the bar's death counter */
 		else if (global.tw_selftest_mode == "edge")  { global.tws_es = 0; global.tws_et = 0; tws_go("edge"); }
 		else if (global.tw_selftest_mode == "edge2") tws_go("edge2");
 		else if (global.tw_selftest_mode == "show")  { global.tws_show_stage = 0; tws_go("show"); } // 12-16: watch the MK round
@@ -1866,7 +1873,8 @@ function Dev_TwSelftest_Step() {
 			}
 		}
 		if (global.tws_t == 110) { tws_shot("menu_main");               with (_om) { Other_state = Other_state_MAIN; menu_state = menu_state_OTHER; Other_cursor = Other_DEATH_COUNTER; timer = 0; } }
-		if (global.tws_t == 140) { tws_shot("menu_other_deathcounter"); with (_om) Other_cursor = Other_RESET; }
+		if (global.tws_t == 140) { tws_shot("menu_other_deathcounter"); with (_om) Other_cursor = Other_SKULL_REACTS; } /* 12-23: the row under it */
+		if (global.tws_t == 155) { tws_shot("menu_other_skullreacts");  tws_menus_skull_reacts(_om); with (_om) Other_cursor = Other_RESET; }
 		if (global.tws_t == 170) { tws_shot("menu_other_reset");        with (_om) Other_cursor = Other_BACK; }
 		if (global.tws_t == 200) { tws_shot("menu_other_back");         with (_om) { menu_state = menu_state_TWITCH; Twitch_cursor = Twitch.EFFECTS_HUD; } }
 		if (global.tws_t == 220) { tws_shot("menu_twitch_effecttimers");    with (_om) Twitch_cursor = Twitch.USER_COOLDOWN; }
@@ -1897,6 +1905,7 @@ function Dev_TwSelftest_Step() {
 			global.tw_user_cooldown_frames = 77;
 			global.tw_points_on            = false;
 			global.tts_on = true; global.tts_who = 0; global.tts_volume = 30; /* 12-19 TTS rows */
+			global.hud_skull_reacts = false; /* 12-23 SKULL REACTS: default ON */
 			if (instance_exists(Audio)) Audio.snd_vol = 1;
 			var _tn0 = variable_global_exists("tw_toasts") ? array_length(global.tw_toasts) : 0;
 			var _dm0 = global.DisplayMode; // the DISPLAY page is kept (owner 2026-10-01)
@@ -1905,16 +1914,22 @@ function Dev_TwSelftest_Step() {
 			var _tn1 = variable_global_exists("tw_toasts") ? array_length(global.tw_toasts) : 0;
 			var _rok = !g.all_bg_black_only && g.ScreenShake_user_pref && global.tw_effect_secs == 5 && global.tw_user_cooldown_frames == 1800
 			        && global.tw_points_on && !global.dbg_death_counter_show && (!instance_exists(Audio) || Audio.snd_vol == Audio.Volume_DEFAULT)
-			        && !global.tts_on && global.tts_who == 2 && global.tts_volume == 70;
+			        && !global.tts_on && global.tts_who == 2 && global.tts_volume == 70 && global.hud_skull_reacts;
 			tws_feat("RESET ALL SETTINGS runs and puts every poked setting back", _rok,
 			         "black_bgr=" + string(g.all_bg_black_only) + " shake=" + string(g.ScreenShake_user_pref) + " effect_secs=" + string(global.tw_effect_secs)
 			         + " chatter_cd=" + string(global.tw_user_cooldown_frames) + " points=" + string(global.tw_points_on)
 			         + " death_counter=" + string(global.dbg_death_counter_show) + " snd_vol=" + (instance_exists(Audio) ? string(Audio.snd_vol) : "-")
-			         + " tts=" + string(global.tts_on) + "/" + string(global.tts_who) + "/" + string(global.tts_volume));
+			         + " tts=" + string(global.tts_on) + "/" + string(global.tts_who) + "/" + string(global.tts_volume)
+			         + " skull_reacts=" + string(global.hud_skull_reacts));
 			tws_feat("the SETTINGS RESET notice was queued (it used to be filed under a toast type that is OFF)", _tn1 > _tn0, "toast plates " + string(_tn0) + " -> " + string(_tn1));
 		}
 		if (global.tws_t == 470) tws_shot("reset_toast");
+		if (global.tws_t == 475) tws_menus_skull_reacts_load(); /* 12-23: after the last picture, it runs the whole load_game_pref() */
 		if (global.tws_t >= 480) { tws_finish("menus only"); exit; }
+		break;
+
+	case "hud":
+		tws_hud_step(); /* 12-23: the death counter's slot on the top bar -- its own function, at the end of this file */
 		break;
 
 	case "show":
@@ -3743,4 +3758,589 @@ function tw_selftest_cases() {
 		["refill",     "toast", "final"]
 	];
 	return _c;
+}
+
+
+/// one on/off key of UserPreferences.txt as save_game_pref wrote it: 1, 0, or -1 when the file does not have it
+function tws_pref_flag(_key) {
+	var _txt = tws_file_text(UserPrefFileName);
+	if (_txt == "") return -1;
+	var _dm = json_decode(_txt);
+	if (!ds_map_is_live(_dm)) return -1;
+	var _v = _dm[? _key];
+	ds_map_destroy(_dm);
+	if (is_undefined(_v) || is_string(_v)) return -1;
+	return (_v > 0.5) ? 1 : 0;
+}
+
+/// "menus" mode, 12-23: the SKULL REACTS row. Where it sits and what it says, what the game started with (the
+/// line in UserPreferences.txt, or ON when the file has none yet), then one press and one more through the real
+/// update function, the setting read back from the file after each. (RESET ALL SETTINGS is checked with the other
+/// poked settings, the way back in through load_game_pref() by tws_menus_skull_reacts_load below;
+/// selftest_hidden.py puts the player's own file back afterwards.)
+function tws_menus_skull_reacts(_om) {
+	var _place = false, _avail = false, _name = "", _s0 = "", _s1 = "", _help = "", _dchelp = "";
+	with (_om)
+	{
+		_place = (Other_SKULL_REACTS == Other_DEATH_COUNTER + 1 && Other_RESET == Other_SKULL_REACTS + 1);
+		_avail = OptionsMenu_option_is_avail(menu_state_OTHER, Other_SKULL_REACTS);
+		var _dk = "Other" + hex_str(Other_SKULL_REACTS);
+		_name   = string(val(dm_options[?_dk + STR_Option + STR_Text], ""));
+		_s0     = string(val(dm_options[?_dk + STR_State + hex_str(0) + STR_Text], ""));
+		_s1     = string(val(dm_options[?_dk + STR_State + hex_str(1) + STR_Text], ""));
+		_help   = string(val(dm_options[?_dk + STR_Description + hex_str(0)], ""));
+		_dchelp = string(val(dm_options[?"Other" + hex_str(Other_DEATH_COUNTER) + STR_Description + hex_str(0)], ""));
+	}
+	tws_feat("SKULL REACTS row: on the OTHER page right under DEATH COUNTER, OFF / ON, with its help line",
+	         _place && _avail && _name == "SKULL REACTS" && _s0 == "OFF" && _s1 == "ON" && string_pos("BUBBLE", _help) > 0 && string_pos("GANON", _help) > 0,
+	         "row '" + _name + "' " + _s0 + " / " + _s1 + (_place ? "" : "  NOT between DEATH COUNTER and RESET") + (_avail ? "" : "  NOT available") + "  help: " + _help);
+	tws_feat("DEATH COUNTER help line no longer says D:N, NEXT TO LIVES", string_pos("D:N", _dchelp) == 0 && string_pos("NEXT TO LIVES", _dchelp) == 0 && string_pos("SKULL", _dchelp) > 0, _dchelp);
+
+	var _v0 = (global.hud_skull_reacts > 0.5);
+	// what the game started with. Unless the preferences were saved since the start (nothing in this mode has done
+	// that yet), the file is still the one the game read then: no line for the setting (an older file) has to mean
+	// ON, the default from g_Create
+	var _f0 = tws_pref_flag("_DeathCounter_Reacts");
+	tws_feat("SKULL REACTS: the game started with what UserPreferences.txt says, and with ON when the file has no line for it yet", _v0 == (_f0 != 0),
+	         "the setting is " + (_v0 ? "ON" : "OFF") + ";  UserPreferences.txt " + ((_f0 < 0) ? "has no _DeathCounter_Reacts line: this run checked the default" : "says " + string(_f0)));
+	with (_om) { Other_cursor = Other_SKULL_REACTS; timer = 0; timer2 = 0; a_button_pressed = true; Backout_requested = false; OptionsMenu_Other_update(); a_button_pressed = false; }
+	var _v1 = (global.hud_skull_reacts > 0.5);
+	var _f1 = tws_pref_flag("_DeathCounter_Reacts");
+	with (_om) { Other_cursor = Other_SKULL_REACTS; timer = 0; timer2 = 0; a_button_pressed = true; Backout_requested = false; OptionsMenu_Other_update(); a_button_pressed = false; }
+	var _v2 = (global.hud_skull_reacts > 0.5);
+	var _f2 = tws_pref_flag("_DeathCounter_Reacts");
+	with (_om) { timer = 0; timer2 = 0; }
+	tws_feat("SKULL REACTS row: a press flips it and saves it, a second press puts it back",
+	         _v1 != _v0 && _v2 == _v0 && _f1 == (_v1 ? 1 : 0) && _f2 == (_v2 ? 1 : 0),
+	         "setting " + string(_v0) + " -> " + string(_v1) + " -> " + string(_v2) + ",  _DeathCounter_Reacts in UserPreferences.txt " + string(_f1) + " -> " + string(_f2) + "  (-1: not in the file)");
+}
+
+/// "menus" mode, 12-23: SKULL REACTS comes back from UserPreferences.txt the way it does when the game starts.
+/// OFF is saved; the setting is put to ON in memory, which is what g_Create leaves before the file is read; then
+/// load_game_pref() -- the real one, whole -- has to bring OFF back. Called after the last picture of the mode:
+/// load_game_pref() also sets the window, the volumes and every other option again from the file (all as this
+/// run saved them a moment ago). The setting and the file are put back as they were before the check.
+function tws_menus_skull_reacts_load() {
+	var _was = global.hud_skull_reacts;
+	global.hud_skull_reacts = false;
+	save_game_pref();
+	var _f = tws_pref_flag("_DeathCounter_Reacts");
+	global.hud_skull_reacts = true;
+	load_game_pref();
+	var _l = (global.hud_skull_reacts > 0.5);
+	global.hud_skull_reacts = _was;
+	save_game_pref();
+	tws_feat("SKULL REACTS: a saved OFF comes back through load_game_pref(), over the ON a game start begins with", _f == 0 && !_l,
+	         "_DeathCounter_Reacts in UserPreferences.txt " + string(_f) + ",  the setting after load_game_pref() " + (_l ? "ON" : "OFF") + "  (-1: not in the file)");
+}
+
+/// Flag text "hud" (~55 s): the death counter's slot on the top bar (12-23 rework, ideas board D).
+///   0-2    (0: did loading the save forget the number the bar showed last?) warp to a palace (key count on the
+///          bar); arithmetic for every count 0..999, and who comes for which death; the counter at rest
+///          at 0, 7, 68, 137 and 999, a picture each
+///   3-5    a REAL death at 68: the bar comes back with 68, waits half a second, the Bubble stomps it to 69.
+///          Pictures at the storyboard's frames; every drawn frame is held against the board's timetable
+///   6-8    warp to a town (no keys): the arithmetic and the five pictures again
+///   9      99 -> 100: Ganon, pictures at the storyboard's frames
+///   10     7 -> 10 in one go (lives lost to a quick game over): Ganon, both places roll
+///   11     the count goes up again while a reaction plays: that one is cut off, it starts over from the old
+///          number and ends on the last one
+///   12     the room is left while a reaction plays: it plays again in the next room
+///   13-14  998 -> 1000: the bar stops at 999, and deaths past that move nothing
+///   15     SKULL REACTS off: nothing moves at 68 -> 69 or at 99 -> 100, the eyes stay dark
+///   16     the counter hidden while the count goes up: no late reaction when it is switched on
+///   17     HUD STATE 1 has no death counter
+/// Nothing presses a key and nothing here saves. The count, the lives and the settings it touches are put back
+/// in memory before the game ends, so the save files and UserPreferences.txt stay as they were found.
+/// Pictures: _tw_selftest_hud_<name>.png in the save folder.
+/// WHAT A GREEN RUN PROVES: the PASS lines come from what HUD_Draw_deaths says it drew (Deaths_drawn_*) and from
+/// arithmetic; nothing in here reads the screen. The look is checked on the 32 pictures, after the run, by
+///   python -I _scripts/hud_tools/death_counter_shots_check.py
+/// which draws each picture's slot again from the board's storyboard and compares pixels. It knows the pictures
+/// by name: a picture added, renamed or taken at another frame here needs its row there (PICTURES, PLAYS).
+function tws_hud_step() {
+
+	global.tws_et++;
+	var _h = noone;
+	if (instance_exists(HUD)) _h = instance_find(HUD, 0);
+
+	switch (global.tws_es)
+	{
+	case 0:
+		if (!tws_live()) { global.tws_et = 0; break; }
+		if (global.tws_et < 30) break;
+		global.tws_zone_label = "hud";
+		tws_log("---- hud: the death counter on the top bar (skull, number, SKULL REACTS)");
+		if (file_exists(f.dl_file_names[|0]))
+		{   // the autopilot loaded save 1 (file_load leaves early when the slot has no file: then nothing was loaded)
+			tws_feat("loading a save forgets the number the bar showed last, so the loaded count goes on the bar without a reaction", global.tws_hud_load_reset,
+			         (global.tws_hud_load_reset ? "a 0 left behind before the load had become -1 (not known) once save 1 was in"
+			                                    : "a 0 left behind before the load was never seen as -1: file_load did not reset global.hud_deaths_shown"));
+		}
+		else tws_log("   (slot 1 has no save file: whether loading a save forgets the bar's last number was not checked)");
+		global.tws_hud0 = {
+			o_deaths : f.death_count,
+			o_lives  : global.pc_lives,
+			o_show   : global.dbg_death_counter_show,
+			o_reacts : global.hud_skull_reacts,
+			o_hud    : global.HUD_state,
+			o_jokes  : (variable_global_exists("tw_death_jokes") && global.tw_death_jokes)
+		};
+		global.dbg_death_counter_show = true;
+		global.hud_skull_reacts       = true;
+		global.HUD_state              = 2;
+		global.tw_death_jokes         = false; /* no gag plate in the pictures */
+		global.tws_hud_place          = "palace";
+		global.tws_hud_poked          = false;
+		global.tws_hud_n0             = -1;
+		global.tws_hud_rm             = "";
+		if (!tws_warp("_PalcA_01")) { tws_log("FAIL  [hud]  no exit found for _PalcA_01"); tws_hud_end("hud: no palace"); exit; }
+		tws_stage(1);
+		break;
+
+	case 1:
+	case 7:
+		// arrived: the palace has its key count on the bar, the town has not
+		if (!tws_live() || _h == noone) { global.tws_et = 0; break; }
+		if (global.tws_et < 120) break;
+		tws_log("---- hud, " + global.tws_hud_place + ": " + string(g.rm_name) + "  dungeon_num=" + string(g.dungeon_num) + "  first line at y " + string(_h.Y_LINE1)
+		      + "  life level at x " + string(_h.Level_LIF_xl - viewXL()) + "  skull at x " + string(_h.Deaths_xl - viewXL()) + "  game font " + string(global.game_font_idx));
+		if (global.tws_es == 1) tws_feat("the palace room has the key count on the bar", g.dungeon_num > 0 && _h.Keys_can_draw, string(g.rm_name) + "  dungeon_num=" + string(g.dungeon_num));
+		else                    tws_feat("the town room has no key count on the bar", !_h.Keys_can_draw, string(g.rm_name) + "  dungeon_num=" + string(g.dungeon_num));
+		tws_hud_geometry(_h, global.tws_hud_place);
+		tws_stage(global.tws_es + 1);
+		break;
+
+	case 2:
+	case 8:
+		// at rest: 0, 7, 68, 137, 999
+		if (_h == noone) break;
+		if (!tws_hud_rest(_h, global.tws_hud_place)) break;
+		tws_stage(global.tws_es + 1);
+		break;
+
+	case 3:
+		// a REAL death at 68: Link is killed, the death screen counts it, the next life starts
+		if (global.tws_et == 1) { f.death_count = 68; global.hud_deaths_shown = -1; }
+		if (global.tws_et < 10) break;
+		tws_log("---- hud: a real death at 68, in " + string(g.rm_name));
+		global.pc_lives        = max(global.pc_lives, 3); /* the death must land on NEXT LIFE, not GAME OVER */
+		global.tws_death_stage = 1;                       /* harness invulnerability off */
+		global.tws_saw_death   = false;
+		tws_kill();
+		tws_stage(4);
+		break;
+
+	case 4:
+		// wait for the death screen: it has no bar, so the next bar that shows up is the one to watch
+		if (room == rmB_Death || !instance_exists(global.pc)) global.tws_saw_death = true;
+		if (global.tws_saw_death && _h == noone)
+		{
+			tws_hud_watch_start(1, 68, 69, [[8, "2_drops_in"], [12, "3_lands_number_hidden"], [20, "4_lifts_off_old_number_red"], [29, "5_digit_rolls"], [40, "6_new_number_red"]], "stomp");
+			tws_stage(5);
+			break;
+		}
+		if (global.tws_et < 900) break;
+		tws_log("FAIL  [hud]  the real death: Link did not reach the death screen in 15 s");
+		global.tws_death_stage = 0;
+		tws_stage(6);
+		break;
+
+	case 5:
+		// the bar comes back with the old number; half a second later the Bubble comes down
+		if (tws_live()) global.tws_death_stage = 0; /* the new life: invulnerable again */
+		tws_hud_watch();
+		if (!global.tws_hud_w.w_done && global.tws_et < 1500) break;
+		global.tws_death_stage = 0;
+		tws_hud_grade("a real death at 68: once the bar is back the Bubble stomps the number and it rolls to 69", 1,
+		              "f.death_count=" + string(f.death_count) + ", the new life is in " + string(g.rm_name));
+		tws_stage(6);
+		break;
+
+	case 6:
+		if (!tws_live()) { global.tws_et = 0; break; }
+		if (global.tws_et < 30) break;
+		global.tws_hud_place = "town";
+		if (!tws_warp("_TownA_01")) { tws_log("FAIL  [hud]  no exit found for _TownA_01"); tws_hud_end("hud: no town"); exit; }
+		tws_stage(7);
+		break;
+
+	case 9:
+		// the big moment: 99 -> 100, Ganon instead of the Bubble
+		if (global.tws_et == 1) { f.death_count = 99; global.hud_deaths_shown = -1; }
+		if (global.tws_et < 8) break;
+		if (global.tws_et == 8)
+		{
+			f.death_count = 100;
+			tws_hud_watch_start(2, 99, 100, [[7, "2_comes_down"], [16, "3_ha"], [21, "4_mouth_shut"], [49, "5_back_up_99_red"], [60, "6_every_digit_rolls"]], "ganon");
+		}
+		tws_hud_watch();
+		if (!global.tws_hud_w.w_done && global.tws_et < 600) break;
+		tws_hud_grade("99 -> 100: Ganon comes down, laughs three times, and the number rolls to 100", 1, "in " + string(g.rm_name));
+		tws_stage(10);
+		break;
+
+	case 10:
+		// three deaths at once (lives lost to a quick game over), across 10: Ganon, and both places roll
+		if (global.tws_et == 1) { f.death_count = 7; global.hud_deaths_shown = -1; }
+		if (global.tws_et < 8) break;
+		if (global.tws_et == 8) { f.death_count = 10; tws_hud_watch_start(2, 7, 10, [[60, "2_rolls_7_to_10"]], "jump"); }
+		tws_hud_watch();
+		if (!global.tws_hud_w.w_done && global.tws_et < 600) break;
+		tws_hud_grade("7 -> 10 in one go: Ganon (it passes 10), the 7 rolls to 1, a 0 comes in, the eyes turn red", 1, "");
+		tws_stage(11);
+		break;
+
+	case 11:
+		// the count goes up again while a reaction plays (in play a death leaves the room first; the code path is the same)
+		if (global.tws_et == 1) { f.death_count = 40; global.hud_deaths_shown = -1; global.tws_hud_poked = false; }
+		if (global.tws_et < 8) break;
+		if (global.tws_et == 8) { f.death_count = 41; tws_hud_watch_start(1, 40, 42, [], ""); }
+		if (!global.tws_hud_poked && _h != noone && _h.Deaths_drawn_kind == 1 && _h.Deaths_drawn_t >= 20) { global.tws_hud_poked = true; f.death_count = 42; }
+		tws_hud_watch();
+		if (!global.tws_hud_w.w_done && global.tws_et < 900) break;
+		tws_hud_grade("the count goes up again at frame 20 of a reaction (41, then 42): it starts over and ends on 42", 2, "");
+		tws_stage(12);
+		break;
+
+	case 12:
+		// the room is left while a reaction plays: the next room's bar plays it from the start
+		if (global.tws_et == 1) { f.death_count = 30; global.hud_deaths_shown = -1; global.tws_hud_poked = false; global.tws_hud_rm = string(g.rm_name); }
+		if (global.tws_et < 8) break;
+		if (global.tws_et == 8) { f.death_count = 31; tws_hud_watch_start(1, 30, 31, [], ""); }
+		if (!global.tws_hud_poked && _h != noone && _h.Deaths_drawn_kind == 1 && _h.Deaths_drawn_t >= 8)
+		{
+			global.tws_hud_poked = true;
+			if (!tws_warp("_PalcA_01")) tws_log("FAIL  [hud]  leaving the room mid-reaction: no exit found for _PalcA_01");
+		}
+		tws_hud_watch();
+		if (!global.tws_hud_w.w_done && global.tws_et < 1500) break;
+		tws_hud_grade("the room is left at frame 8 of a reaction: it plays again from the start in the next room and ends on 31", 2,
+		              global.tws_hud_rm + " -> " + string(g.rm_name));
+		tws_stage(13);
+		break;
+
+	case 13:
+		// past 999 the bar stops: 998 -> 1000 is the Bubble to 999 (it sits centred on three digits)
+		if (!tws_live() && global.tws_et < 8) { global.tws_et = 0; break; }
+		if (global.tws_et == 1) { f.death_count = 998; global.hud_deaths_shown = -1; }
+		if (global.tws_et < 8) break;
+		if (global.tws_et == 8) { f.death_count = 1000; tws_hud_watch_start(1, 998, 999, [[12, "2_bubble_on_three_digits"]], "cap"); }
+		tws_hud_watch();
+		if (!global.tws_hud_w.w_done && global.tws_et < 600) break;
+		tws_hud_grade("998 -> 1000: the bar stops at 999 (the Bubble; no hundred is passed)", 1, "f.death_count=" + string(f.death_count));
+		tws_stage(14);
+		break;
+
+	case 14:
+		if (global.tws_et == 1) { f.death_count = 1001; tws_hud_watch_start(0, 999, 999, [], ""); }
+		tws_hud_watch();
+		if (global.tws_et < 80) break;
+		tws_hud_quiet("a death past 999 (1000 -> 1001): nothing moves, the bar stays at 999", "999", true);
+		tws_stage(15);
+		break;
+
+	case 15:
+		// SKULL REACTS off: a death and a big moment, and nothing on the bar may move
+		if (global.tws_et == 1) { global.hud_skull_reacts = false; f.death_count = 68; global.hud_deaths_shown = -1; }
+		if (global.tws_et == 8) { f.death_count = 69; tws_hud_watch_start(0, 69, 69, [], ""); }
+		if (global.tws_et >= 8 && global.tws_et < 130) tws_hud_watch();
+		if (global.tws_et == 130)
+		{
+			tws_hud_quiet("SKULL REACTS off, 68 -> 69: nothing moves, a white 69 at once, dark eyes", "69", false);
+			f.death_count = 99;
+		}
+		if (global.tws_et == 138) { f.death_count = 100; tws_hud_watch_start(0, 100, 100, [], ""); }
+		if (global.tws_et >= 138 && global.tws_et < 260) tws_hud_watch();
+		if (global.tws_et < 260) break;
+		tws_shot("off_100_plain_skull");
+		tws_hud_quiet("SKULL REACTS off, 99 -> 100: no Ganon, a white 100 at once, dark eyes even at 100", "100", false);
+		global.hud_skull_reacts = true;
+		tws_stage(16);
+		break;
+
+	case 16:
+		// the counter hidden while the count goes up: switching it on later must not play that death
+		if (global.tws_et == 1)  { f.death_count = 5; global.hud_deaths_shown = -1; }
+		if (global.tws_et == 8)  { global.dbg_death_counter_show = false; }
+		if (global.tws_et == 14) { global.tws_hud_n0 = -1; if (_h != noone) global.tws_hud_n0 = _h.Deaths_drawn_n; f.death_count = 6; }
+		if (global.tws_et == 50)
+		{
+			tws_feat("DEATH COUNTER on HIDE: the slot is not drawn", _h != noone && _h.Deaths_drawn_n == global.tws_hud_n0,
+			         "drawn " + string(global.tws_hud_n0) + " times before, " + ((_h != noone) ? string(_h.Deaths_drawn_n) : "?") + " after 36 frames");
+			global.dbg_death_counter_show = true;
+			tws_hud_watch_start(0, 6, 6, [], "");
+		}
+		if (global.tws_et >= 50 && global.tws_et < 170) tws_hud_watch();
+		if (global.tws_et < 170) break;
+		tws_hud_quiet("the counter was hidden while the count went 5 -> 6: switched on, it shows 6 and nothing moves", "6", false);
+		tws_stage(17);
+		break;
+
+	case 17:
+		// HUD STATE 1 (only what the original game shows) has no death counter
+		if (global.tws_et == 1) global.HUD_state = 1;
+		if (global.tws_et == 8) { global.tws_hud_n0 = -1; if (_h != noone) global.tws_hud_n0 = _h.Deaths_drawn_n; }
+		if (global.tws_et < 40) break;
+		tws_shot("hud_state_1_no_counter");
+		tws_feat("HUD STATE 1 (original info only): the death counter is not drawn", _h != noone && _h.Deaths_drawn_n == global.tws_hud_n0,
+		         "drawn " + string(global.tws_hud_n0) + " times before, " + ((_h != noone) ? string(_h.Deaths_drawn_n) : "?") + " after 32 frames");
+		tws_hud_end("hud only");
+		exit;
+
+	default:
+		tws_hud_end("hud: unknown stage " + string(global.tws_es));
+		exit;
+	}
+}
+
+/// "hud" mode: put back what the test changed (in memory -- it never saved anything) and end the game
+function tws_hud_end(_why) {
+	if (variable_global_exists("tws_hud0"))
+	{
+		var _b = global.tws_hud0;
+		if (instance_exists(f)) f.death_count = _b.o_deaths;
+		global.pc_lives               = _b.o_lives;
+		global.dbg_death_counter_show = _b.o_show;
+		global.hud_skull_reacts       = _b.o_reacts;
+		global.HUD_state              = _b.o_hud;
+		global.tw_death_jokes         = _b.o_jokes;
+		global.hud_deaths_shown       = -1;
+	}
+	global.tws_death_stage = 0;
+	tws_finish(_why);
+}
+
+/// "hud" mode: arithmetic on the places HUD_Step and HUD_Draw use. No picture needed for these.
+function tws_hud_geometry(_h, _place) {
+	// the neighbours on the bar's first line, as HUD_Draw places them
+	var _left  = _h.Level_LIF_xl + 16;                                /* first pixel after the life level's digit cell */
+	var _right = viewXR() - string_length(string(g.rm_name)) * 8 - 2; /* first pixel of the room name (right-aligned, 2 px inset) */
+	var _slot_l = 9999, _slot_r = 9999, _in_l = 9999, _in_r = 9999;
+	for (var _n = 0; _n <= 999; _n++)
+	{
+		var _len = string_length(string(HUD_deaths_num(_n)));
+		_slot_l = min(_slot_l, _h.Deaths_xl - _left);
+		_slot_r = min(_slot_r, _right - (_h.Deaths_xl + 8 + (_len << 3)));
+		if (_n > 0)
+		{   // whoever comes for the death that makes it _n: Ganon's head is columns 3-20 of his 24, the Bubble fills its 16
+			var _big = HUD_deaths_is_big(_n - 1, _n);
+			var _gx  = HUD_deaths_guest_x(_big ? 2 : 1, _h.Deaths_xl + 8, _n - 1, _n);
+			_in_l = min(_in_l, (_gx + (_big ? 3 : 0)) - _h.Deaths_xl);
+			_in_r = min(_in_r, (_h.Deaths_xl + 32) - (_gx + (_big ? 21 : 16)));
+		}
+	}
+	tws_feat("arithmetic, " + _place + ": at every count 0..999 the counter keeps clear of the life level and the room name", _slot_l >= 1 && _slot_r >= 1,
+	         "skull at x " + string(_h.Deaths_xl - viewXL()) + ", " + string(_slot_l) + " px after the life level; with three digits " + string(_slot_r) + " px before the room name " + string(g.rm_name));
+	tws_feat("arithmetic, " + _place + ": for every death 1..999 the visitor stays inside the counter's own 32 px", _in_l >= 0 && _in_r >= 0,
+	         "least room on the left " + string(_in_l) + " px, on the right " + string(_in_r) + " px");
+	if (_place != "palace") return;
+
+	// once is enough for the rest. Rows: the tables are for a first line at y 4
+	var _low_b = -99, _low_g = -99;
+	for (var _t = 0; _t < array_length(_h.Deaths_BUBBLE_Y); _t++)
+	{   if (_h.Deaths_BUBBLE_Y[_t] > -16) _low_b = max(_low_b, _h.Deaths_BUBBLE_Y[_t] + 15);  }
+	for (var _t = 0; _t < array_length(_h.Deaths_GANON_Y); _t++)
+	{
+		var _ha = (_t >= 16 && _t < 46 && ((_t - 16) mod 10) < 5);
+		_low_g = max(_low_g, _h.Deaths_GANON_Y[_t] + (_ha ? 23 : 22));
+	}
+	tws_feat("arithmetic: the Bubble never gets below row 17 and Ganon never below row 19 of the bar's 21", _low_b <= 17 && _low_g <= 19 && _h.Y_LINE1 == 4,
+	         "the Bubble's lowest ink row " + string(_low_b) + ", Ganon's " + string(_low_g) + ", first line at y " + string(_h.Y_LINE1));
+	var _tt = (array_length(_h.Deaths_BUBBLE_Y) == 28 && array_length(_h.Deaths_GANON_Y) == 58 && array_length(_h.Deaths_ROLL_PX) == 12 && _h.Deaths_LEAD == 30
+	        && _h.Deaths_T_HIT[0] == 11 && _h.Deaths_T_BACK[0] == 16 && _h.Deaths_T_ROLL[0] == 23 && _h.Deaths_T_NEW[0] == 35 && _h.Deaths_T_COOL[0] == 75
+	        && _h.Deaths_T_HIT[1] == 11 && _h.Deaths_T_BACK[1] == 46 && _h.Deaths_T_ROLL[1] == 54 && _h.Deaths_T_NEW[1] == 66 && _h.Deaths_T_COOL[1] == 106);
+	tws_feat("the timetable is the board's: half a second of the old number, then 1.27 s (the Bubble) or 1.78 s (Ganon)", _tt,
+	         "the Bubble " + string(_h.Deaths_T_COOL[0] + 1) + " frames, Ganon " + string(_h.Deaths_T_COOL[1] + 1) + " frames, wait " + string(_h.Deaths_LEAD));
+
+	// who comes: Ganon for the death that makes it 10, 50 or a full hundred, and for a count that jumps past one of
+	// those; the Bubble for every other death. (The reactions played further down only pass 10 and 100.)
+	var _bigs = "";
+	for (var _n = 1; _n <= 999; _n++)
+	{   if (HUD_deaths_is_big(_n - 1, _n)) _bigs += string(_n) + " ";  }
+	var _jumps = (HUD_deaths_is_big(8, 11) && HUD_deaths_is_big(48, 52) && HUD_deaths_is_big(195, 203) && HUD_deaths_is_big(0, 999)
+	          && !HUD_deaths_is_big(0, 9) && !HUD_deaths_is_big(10, 49) && !HUD_deaths_is_big(50, 99) && !HUD_deaths_is_big(100, 199));
+	tws_feat("arithmetic: Ganon comes for the death that makes it 10, 50, 100, 200 ... 900 and for a count that jumps past one of those, the Bubble for every other",
+	         _bigs == "10 50 100 200 300 400 500 600 700 800 900 " && _jumps,
+	         "Ganon at " + _bigs + (_jumps ? "; jumps 8>11, 48>52, 195>203, 0>999 are his, 0>9, 10>49, 50>99, 100>199 are not" : "; A COUNT THAT JUMPS IS JUDGED WRONGLY"));
+
+	// the pictures: sizes as built by _scripts/hud_tools/death_counter_sprites.py, and a row of plain red digits per game font
+	var _spr = (sprite_get_width(spr_Deaths_icon) == 8 && sprite_get_height(spr_Deaths_icon) == 8
+	         && sprite_get_width(spr_Deaths_icon_red) == 8 && sprite_get_height(spr_Deaths_icon_red) == 8
+	         && sprite_get_width(spr_Deaths_bubble) == 16 && sprite_get_height(spr_Deaths_bubble) == 16
+	         && sprite_get_xoffset(spr_Deaths_bubble) == 0 && sprite_get_yoffset(spr_Deaths_bubble) == 0
+	         && sprite_get_width(spr_Deaths_ganon1) == 24 && sprite_get_height(spr_Deaths_ganon1) == 26
+	         && sprite_get_xoffset(spr_Deaths_ganon1) == 0 && sprite_get_yoffset(spr_Deaths_ganon1) == 0
+	         && sprite_get_width(spr_Deaths_ganon2) == 24 && sprite_get_height(spr_Deaths_ganon2) == 26
+	         && sprite_get_xoffset(spr_Deaths_ganon2) == 0 && sprite_get_yoffset(spr_Deaths_ganon2) == 0
+	         && sprite_get_width(spr_Deaths_digits) == 80 && sprite_get_height(spr_Deaths_digits) == (array_length(_h.Deaths_FLAT_FONTS) << 3));
+	var _fonts = (ds_list_size(global.dl_game_font) == array_length(_h.Deaths_FLAT_FONTS));
+	for (var _fi = 0; _fonts && _fi < array_length(_h.Deaths_FLAT_FONTS); _fi++)
+	{   _fonts = (global.dl_game_font[|_fi] == _h.Deaths_FLAT_FONTS[_fi] && sprite_get_width(_h.Deaths_FLAT_FONTS[_fi]) == 8);  }
+	tws_feat("the six new pictures are in the game at their sizes, and the plain red digits have a row for every game font", _spr && _fonts,
+	         "digits sheet " + string(sprite_get_width(spr_Deaths_digits)) + "x" + string(sprite_get_height(spr_Deaths_digits)) + ", game fonts " + string(ds_list_size(global.dl_game_font))
+	         + (_spr ? "" : "  A PICTURE HAS THE WRONG SIZE OR ORIGIN") + (_fonts ? "" : "  THE FONT LIST DOES NOT MATCH THE SHEET'S ROWS"));
+}
+
+/// "hud" mode: the counter at rest at 0, 7, 68, 137 and 999 -- one picture each, 8 frames apart.
+/// Returns true when all five are done. Each count is put on the bar the way a loaded save is (no reaction).
+function tws_hud_rest(_h, _place) {
+	var _counts = [0, 7, 68, 137, 999];
+	var _i = (global.tws_et - 1) div 8;
+	var _p = (global.tws_et - 1) mod 8;
+	if (_i >= array_length(_counts))
+	{
+		tws_feat("the counter at rest in the " + _place + ": 0, 7, 68, 137, 999 (white number, eyes red from 10 on)", global.tws_hud_ok, global.tws_hud_d);
+		return true;
+	}
+	if (_i == 0 && _p == 0) { global.tws_hud_ok = true; global.tws_hud_d = ""; }
+	if (_p == 0) { f.death_count = _counts[_i]; global.hud_deaths_shown = -1; }
+	if (_p == 6)
+	{
+		var _good = (_h.Deaths_drawn_text == string(_counts[_i]) && _h.Deaths_drawn_mode == 0 && _h.Deaths_drawn_guest == 0 && _h.Deaths_drawn_kind == 0
+		          && _h.Deaths_drawn_eyes == (_counts[_i] >= 10));
+		global.tws_hud_ok = global.tws_hud_ok && _good;
+		global.tws_hud_d += string(_counts[_i]) + ": '" + string(_h.Deaths_drawn_text) + "' " + (_h.Deaths_drawn_eyes ? "red" : "dark") + " eyes" + (_good ? "" : " WRONG") + "   ";
+		tws_shot(_place + "_rest_" + string(_counts[_i]));
+	}
+	return false;
+}
+
+/// "hud" mode: start watching the death counter. kind 1 = the Bubble is due, 2 = Ganon, 0 = nothing may move.
+/// num0 -> num1: the numbers. shots: [frame of the reaction, picture name] pairs in order ("" as name: no pictures).
+function tws_hud_watch_start(_kind, _num0, _num1, _shots, _name) {
+	global.tws_hud_w = {
+		w_kind : _kind, w_num0 : _num0, w_num1 : _num1, w_shots : _shots, w_name : _name,
+		w_seen_id : noone, w_seen_n : -1,
+		w_frames : 0, w_lead : 0, w_starts : 0, w_last_t : -1, w_t_max : -1, w_cut : -1, w_gaps : 0, w_missed : 0, w_wrong : 0, w_bad : 0, w_first_bad : "",
+		w_moved : 0, w_red : 0, w_at_new : -1, w_si : 0, w_late : 0, w_done : false, w_text : "", w_eyes : false
+	};
+}
+
+/// "hud" mode: one frame of watching. Reads what HUD_Draw_deaths last put on screen (Deaths_drawn_*), holds every
+/// reaction frame against the board's timetable (its own copy of the numbers), and takes the pictures that are due.
+function tws_hud_watch() {
+	var _w = global.tws_hud_w;
+	if (_w.w_done || !instance_exists(HUD)) return;
+	var _h = instance_find(HUD, 0);
+	if (_h.id == _w.w_seen_id && _h.Deaths_drawn_n == _w.w_seen_n) return; /* the slot was not drawn since the last look */
+	if (_h.id == _w.w_seen_id && _h.Deaths_drawn_n > _w.w_seen_n + 1) _w.w_missed += _h.Deaths_drawn_n - _w.w_seen_n - 1;
+	if (_h.id != _w.w_seen_id && _w.w_starts == 0) _w.w_lead = 0;          /* a new bar: its half second starts with it */
+	_w.w_seen_id = _h.id;
+	_w.w_seen_n  = _h.Deaths_drawn_n;
+	if (_h.Deaths_drawn_n <= 0) return;                                    /* a new bar that has not been drawn yet */
+	_w.w_frames++;
+	_w.w_text = _h.Deaths_drawn_text;
+	_w.w_eyes = _h.Deaths_drawn_eyes;
+	if (_w.w_at_new < 0 && _w.w_text == string(_w.w_num1)) _w.w_at_new = _w.w_frames;
+	var _k = _h.Deaths_drawn_kind;
+	var _t = _h.Deaths_drawn_t;
+	if (_k != 0 || _h.Deaths_drawn_mode != 0 || _h.Deaths_drawn_guest != 0) _w.w_moved++;
+	if (_h.Deaths_drawn_eyes) _w.w_red++;
+
+	if (_k == 0)
+	{   // at rest
+		_w.w_last_t = -1;
+		if (_h.Deaths_drawn_mode != 0 || _h.Deaths_drawn_guest != 0)
+		{
+			_w.w_bad++;
+			if (_w.w_first_bad == "") _w.w_first_bad = "at rest, yet number mode " + string(_h.Deaths_drawn_mode) + " and visitor " + string(_h.Deaths_drawn_guest);
+		}
+		if (_w.w_starts == 0)
+		{   // the old number stands
+			_w.w_lead++;
+			if (_w.w_kind != 0 && (_w.w_text != string(_w.w_num0) || _w.w_eyes != (_w.w_num0 >= 10)))
+			{
+				_w.w_bad++;
+				if (_w.w_first_bad == "") _w.w_first_bad = "before the visitor the bar showed '" + _w.w_text + "' with " + (_w.w_eyes ? "red" : "dark") + " eyes, not the old number";
+			}
+			if (_w.w_lead == 10 && _w.w_name != "") tws_shot(_w.w_name + "_1_before");
+		}
+		else if (global.hud_deaths_shown == _w.w_num1)
+		{   // the reaction is over and the new number has settled
+			_w.w_done = true;
+			if (_w.w_name != "") tws_shot(_w.w_name + "_7_calm_again");
+		}
+		return;
+	}
+
+	// a frame of a reaction
+	if (_k != _w.w_kind) _w.w_wrong++;
+	if (_t == 0)
+	{   // a start. The second one: note the frame the first try got to
+		if (_w.w_starts == 1) _w.w_cut = _w.w_t_max;
+		_w.w_starts++;
+	}
+	if (_w.w_last_t >= 0 && _t != _w.w_last_t + 1) _w.w_gaps++;
+	_w.w_last_t = _t;
+	_w.w_t_max  = max(_w.w_t_max, _t);
+
+	// what the board draws in this frame:  [0] the Bubble   [1] Ganon
+	var _ki = (_k == 2) ? 1 : 0;
+	var _HIT = [11, 11], _BACK = [16, 46], _ROLL = [23, 54], _NEW = [35, 66];
+	var _RPX = [1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7];
+	var _xm = 2, _xr = 7, _xg = 0;
+	if (_t < _HIT[_ki])       { _xm = 0; _xr = 0; }
+	else if (_t < _BACK[_ki]) { _xm = 1; _xr = 0; }
+	else if (_t < _ROLL[_ki]) { _xr = 0; }
+	else if (_t < _NEW[_ki])  { _xr = _RPX[_t - _ROLL[_ki]]; }
+	if (_ki == 0) { if (_t >= 2 && _t <= 24) _xg = 1; }
+	else if (_t <= 57) { _xg = (_t >= 16 && _t < 46 && ((_t - 16) mod 10) < 5) ? 3 : 2; }
+	var _xe = (((_t < _HIT[_ki]) ? _w.w_num0 : _w.w_num1) >= 10);
+	if (_h.Deaths_drawn_mode != _xm || _h.Deaths_drawn_roll != _xr || _h.Deaths_drawn_guest != _xg || _h.Deaths_drawn_eyes != _xe)
+	{
+		_w.w_bad++;
+		if (_w.w_first_bad == "")
+		{
+			_w.w_first_bad = "frame " + string(_t) + " drew number mode " + string(_h.Deaths_drawn_mode) + " roll " + string(_h.Deaths_drawn_roll) + " visitor " + string(_h.Deaths_drawn_guest)
+			               + " red eyes " + string(_h.Deaths_drawn_eyes) + ", the board has " + string(_xm) + " / " + string(_xr) + " / " + string(_xg) + " / " + string(_xe);
+		}
+	}
+	if (_t < _HIT[_ki] && _h.Deaths_drawn_text != string(_w.w_num0))
+	{   // the visitor is on its way down: the old number stands, also when the reaction starts over
+		_w.w_bad++;
+		if (_w.w_first_bad == "") _w.w_first_bad = "frame " + string(_t) + " showed '" + string(_h.Deaths_drawn_text) + "' under the visitor on its way down, not the old number " + string(_w.w_num0);
+	}
+
+	// the storyboard's pictures
+	if (_w.w_name != "" && _w.w_si < array_length(_w.w_shots) && _t >= _w.w_shots[_w.w_si][0])
+	{
+		if (_t != _w.w_shots[_w.w_si][0]) _w.w_late++;
+		tws_shot(_w.w_name + "_" + _w.w_shots[_w.w_si][1] + "_t" + string(_t));
+		_w.w_si++;
+	}
+}
+
+/// "hud" mode: PASS or not for a watched reaction. starts: how often it has to start (2 = it was cut off once).
+/// A reaction that starts once must come after 29-32 drawn frames of the old number (30 by the code; a count that
+/// was poked in by this test is seen a frame or two before the bar's own step sees it).
+/// One that starts twice must really have been cut off: its first try ended before the frame the new number
+/// stands from. (A reaction left to play to its end, with a second one after it, starts twice as well.)
+function tws_hud_grade(_title, _starts, _extra) {
+	var _w = global.tws_hud_w;
+	var _last = (_w.w_kind == 2) ? 105 : 74; /* the last frame of a reaction; the one after is calm */
+	var _new_at = (_w.w_kind == 2) ? 66 : 35; /* from this frame on the new number stands */
+	var _ok = _w.w_done && _w.w_starts == _starts && _w.w_wrong == 0 && _w.w_bad == 0 && _w.w_gaps == 0 && _w.w_t_max == _last
+	       && _w.w_late == 0 && (_w.w_name == "" || _w.w_si == array_length(_w.w_shots))
+	       && _w.w_text == string(_w.w_num1) && _w.w_eyes == (_w.w_num1 >= 10) && global.hud_deaths_shown == _w.w_num1;
+	if (_starts == 1) _ok = _ok && _w.w_lead >= 29 && _w.w_lead <= 32;
+	if (_starts == 2) _ok = _ok && _w.w_cut >= 0 && _w.w_cut < _new_at;
+	tws_feat(_title, _ok,
+	         ((_w.w_kind == 2) ? "Ganon" : "the Bubble") + ": " + string(_w.w_lead) + " frames of the old number first, started " + string(_w.w_starts) + "x, frames 0.." + string(_w.w_t_max)
+	         + ((_w.w_starts < 2) ? "" : " (the first try got to frame " + string(_w.w_cut) + ((_w.w_cut < _new_at) ? ": cut off)" : ": NOT CUT OFF, it played on to the new number)"))
+	         + ", " + string(_w.w_bad) + " frame(s) off the board's timetable" + ((_w.w_first_bad == "") ? "" : " (first: " + _w.w_first_bad + ")")
+	         + ", " + string(_w.w_gaps) + " skipped, " + string(_w.w_wrong) + " with the wrong visitor, pictures " + string(_w.w_si) + "/" + string(array_length(_w.w_shots))
+	         + ((_w.w_late == 0) ? "" : " (" + string(_w.w_late) + " late)") + ((_w.w_missed == 0) ? "" : ", " + string(_w.w_missed) + " drawn frame(s) not looked at")
+	         + "; ends on '" + _w.w_text + "' with " + (_w.w_eyes ? "red" : "dark") + " eyes"
+	         + (_w.w_done ? "" : "  NOT FINISHED") + ((_extra == "") ? "" : "   " + _extra));
+}
+
+/// "hud" mode: PASS or not for a quiet watch -- nothing moved, the bar shows the given text (from the third
+/// drawn frame at the latest), and the eyes were red in every frame or in none
+function tws_hud_quiet(_title, _text, _red) {
+	var _w = global.tws_hud_w;
+	var _ok = _w.w_frames >= 30 && _w.w_moved == 0 && _w.w_text == _text && _w.w_at_new >= 1 && _w.w_at_new <= 3 && _w.w_red == (_red ? _w.w_frames : 0);
+	tws_feat(_title, _ok,
+	         "watched " + string(_w.w_frames) + " frames: " + string(_w.w_moved) + " with something moving, red eyes in " + string(_w.w_red) + "; the bar shows '" + _w.w_text
+	         + "' (from frame " + string(_w.w_at_new) + ")");
 }
