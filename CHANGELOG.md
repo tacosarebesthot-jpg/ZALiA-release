@@ -2,6 +2,16 @@
 
 Version shows bottom-right of the title screen and answers `!version` in chat. Playtest zips are named after it. Dates are the day the build went out.
 
+## 2.1.16 — 2026-12-25
+
+**New**
+
+- **Two panels after the ending.** First your numbers: time, deaths, enemies beaten, who killed you most. Then chat's: the five busiest chatters, the command each of them used most, and what the game thinks of that. At the bottom: the most spammed command, who killed Link most and who was nicest.
+
+A or START moves on. If nobody typed a command, chat's panel stays away. RUN CARD on CHAT EXTRAS turns both off.
+
+Chat is counted per save file from this version on. Everything else is the same as 2.1.15.
+
 ## 2.1.15 — 2026-12-25
 
 **New**
