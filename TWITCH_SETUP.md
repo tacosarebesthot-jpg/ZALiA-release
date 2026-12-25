@@ -143,6 +143,11 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | CHAT EXTRAS > DEATH JOKES | the death and game over screens sometimes say something other than RETURN OF GANON (default on) | `death_jokes=1/0` |
 | CHAT EXTRAS > GRAVEYARD | the game over screen counts your deaths: one cross each, a statue per hundred, and Ganon says the number (default on). Off = the old screen | `graveyard=1/0` |
 | CHAT EXTRAS > GRAVES RISE | new crosses come up out of the ground one by one (default on) | `graves_rise=1/0` |
+| CHAT EXTRAS > ROOM GRAVES | a cross stands where Link died, with the number of deaths in that room; kept for the whole save file (default on) | `room_graves=1/0` |
+| CHAT EXTRAS > NEMESIS | an enemy type that kills Link 3 times gets a name, half again as much health and harder hits. Beating it pays bonus XP (default on) | `nemesis=1/0` |
+| CHAT EXTRAS > RUN CARD | after the ending, a card with the numbers of the run (default on) | `run_card=1/0` |
+| CHAT EXTRAS > CHAT MOOD | a face shows whether chat is nice or mean. ON (default) = a nice chat sometimes drops magic or a fairy, a mean one sends an enemy. FACE ONLY = just the face | `chat_mood=0/1/2` |
+| CHAT EXTRAS > POPUPS AT ONCE | how many popups may be on screen together, 1 to 3 (default 2). The rest wait their turn | `popups=1-3` |
 | CHAT EXTRAS > TTS | chat's `!say <text>` is read out by the Windows voice (off by default) | `tts=1/0` |
 | CHAT EXTRAS > TTS WHO | who may use `!say`: mods, subs and VIPs, or everyone (default everyone) | `tts_who=0/1/2` |
 | CHAT EXTRAS > TTS VOLUME, TTS VOICE | how loud, and which installed Windows voice | `tts_volume=0-100`, `tts_voice=` |
@@ -276,7 +281,7 @@ without one it runs for the duration you set. Typos auto-correct where it matter
 | `!meth` | moon + jump + speed at once |
 | `!quantumentangle` | something small and random happens. or doesn't |
 | `!help` `!cmds` | a one-screen card of all of this on stream. `!help hurt`, `chaos`, `mobs`, `fun`, `rl` or `mods` shows one page with what each verb does |
-| `!niceshot` `!whatasave` `!calculated` `!savage` `!closeone` `!okay` `!faking` `!gg` `!ez` `!wow` `!noproblem` `!thanks` | Rocket League quick-chat plates, free. Three of the same inside six seconds: chat disabled for 4 seconds |
+| `!niceshot` `!whatasave` `!calculated` `!savage` `!closeone` `!okay` `!faking` `!gg` `!ez` `!wow` `!noproblem` `!thanks` `!mybad` `!sorry` `!omg` `!holycow` `!sick` `!needboost` `!igotit` `!taketheshot` `!thisisrl` | Rocket League quick-chat plates, free. Three of the same inside six seconds: chat disabled for 4 seconds |
 | `!points` | your balance, when the points economy is on (see below) |
 | `!top` | the three richest chatters, when the points economy is on |
 | `!kills` `!blame` | who has killed the runner most |

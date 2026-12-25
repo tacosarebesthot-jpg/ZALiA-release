@@ -1,7 +1,7 @@
 # ZALiA chat commands
 
-<!-- VERSION: 2.1.14 -->
-**Current for ZALiA 2.1.14.** This page is checked against the game code before every
+<!-- VERSION: 2.1.15 -->
+**Current for ZALiA 2.1.15.** This page is checked against the game code before every
 release (`_scripts/check_commands_doc.py`), so if the game has a command, it is on this page.
 `!version` in chat tells you which build the streamer is running.
 
@@ -94,7 +94,7 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 ## Rocket League quick chat
 
 Plates only, always free, needs the ROCKET LEAGUE row on:
-`!niceshot` `!whatasave` `!calculated` `!savage` `!closeone` `!okay` `!faking` `!gg` `!ez` `!wow` `!noproblem` `!thanks`
+`!niceshot` `!whatasave` `!calculated` `!savage` `!closeone` `!okay` `!faking` `!gg` `!ez` `!wow` `!noproblem` `!thanks` `!mybad` `!sorry` `!omg` `!holycow` `!sick` `!needboost` `!igotit` `!taketheshot` `!thisisrl`
 
 ## Notes
 

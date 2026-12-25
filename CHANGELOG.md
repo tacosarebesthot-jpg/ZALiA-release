@@ -2,6 +2,29 @@
 
 Version shows bottom-right of the title screen and answers `!version` in chat. Playtest zips are named after it. Dates are the day the build went out.
 
+## 2.1.15 — 2026-12-25
+
+**New**
+
+- **Graves in the rooms.** A cross stands where Link died, with the number of deaths in that room. They stay for the whole save file.
+- **Nemesis.** An enemy type that kills Link 3 times gets a name over its head, more health and harder hits. Beat it for bonus XP.
+- **Chat mood.** A small face in the bottom left corner shows how chat is behaving. Be nice and it sometimes drops magic or a fairy. Be mean and it sends an enemy. With HELPERS ONLY on, no enemies come.
+- **Run card.** After the ending: your time, deaths, who killed you most, and which chatters helped or hurt the most. Kills and chat numbers count from this version on.
+- **About 400 new joke lines**, for deaths, bosses, chat commands, the title screen, the ending and Halloween.
+- **9 new free Rocket League words:** `!mybad` `!sorry` `!omg` `!holycow` `!sick` `!needboost` `!igotit` `!taketheshot` `!thisisrl`.
+
+**Changed**
+
+- **Fewer popups.** Two on screen at most, the rest wait their turn, and the same command three times is one popup with X3.
+
+All of it can be switched off on CHAT EXTRAS: ROOM GRAVES, NEMESIS, CHAT MOOD, RUN CARD, POPUPS AT ONCE.
+
+**Fixed**
+
+- Many popups were cut off at the end, and long names were split on KILLED BY.
+- The 1UP reminder always said the same number of minutes.
+- On Halloween, town jokes replaced the Halloween text.
+
 ## 2.1.14 — 2026-12-24
 
 The title screen now shows the version **and the day it was built**, so you can tell which one you have.
