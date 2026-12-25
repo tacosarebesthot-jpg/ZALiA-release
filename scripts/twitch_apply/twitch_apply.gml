@@ -1612,7 +1612,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				global.tw_toast = _who_s + " -> Santa is busy, " + string(ceil(global.tw_sleigh_cd / 60)) + " s"; global.tw_toast_timer = 180;
 				global.tw_apply_refused = true; break;
 			}
-			tw_sleigh_start(true);
+			tw_sleigh_start(true, true);
 			global.tw_sleigh_cd = 60 * 60;
 			global.tw_toast = _who_s + " -> HO HO HO! Santa's sleigh is passing"; global.tw_toast_timer = 240;
 			break;
@@ -2710,7 +2710,7 @@ function tw_effects_clear_all(_on_death, _session = true) {
 		if (variable_global_exists("tw_boulder_pending")) global.tw_boulder_pending = undefined;
 		tw_boulder_restore();
 		// audit 12-17 #6: the sleigh, the present boxes and the cameo guests are session state too
-		if (variable_global_exists("tw_sleigh_p")) global.tw_sleigh_p = -1;
+		if (variable_global_exists("tw_sleigh_p")) { global.tw_sleigh_p = -1; global.tw_sleigh_owed = 0; }
 		with (all)
 		{
 			if ((variable_instance_exists(id, "tw_present") && tw_present > 0) || variable_instance_exists(id, "tw_cameo")) instance_destroy();

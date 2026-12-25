@@ -4439,6 +4439,9 @@ function g_Create() {
 	global.tw_sleigh_dir          = 1;
 	global.tw_sleigh_gift         = false;             // this pass drops a present over Link
 	global.tw_sleigh_dropped      = false;
+	global.tw_sleigh_chat         = false;             // this pass was called by chat (!sleigh)
+	global.tw_sleigh_owed         = 0;                 // 12-24: a !sleigh that found no place for its present owes it to the next side-view room
+	global.tw_sleigh_owed_t       = 0;                 // frames in that room so far
 	global.tw_sleigh_cd           = 0;                 // !sleigh cooldown (frames)
 	global.tw_xmas_bells_cd       = 0;                 // frames until the next bell sting may play
 	global.tw_death_joke_force    = false;             // selftest "show" mode only: the GAME OVER gag line every time (12-16)

@@ -639,7 +639,8 @@ function tw_xmas_dim() {
 }
 
 /// @description  tw_sleigh_start(gift) -- a pass of Santa's sleigh across the top of the screen (GUI space, 5 s).
-function tw_sleigh_start(_gift) {
+function tw_sleigh_start(_gift, _chat = false) {
+	global.tw_sleigh_chat = _chat;
 	global.tw_sleigh_p = 0; global.tw_sleigh_dir = choose(-1, 1); global.tw_sleigh_gift = _gift; global.tw_sleigh_dropped = false;
 	var _s = asset_get_index("snd_xmas_hohoho"); // not imported: no clean voice sample in the owned Christmas games (12-16)
 	if (_s >= 0 && audio_exists(_s)) aud_play_sound(_s);
@@ -652,6 +653,7 @@ function tw_sleigh_tick() {
 	if (!variable_global_exists("tw_sleigh_p")) return;
 	if (global.tw_sleigh_cd > 0) global.tw_sleigh_cd--;
 	var _menu = instance_exists(g) && g.gui_state != g.gui_state_NONE;
+	tw_sleigh_owed_tick(_menu);
 	if (global.tw_sleigh_p < 0)
 	{
 		if (!tw_xmas() || !global.tw_sleigh_on || _menu) return;
@@ -673,12 +675,75 @@ function tw_sleigh_tick() {
 		if (instance_exists(g) && g.room_type == "A" && instance_exists(global.pc) && !global.pc.is_dead
 		&&  !g.cutscene && !g.FallScene_timer && g.ChangeRoom_timer <= 0)
 		{
-			global.tw_sleigh_dropped = true;
-			var _pr = tw_present_drop("Santa", "");
-			if (string_pos("PRESENT", _pr) > 0) { global.tw_toast = "SANTA -> " + _pr; global.tw_toast_timer = 240; }
+			var _pr = tw_present_drop("Santa", ""); /* 12-24: no free spot (a wall, a pit) = try again next frame */
+			if (string_pos("PRESENT", _pr) > 0) { global.tw_sleigh_dropped = true; global.tw_toast = "SANTA -> " + _pr; global.tw_toast_timer = 240; }
 		}
 	}
-	if (global.tw_sleigh_p > 1) global.tw_sleigh_p = -1;
+	if (global.tw_sleigh_p > 1)
+	{
+		global.tw_sleigh_p = -1;
+		// 12-24: chat called him (and may have paid) but he found no place, usually the overworld: he still owes the present
+		if (global.tw_sleigh_chat && global.tw_sleigh_gift && !global.tw_sleigh_dropped && !_no_help) { global.tw_sleigh_owed = 1; global.tw_sleigh_owed_t = 0; }
+	}
+}
+
+/// @description  tw_sleigh_owed_tick(menu open) -- the present a !sleigh could not drop lands 1.5 s into the next side-view room
+function tw_sleigh_owed_tick(_menu) {
+	if (!variable_global_exists("tw_sleigh_owed") || global.tw_sleigh_owed <= 0) return;
+	if (!tw_xmas() || !global.tw_sleigh_on) { global.tw_sleigh_owed = 0; return; }
+	if (_menu || !instance_exists(g)) return;
+	if (g.room_type != "A" || !instance_exists(global.pc) || g.ChangeRoom_timer > 0) { global.tw_sleigh_owed_t = 0; return; }
+	if (global.pc.is_dead || g.cutscene || g.FallScene_timer) return;
+	if ((variable_global_exists("tw_vs_mode") && global.tw_vs_mode) || (variable_global_exists("tw_challenge") && global.tw_challenge)) return;
+	if (++global.tw_sleigh_owed_t < 90) return;
+	var _pr = tw_present_drop("Santa", "");
+	if (string_pos("PRESENT", _pr) == 0) return;
+	global.tw_sleigh_owed = 0;
+	global.tw_toast = "SANTA -> " + _pr; global.tw_toast_timer = 240;
+}
+
+/// @description  tw_present_fits(x, y) -- a 16x32 body at x,y is clear of walls, no wall stands between it and Link,
+/// and there is a floor under it (not water, lava, spikes or a pit). One-way floors do not count as walls.
+function tw_present_fits(_x, _y) {
+	if (_x < 16 || _x > g.rm_w - 32 || _y < 0) return false;
+	for (var _r = 2; _r <= 30; _r += 7)
+	{
+		for (var _c = 1; _c <= 15; _c += 7)
+		{
+			var _t = collide_solid_type(_x + _c, _y + _r) & $FF;
+			if (_t != 0 && _t != TID_ONEWY1) return false;
+		}
+	}
+	var _pcx = global.pc.x, _to = _x + 8, _dir = (_to < _pcx) ? -1 : 1;
+	for (var _s = 0; _s <= abs(_to - _pcx); _s += 4)
+	{
+		var _w = collide_solid_type(_pcx + _s * _dir, global.pc.yt + 12) & $FF;
+		if (_w != 0 && _w != TID_ONEWY1) return false;
+	}
+	for (var _fy = _y + 32; _fy < global.dg_solid_h * 8; _fy += 8)
+	{
+		var _f = collide_solid_type(_to, _fy) & $FF;
+		if (_f == 0) continue;
+		return !(_f == TID_SPIKE1 || _f == TID_SPIKE2 || _f == TID_LQUID1 || _f == TID_LQUID2 || _f == TID_LQUID3);
+	}
+	return false;
+}
+
+/// @description  tw_present_spot() -- [x, y] for a present: 40 px in front of Link as before when that is free, else
+/// nearer, else behind him, else on him; above his head, or level with him under a low ceiling. undefined = no room.
+function tw_present_spot() {
+	var _face = (global.pc.xScale < 0) ? -1 : 1;
+	var _off  = [40, 32, 24, 16, -40, -32, -24, -16, 0];
+	for (var _h = 0; _h < 2; _h++)
+	{
+		var _y = (_h == 0) ? global.pc.yt - 24 : global.pc.yt - 2;
+		for (var _i = 0; _i < array_length(_off); _i++)
+		{
+			var _x = global.pc.xl + _off[_i] * _face;
+			if (tw_present_fits(_x, _y)) return [_x, _y];
+		}
+	}
+	return undefined;
 }
 
 /// @description  tw_sleigh_draw() -- Draw GUI End, over the snow, under the toasts. Faces its heading; bobs a little.
@@ -782,8 +847,9 @@ function tw_xmas_snow_draw() {
 /// Moblin. "!present coal" forces coal. Returns the toast tail.
 function tw_present_drop(_who, _arg = "") {
 	if (!instance_exists(global.pc) || !instance_exists(g)) return "no Link to give it to";
-	var _face = (global.pc.xScale < 0) ? -1 : 1;
-	var _x = clamp(global.pc.xl + 40 * _face, 16, g.rm_w - 16), _y = global.pc.yt - 24;
+	var _spot = tw_present_spot(); // 12-24: it used to land 40 px ahead whatever was there: inside a wall, over a pit
+	if (is_undefined(_spot)) return "no room for a present here";
+	var _x = _spot[0], _y = _spot[1];
 	var _n1 = variable_global_exists("tw_present_coal_1in") ? global.tw_present_coal_1in : 4;
 	var _coal = (string_lower(tw_trim(string(_arg))) == "coal") || (_n1 > 0 && irandom(_n1 - 1) == 0);
 	if (g.town_num > 0 || instance_exists(Boss)) _coal = false; // audit #3: no Moblin in a town or a boss room, the box is a real gift there
@@ -920,6 +986,11 @@ function tw_cameo_draw() {
 			var _hty = drawY - sprite_get_yoffset(sprite) * yScale + 3;
 			draw_sprite_(_hat, 0, round(_hcx), round(_hty), 0, xScale, 1, tw_xmas_dim(), 1);
 		}
+		exit;
+	}
+	if (tw_cameo == "santa") /* 12-24: without the hat he fell through to the Met sprite below */
+	{
+		if (variable_instance_exists(id, "spear_spr1")) Moblin_draw(); else GameObject_draw_1a(sprite, palidx);
 		exit;
 	}
 	if (tw_cameo == "medusa")

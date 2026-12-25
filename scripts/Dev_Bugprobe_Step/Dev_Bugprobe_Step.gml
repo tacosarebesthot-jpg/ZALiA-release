@@ -2338,6 +2338,7 @@ function Dev_TwSelftest_Step() {
 			var _sb = GameObject_create(global.pc.xl, global.pc.yt - 8, SwordBeam, 1);
 			tws_feat("XMAS: a sword beam is a snowball", instance_exists(_sb) && _sb.sprite == asset_get_index("spr_xmas_snowball"), "spr=" + (instance_exists(_sb) ? sprite_get_name(_sb.sprite) : "none"));
 			if (instance_exists(_sb)) instance_destroy(_sb);
+			tws_present_spots();
 			tws_feat("XMAS: hat / snowball / present sprites are in the build", asset_get_index("spr_xmas_hat") >= 0 && asset_get_index("spr_xmas_snowball") >= 0 && asset_get_index("spr_xmas_present") >= 0, "");
 			tws_feat("XMAS: Christmas track list built (mus_Xmas_*)", ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_size(global.dl_Xmas_MUSIC) > 0, "tracks=" + string(ds_list_size(global.dl_Xmas_MUSIC)));
 			var _xmu = 0, _xbad = ""; for (var _xq = 0; audio_exists(_xq); _xq++) { var _xqn = audio_get_name(_xq); if (string_pos("mus_Xmas", _xqn) == 1) { if (sound_is_audio_group(_xq, audiogroup_mus)) _xmu++; else _xbad = _xqn; } } /* 12-18: unregistered = played as SFX, restarted every frame (clicking) */
@@ -2402,6 +2403,20 @@ function Dev_TwSelftest_Step() {
 			var _np = 0; with (all) { if (variable_instance_exists(id, "tw_present") && tw_present > 0) _np++; }
 			tws_feat("SLEIGH: a gift pass drops one present over Link", _np >= 1 && global.tw_sleigh_dropped, "boxes=" + string(_np));
 			tws_shot("sleigh");
+		}
+		if (global.tws_t == 331)
+		{   // 12-24: a !sleigh that could not drop owes the present; a pass of Santa's own does not
+			with (all) { if (variable_instance_exists(id, "tw_present")) instance_destroy(); }
+			global.tw_sleigh_owed = 0;
+			tw_sleigh_start(true, false); global.tw_sleigh_p = 1; tw_sleigh_tick(); var _ow0 = global.tw_sleigh_owed;
+			tw_sleigh_start(true, true);  global.tw_sleigh_p = 1; tw_sleigh_tick(); var _ow1 = global.tw_sleigh_owed;
+			tws_feat("SLEIGH: a !sleigh with no place to drop owes its present, Santa's own pass does not", _ow0 == 0 && _ow1 == 1 && global.tw_sleigh_p < 0, "own=" + string(_ow0) + " chat=" + string(_ow1));
+			global.tw_sleigh_owed_t = 88;
+		}
+		if (global.tws_t == 334)
+		{
+			var _no = 0; with (all) { if (variable_instance_exists(id, "tw_present") && tw_present > 0) _no++; }
+			tws_feat("SLEIGH: the owed present lands, once", _no == 1 && global.tw_sleigh_owed == 0, "boxes=" + string(_no) + " owed=" + string(global.tw_sleigh_owed));
 		}
 		if (global.tws_t == 340) { global.tw_sleigh_p = -1; global.tw_sleigh_cd = 0; global.tw_sleigh_timer = (150 + irandom(150)) * 60; global.tw_points_on = global.tws_po_sleigh; }
 		if (global.tws_t == 298)
@@ -4343,4 +4358,33 @@ function tws_hud_quiet(_title, _text, _red) {
 	tws_feat(_title, _ok,
 	         "watched " + string(_w.w_frames) + " frames: " + string(_w.w_moved) + " with something moving, red eyes in " + string(_w.w_red) + "; the bar shows '" + _w.w_text
 	         + "' (from frame " + string(_w.w_at_new) + ")");
+}
+
+/// "feat" mode, 12-24: where a present lands. Walls and pits are put into the room's own solid grid around Link,
+/// one case after the other, and taken out again before anything else runs.
+function tws_present_spots() {
+	var _pc = global.pc, _face = (_pc.xScale < 0) ? -1 : 1, _keep = ds_grid_create(global.dg_solid_w, global.dg_solid_h);
+	ds_grid_copy(_keep, global.dg_solid);
+	var _w = global.dg_solid_w - 1, _h = global.dg_solid_h - 1, _say = "";
+	var _free = tw_present_spot();
+	tws_feat("PRESENT: in the open it lands 40 px in front of Link, over his head, as before", is_array(_free) && _free[0] == _pc.xl + 40 * _face && _free[1] == _pc.yt - 24, string(_free));
+	// a wall from top to bottom, 24 px ahead of his middle
+	var _c = clamp((_pc.x + 24 * _face) >> 3, 0, _w);
+	ds_grid_set_region(global.dg_solid, _c, 0, _c, _h, TID_SOLID1);
+	var _a = tw_present_spot(), _aok = false;
+	if (is_array(_a)) { var _wx = _c * 8; _aok = (_face > 0) ? (_a[0] + 16 <= _wx) : (_a[0] >= _wx + 8); }
+	tws_feat("PRESENT: a wall in front of Link: it lands on his side of it", _aok, string(_a) + " wall x=" + string(_c * 8) + " link x=" + string(_pc.x));
+	ds_grid_copy(global.dg_solid, _keep);
+	// no floor anywhere ahead of him
+	var _p0 = (_face > 0) ? clamp((_pc.x + 12) >> 3, 0, _w) : 0, _p1 = (_face > 0) ? _w : clamp((_pc.x - 12) >> 3, 0, _w);
+	ds_grid_set_region(global.dg_solid, _p0, 0, _p1, _h, 0);
+	var _b = tw_present_spot(), _bok = is_array(_b) && ((_face > 0) ? (_b[0] + 8 < _p0 * 8) : (_b[0] + 8 >= (_p1 + 1) * 8));
+	tws_feat("PRESENT: a pit in front of Link: it lands where there is a floor", _bok, string(_b) + " pit columns " + string(_p0) + ".." + string(_p1));
+	ds_grid_copy(global.dg_solid, _keep);
+	// no floor at all: refused, nothing made
+	ds_grid_clear(global.dg_solid, 0);
+	var _n0 = instance_number(all), _r = tw_present_drop("tst", ""), _n1 = instance_number(all);
+	tws_feat("PRESENT: no floor anywhere: refused, no box", string_pos("no room", _r) > 0 && _n0 == _n1, _r);
+	ds_grid_copy(global.dg_solid, _keep);
+	ds_grid_destroy(_keep);
 }
