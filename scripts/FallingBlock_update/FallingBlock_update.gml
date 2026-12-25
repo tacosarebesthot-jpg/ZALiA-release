@@ -61,10 +61,12 @@ function FallingBlock_update() {
 	    if (_crushed)
 	    {
 	        global.tw_crush_count = (variable_global_exists("tw_crush_count") ? global.tw_crush_count : 0) + _crushed;
-	        tw_toast_push("CRUSHED!", string(_crushed) + (_crushed == 1 ? " ENEMY" : " ENEMIES") + " UNDER A BLOCK (" + string(global.tw_crush_count) + " TOTAL)", "win");
+	        var _cn = string(_crushed), _ct = string(global.tw_crush_count);
+	        var _cp = tw_pick_pair([["CRUSHED!", _cn + " FLAT. " + _ct + " TOTAL."], ["FLATTENED!", _cn + " UNDER THE BLOCK. " + _ct + " TOTAL"], ["PANCAKE!", _cn + " FLAT. " + _ct + " TOTAL."]]);
+	        tw_toast_push(_cp[0], _cp[1], "win");
 	        // ROCKET LEAGUE (round 11): a block kill IS a demo. Rides the CRUSHED! plate rather
 	        // than replacing it -- the count line is the useful half, this is the joke half.
-	        if (variable_global_exists("tw_rl") && global.tw_rl) tw_toast_push("NICE DEMO!", "", "chat", "game"); // game callout: GAME TOASTS setting
+	        if (variable_global_exists("tw_rl") && global.tw_rl) tw_toast_push(tw_pick_main(["NICE DEMO!", "SAVAGE!"]), "", "chat", "game"); // game callout: GAME TOASTS setting
 	        aud_play_sound(get_audio_theme_track(dk_BlockBreak));
 	        counter = 1; // break apart
 	        exit; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

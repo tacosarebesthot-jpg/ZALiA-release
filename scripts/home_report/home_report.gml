@@ -165,7 +165,7 @@ function home_bug_command(_who, _text) {
 	if (string_length(_text) > 400) _text = string_copy(_text, 1, 400);
 	if (home_report_write("chat !bug", _who, _text) == "") return "";
 	global.home_bug_last[? _k] = current_time;
-	return _who + " -> bug noted. thanks!";
+	return _who + tw_pick_main([" -> bug noted. thanks!", " -> bug noted. now a feature."]);
 }
 
 

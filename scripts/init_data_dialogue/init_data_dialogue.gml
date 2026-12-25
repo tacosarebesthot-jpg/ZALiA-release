@@ -3514,6 +3514,19 @@ function init_data_dialogue() {
 	//           --------------- // 
 	_dm[?_dk+"B"]="IM SO<"
 	             +"SCARED!";
+	// 12-25: a second Halloween line for these (update_Dialogue picks 1 of 2), and one for Error
+	_dm[?_DK0250+"A"+"_ALT"]="I AM MUCH<TOO DEAD<TO TALK TO<A STRANGER";
+	_dm[?_DK0251+"A"+"_ALT"]="BOO!>SORRY.<HELLO!";
+	_dm[?_DK0253+"A"+"_ALT"]="SORRY.<I KNOW<NOTHING.>I AM DEAD.";
+	_dm[?_DK0254+"A"+"_ALT"]="I KNOW<WHAT YOU<DID LAST<SUMMER.";
+	_dm[?_DK0255+"A"+"_ALT"]="PLEASE<SAVE OUR<CANDY!";
+	_dm[?_DK0256+"A"+"_ALT"]="YOU MUST<SAVE<YOURSELF!";
+	_dm[?_DK0257+"A"+"_ALT"]="I CAN NOT<HELP YOU.>NOBODY<CAN.";
+	_dm[?_DK0450+"B"+"_ALT"]="REVIVED!>MOSTLY.";
+	_dm[?_DK0452+"B"+"_ALT"]="YOUR<SCREAMS<HAVE BEEN<RECORDED!";
+	var _DK0952 = "09_52_";
+	_dm[?STR_Halloween+_DK0902] = _DK0952;
+	_dm[?_DK0952+"A"]="I AM<TERROR.";
 	/*
 	_dm[?_dk+'B']='DID YOU<'
 	             +'FEEL THE<'

@@ -183,6 +183,7 @@ STREAMER SWITCHES (Options > Twitch options > Chat extras): file booleans use 0=
 ROCKET LEAGUE QUICK CHAT (plates only, always free; needs the ROCKET LEAGUE row on)
   !niceshot  !whatasave  !calculated  !savage  !closeone  !okay  !faking
   !gg  !ez  !wow  !noproblem  !thanks
+  !mybad  !sorry  !omg  !holycow  !sick  !needboost  !igotit  !taketheshot  !thisisrl
 
 Notes:
   - Bosses are never affected by !freeze / !smite / !flashbang / !ghost.

@@ -150,7 +150,7 @@ function twitch_tick() {
 			// branches are exclusive, no kill ever throws both.
 			else if (variable_global_exists("tw_rl") && global.tw_rl && global.tw_boss_damaged
 			     &&  !global.tw_boss_pc_died) // a death gets no finisher of any kind
-			{   tw_toast_push("CALCULATED.", "", "win");  }
+			{   tw_toast_push(tw_pick_main(["CALCULATED.", "WHAT A PLAY!", "SIIIICK!"]), "", "win");  }
 			global.tw_boss_damaged = false;
 			global.tw_boss_pc_died = false;
 			global.tw_boss_frames  = 0;
@@ -257,12 +257,15 @@ function tw_oneup_nudge_tick() {
 	if (!variable_global_exists("pc_lives")) return;
 	var _blocked = (variable_global_exists("tw_vs_mode") && global.tw_vs_mode)
 	            || (variable_global_exists("tw_challenge") && global.tw_challenge);
-	if (_blocked || global.pc_lives > 1 || !instance_exists(global.pc)) { global.tw_oneup_nudge_frames = 0; return; }
+	if (_blocked || global.pc_lives > 1 || !instance_exists(global.pc)) { global.tw_oneup_nudge_frames = 0; global.tw_oneup_nudge_total = 0; return; }
 	global.tw_oneup_nudge_frames++;
 	var _fps = game_get_speed(gamespeed_fps); if (_fps <= 0) _fps = 60;
 	if (global.tw_oneup_nudge_frames < global.tw_oneup_nudge_min * 60 * _fps) return;
 	global.tw_oneup_nudge_frames = 0;
-	tw_toast_push("LAST LIFE FOR " + string(global.tw_oneup_nudge_min) + " MIN", "CHAT: !1UP GIVES LINK A LIFE", "info", "chat");
+	global.tw_oneup_nudge_total += global.tw_oneup_nudge_min; // the real time on this life, not the setting
+	var _on = tw_pick_pair([["LAST LIFE FOR {N} MIN", "CHAT: !1UP GIVES LINK A LIFE"], ["{N} MIN ON ONE LIFE", "CHAT: !1UP. HE EARNED IT."], ["STILL ON THE LAST LIFE", "CHAT: !1UP. OR WATCH HIM SWEAT"], ["ONE LIFE. {N} MINUTES.", "!1UP IS RIGHT THERE, CHAT"]]);
+	if (global.tw_oneup_nudge_total >= 60 && irandom(1) == 0) _on = ["LAST LIFE FOR AN HOUR", "CHAT. !1UP. COME ON."];
+	tw_toast_push(string_replace(_on[0], "{N}", string(global.tw_oneup_nudge_total)), _on[1], "info", "chat");
 }
 
 /// @description  tw_splash_step() -- per-frame driver: advances the playing splash at the
@@ -455,7 +458,7 @@ function tw_announce(_name) {
 /// plate and shrinks Link to 0.45 for 180 frames through a tw_active entry (same levers as
 /// !shrink, so it reverts and clears on death).
 function tw_babality() {
-	tw_toast_push("BABALITY", "", "win");
+	tw_toast_push(tw_pick(["BABALITY", "BABALITY. NAP TIME."]), "", "win");
 	if (!instance_exists(global.pc)) return;
 	global.pc.tw_scale_mul = 0.45;
 	array_push(global.tw_active, {
@@ -554,7 +557,25 @@ function tw_kahn_heckle(_why) {
 function tw_vs_start() {
 	if (!variable_global_exists("tw_vs_screen") || !global.tw_vs_screen) return;
 	if (variable_global_exists("tw_splash_enabled") && !global.tw_splash_enabled) return;
+	global.tw_vs_left  = "LINK";
+	if (instance_exists(global.pc) && global.pc.is_cucco) global.tw_vs_left = "CUCCO";
+	else if (irandom(49) == 0)                            global.tw_vs_left = "ERROR";
+	else if (irandom(9) == 0)                             global.tw_vs_left = "LANE";
 	global.tw_vs_name  = tw_boss_name();
+	if (irandom(7) == 0)
+	{
+		switch (global.tw_vs_name)
+		{
+			case "HORSEHEAD": global.tw_vs_name = "A HORSE"; break;
+			case "HELMETHEAD": global.tw_vs_name = "A HELMET"; break;
+			case "REBONACK": global.tw_vs_name = "HORSE AGAIN"; break;
+			case "CAROCK": global.tw_vs_name = "A WIZARD"; break;
+			case "GOOMA": global.tw_vs_name = "GOOMBA?"; break;
+			case "BARBA": global.tw_vs_name = "LAVA NOODLE"; break;
+			case "THUNDERBIRD": global.tw_vs_name = "BIG BIRD"; break;
+			case "DARK LINK": global.tw_vs_name = "ALSO LINK"; break;
+		}
+	}
 	global.tw_vs_timer = TW_VS_FRAMES;
 }
 
@@ -571,7 +592,7 @@ function tw_vs_draw() {
 	var _el   = TW_VS_FRAMES - global.tw_vs_timer;          // frames shown so far
 	var _in   = min(1, _el / 14);                           // slide-in 0..1
 	var _fade = min(1, global.tw_vs_timer / 12);
-	var _L = "LINK", _R = tw_font_clean(string(global.tw_vs_name), "");
+	var _L = tw_font_clean(string(global.tw_vs_left), ""), _R = tw_font_clean(string(global.tw_vs_name), "");
 	if (_R == "") _R = "BOSS";
 	var _sn = 2 * _s;                                       // name scale
 	// a long boss name must still fit its half of the screen
@@ -612,6 +633,70 @@ function tw_death_joke_line() {
 		"I AM ERROR. YOU ARE DEAD.", "INSERT COIN TO CONTINUE", "YOUR PRINCESS IS STILL ASLEEP",
 		"LANE WILL NOT READ THIS", "LANE NEVER READS THESE", "READ THE SIGNS NEXT TIME, LANE",
 		"THE CHICKEN WOULD HAVE LIVED", "RETURN OF GANON, AGAIN");
+}
+
+/// @description  tw_death_exact_line() -- the plate for a round death number ("" for every other one).
+function tw_death_exact_line() {
+	switch (f.death_count)
+	{
+		case 1: return "DEATH 1. IT BEGINS.";
+		case 50: return "DEATH 50. PACE YOURSELF.";
+		case 69: return "DEATH 69. NICE.";
+		case 100: return "DEATH 100. TRIPLE DIGITS.";
+		case 420: return "DEATH 420. ALSO NICE.";
+	}
+	return "";
+}
+
+/// @description  tw_death_plate_line() -- a gag for the death plate (lives are left). The game over screen has
+/// its own lines (GameOverScreen_Create). Half the time a line for the situation, when there is one.
+function tw_death_plate_line() {
+	static _any       = ["SKILL ISSUE", "GIT GUD", "WASTED", "FATALITY", "SHAO KAHN WINS", "CHAT DID THIS", "IT WAS THE CONTROLLER", "HAVE YOU TRIED JUMPING", "GANON SENDS HIS REGARDS", "I AM ERROR. YOU ARE DEAD.", "INSERT COIN TO CONTINUE", "YOUR PRINCESS IS STILL ASLEEP", "LANE WILL NOT READ THIS", "LANE NEVER READS THESE", "READ THE SIGNS NEXT TIME, LANE", "THE CHICKEN WOULD HAVE LIVED", "NOT GAME OVER. NOT YET.", "LAG. DEFINITELY LAG.", "CLIP IT", "F IN CHAT", "WORKING AS INTENDED", "NOT A BUG. THAT WAS YOU.", "THE HITBOX WAS FINE", "1988 CALLED. STILL HARD.", "LINK HAS LEFT THE CHAT", "YOU DIED", "THAT WAS THE EASY PART", "GANON DID NOT EVEN GET UP", "CHAT SAW THAT", "NEW PERSONAL WORST", "WE CAN ADD AN EASY MODE", "BLAME THE RANDO", "ANOTHER ONE", "SOME HERO", "TRY THE OTHER BUTTON", "THE DEV SAYS THAT WAS FAIR", "MOE IS WRITING THIS DOWN", "LANE, THE TEXT SAID DODGE", "STILL NOT READING, LANE?", "CHAT: TELL LANE HE DIED", "DEATH {N}. WHO IS COUNTING"];
+	static _last_life = ["LAST LIFE. NO PRESSURE.", "ONE LIFE LEFT. CHAT KNOWS.", "CHAT: !1UP. OR DONT."];
+	static _palace    = ["IRON KNUCKLES SAY HI", "ELEVATOR WAS RIGHT THERE"];
+	static _boss      = ["{BOSS} SAYS GG", "ROUND 2. FIGHT.", "FINISH HIM. HE DID."];
+	static _chicken   = ["LOSER LOSER CHICKEN DINNER", "THE CHICKEN DID NOT LIVE"];
+	static _xmas      = ["MERRY CHRISTMAS. YOU DIED.", "SANTA SAW THAT", "DEAR SANTA: SEND A 1UP"];
+	static _halloween = ["TRICK. NO TREAT.", "BOO. YOU DIED."];
+	var _is_cucco = instance_exists(global.pc) && global.pc.is_cucco;
+	var _pool = [];
+	if (global.pc_lives == 1)                  _pool = array_concat(_pool, _last_life);
+	if (instance_exists(g) && g.dungeon_num > 0) _pool = array_concat(_pool, _palace);
+	if (instance_exists(Boss))                 _pool = array_concat(_pool, _boss);
+	if (_is_cucco)                             _pool = array_concat(_pool, _chicken);
+	if (tw_xmas())                             _pool = array_concat(_pool, _xmas);
+	if (tw_halloween())                        _pool = array_concat(_pool, _halloween);
+	var _l = (array_length(_pool) > 0 && irandom(1) == 0) ? tw_pick(_pool) : tw_pick(_any);
+	if (_is_cucco && _l == "THE CHICKEN WOULD HAVE LIVED") _l = "THE CHICKEN DID NOT LIVE";
+	_l = string_replace(_l, "{N}", string(f.death_count));
+	return string_replace(_l, "{BOSS}", tw_boss_name());
+}
+
+/// @description  tw_title_line() -- the seasonal corner line of the title screen. By the date, never random:
+/// it is drawn every frame.
+function tw_title_line() {
+	var _m = current_month, _d = current_day;
+	if (tw_halloween())
+	{
+		if (_m == 11 && _d == 1)  return "CANDY HANGOVER";
+		if (_m == 10 && _d == 31) return (current_hour mod 2 == 1) ? "BOO." : "HAPPY HALLOWEEN";
+		if (_m == 10 && _d >= 24)
+		{
+			if (_d mod 3 == 1) return "ALMOST HALLOWEEN";
+			if (_d mod 3 == 2) return "TRICK OR TREAT";
+		}
+		return "HAPPY HALLOWEEN";
+	}
+	if (_m == 12)
+	{
+		if (_d <= 12) return (_d mod 2 == 0) ? "SNOW IN HYRULE" : "MERRY CHRISTMAS";
+		if (_d <= 23) return string(25 - _d) + " SLEEPS LEFT";
+		if (_d == 24) return "ONE MORE SLEEP";
+		if (_d == 25) return "MERRY CHRISTMAS";
+		return (_d == 31) ? "ALMOST NEW YEAR" : "LEFTOVERS WEEK";
+	}
+	if (_m == 1 && _d <= 6) return (_d == 1) ? "HAPPY NEW YEAR" : "THE TREE STAYS UP";
+	return "MERRY CHRISTMAS";
 }
 
 // ─── 12-16 XMAS bundle ─────────────────────────────────────────────────────────
@@ -857,16 +942,16 @@ function tw_present_drop(_who, _arg = "") {
 	var _id = noone, _what = "";
 	if (_coal)
 	{
-		_id = GameObject_create(_x, _y, MoblA, 1); _what = "COAL! a Santa Moblin";
+		_id = GameObject_create(_x, _y, MoblA, 1); _what = tw_pick_main(["COAL! a Santa Moblin", "COAL. naughty."]);
 		if (_id != noone && instance_exists(_id)) { _id.tw_cameo = "santa"; _id.scr_draw = tw_cameo_draw; }
 	}
 	else
 	{
 		var _r = irandom(99);
-		if (_r < 40)      { _id = GameObject_create(_x, _y, ItmF0, 6 + irandom(4)); _what = "a P-bag"; }
-		else if (_r < 70) { _id = GameObject_create(_x, _y, ItmE0, 1); _what = "a magic jar"; }
-		else if (_r < 90) { _id = GameObject_create(_x, _y, ReFaA, 1); _what = "a fairy"; }
-		else              { _id = GameObject_create(_x, _y, ItmG0, 1); _what = "an extra life"; }
+		if (_r < 40)      { _id = GameObject_create(_x, _y, ItmF0, 6 + irandom(4)); _what = tw_pick_main(["a P-bag", "a P-bag. no socks"]); }
+		else if (_r < 70) { _id = GameObject_create(_x, _y, ItmE0, 1); _what = tw_pick_main(["a magic jar", "a magic jar. regifted."]); }
+		else if (_r < 90) { _id = GameObject_create(_x, _y, ReFaA, 1); _what = tw_pick_main(["a fairy", "a fairy. batteries not included."]); }
+		else              { _id = GameObject_create(_x, _y, ItmG0, 1); _what = tw_pick_main(["an extra life", "an extra life. do not return it.", "an extra life. he needed it."]); }
 	}
 	if (_id == noone || !instance_exists(_id)) return "no room for a present here";
 	_id.tw_present      = 75;

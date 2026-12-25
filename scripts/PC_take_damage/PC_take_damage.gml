@@ -154,7 +154,7 @@ function PC_take_damage() {
 	        // a mob you are stuck inside re-hits every few iframes and would spam the drawer.
 	        // Skipped when this hit is also a one-container survival: WHAT A SAVE wins (below).
 	        if (variable_global_exists("tw_rl") && global.tw_rl && f.hp > Container_AMT && current_time - global.tw_rl_bump_t > 3000)
-	        {   global.tw_rl_bump_t = current_time; tw_toast_push("BUMPING!", "", "chat", "game");  } // game callout: GAME TOASTS setting
+	        {   global.tw_rl_bump_t = current_time; tw_toast_push(tw_pick_main(["BUMPING!", "NICE BUMP!", "INCOMING!"]), "", "chat", "game");  } // game callout: GAME TOASTS setting
 	    }
 	    else
 	    {
@@ -219,7 +219,7 @@ function PC_take_damage() {
 	// (Container_AMT = $20 of hp per container). 5 s throttle so a long chip-damage fight at
 	// low health doesn't turn into a wall of plates.
 	if (variable_global_exists("tw_rl") && global.tw_rl && f.hp > 0 && f.hp <= Container_AMT && current_time - global.tw_rl_save_t > 5000)
-	{   global.tw_rl_save_t = current_time; tw_toast_push("WHAT A SAVE!", "", "win");  }
+	{   global.tw_rl_save_t = current_time; tw_toast_push(tw_pick_main(["WHAT A SAVE!", "CLOSE ONE!", "HOLY COW!"]), "", "win");  }
 
 
 

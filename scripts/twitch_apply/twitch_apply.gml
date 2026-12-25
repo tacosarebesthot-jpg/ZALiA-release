@@ -40,11 +40,11 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 	switch (_v)
 	{
 		case "gorilla":                                 _v = "spawn"; _arg = "goriya"; break; // "Lol ducking auto correct"
-		case "donothing":   global.tw_toast = _who_s + " -> absolutely nothing happened. effectfully."; global.tw_toast_timer = 240; return;
-		case "rip":         global.tw_toast = _who_s + " -> F";                          global.tw_toast_timer = 240; return;
-		case "blip":        global.tw_toast = _who_s + " -> blip.";                      global.tw_toast_timer = 240; return;
-		case "coincidence": global.tw_toast = _who_s + " -> coincidence. or is it.";      global.tw_toast_timer = 240; return;
-		case "getfed":      global.tw_toast = _who_s + " -> later. maybe.";               global.tw_toast_timer = 240; return;
+		case "donothing":   global.tw_toast = _who_s + " -> " + tw_pick(["absolutely nothing happened. effectfully.", "nothing. as requested.", "zero effect. 100% uptime."]); global.tw_toast_timer = 240; return;
+		case "rip":         global.tw_toast = _who_s + " -> " + tw_pick(["F", "F. respects paid.", "F F F F F"]);                          global.tw_toast_timer = 240; return;
+		case "blip":        global.tw_toast = _who_s + " -> " + tw_pick(["blip.", "bloop.", "blip. that is all."]);                      global.tw_toast_timer = 240; return;
+		case "coincidence": global.tw_toast = _who_s + " -> " + tw_pick(["coincidence. or is it.", "coincidence? i think not.", "coincidence? yes."]);      global.tw_toast_timer = 240; return;
+		case "getfed":      global.tw_toast = _who_s + " -> " + tw_pick(["later. maybe.", "the kitchen is closed.", "no food here. ask ganon."]);               global.tw_toast_timer = 240; return;
 	}
 
 	// ---- HELPERS ONLY (12-24, Lane 10-24 "help mode"): chat can only help. An ALLOW list, the other way round from
@@ -85,7 +85,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 	        case "shield": case "reflect": case "rflc": case "arise":
 	        case "cucco": case "cuco": case "chicken":
 	        case "jump": case "restore": // helpful bare-spell / alias forms
-	            global.tw_toast       = _who_s + " -> " + _v + ((variable_global_exists("tw_vs_mode") && global.tw_vs_mode) ? " BLOCKED (VS CHAT)" : " BLOCKED (CHALLENGE: NO REPRIEVE)");
+	            global.tw_toast       = _who_s + " -> " + _v + ((variable_global_exists("tw_vs_mode") && global.tw_vs_mode) ? " BLOCKED (VS CHAT)" : tw_pick_main([" BLOCKED (CHALLENGE: NO REPRIEVE)", " BLOCKED. no mercy means it."]));
 	            global.tw_toast_timer = 180;
 	            return;
 	    }
@@ -147,7 +147,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 	// 69/420: his chat types these numbers unprompted (real mined quotes:
 	// "!speed 69", then "!speed 67" to correct it). A numeric arg landing on
 	// one of them gets a small nod on the toast. Nothing else changes.
-	var _nice = (_amt == 69 || _amt == 420 || _arg_secs == 69 || _arg_secs == 420);
+	var _num_tail = tw_number_tail(_amt);
 
 	// recognized-verb flag: the default/unknown case flips this false so the messenger
 	// fairy below only heralds REAL commands, never a typo or stray drop file.
@@ -185,7 +185,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				if (_chip > 0) adjust_stat(-_chip, 0);
 				else
 				{
-					global.tw_toast       = _who_s + " -> hurt: already at 1 HP";
+					global.tw_toast       = _who_s + " -> " + tw_pick_main(["hurt: already at 1 HP", "hurt: already at 1 HP. have a heart.", "hurt: he is at 1 HP. leave him."]);
 					global.tw_toast_timer = 180;
 					global.tw_apply_refused = true;
 				}
@@ -200,7 +200,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			{   global.pc_lives = min(global.pc_lives + 1, f.LIVES_MAX);  }
 			// MOD: on-screen confirmation toast — the life COUNT only draws on the pause/death
 			// screen, so chat-driven 1ups looked like nothing happened mid-game.
-			global.tw_toast       = _who_s + " -> 1UP";
+			global.tw_toast       = _who_s + " -> " + tw_pick_main(["1UP", "1UP. he will waste it.", "1UP. one more death.", "1UP. chat is merciful."]);
 			global.tw_toast_timer = 180;
 			break;
 
@@ -240,7 +240,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				// effect still arms, so it lands in the next room that has one.
 				if (instance_exists(p) && p.pal_rm_dark_idx < 0)
 				{
-					global.tw_toast       = _who_s + " -> dark: this room has no dark version (armed for the next one)";
+					global.tw_toast       = _who_s + " -> dark: not here. next room.";
 					global.tw_toast_timer = 240;
 				}
 				global.tw_dark = true;
@@ -312,7 +312,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 
 			if (array_length(_held) == 0)
 			{
-			    global.tw_toast       = _who_s + " -> NOTHING TO STEAL";
+			    global.tw_toast       = _who_s + " -> " + tw_pick_main(["NOTHING TO STEAL", "NOTHING TO STEAL. sad."]);
 			    global.tw_toast_timer = 180;
 			    global.tw_apply_refused = true; // no charge for a no-op
 			    break;
@@ -373,7 +373,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			    }
 			});
 
-			global.tw_toast       = _who_s + " STOLE YOUR " + _name;
+			global.tw_toast       = tw_pick_main([_who_s + " STOLE YOUR " + _name, _who_s + " BORROWED YOUR " + _name, _who_s + " YOINKED YOUR " + _name]);
 			global.tw_toast_timer = 180;
 			break;
 
@@ -548,7 +548,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					// v2.1.7: a miss used to be SILENT (Gainey 09-18, "!music punch out"
 					// x3 then "rip srry wanted the msuic and i faield lol"). Say why, and
 					// refuse so the points economy never charges for it.
-					global.tw_toast       = _who_s + " -> music: no match for \"" + string(_arg) + "\" (!music alone shuffles)";
+					global.tw_toast       = _who_s + " -> '" + string(_arg) + tw_pick_main(["'? no match. try !music", "'? wrong jukebox."]);
 					global.tw_toast_timer = 240;
 					global.tw_apply_refused = true;
 				}
@@ -571,7 +571,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					restore : function() { if (instance_exists(global.pc)) { global.pc.tw_scale_mul = 1;       global.pc.tw_scale_mul = 1;       } }
 				});
 				// "!grow 999": the number is SECONDS (capped at 60) -- say so, chat kept guessing
-				global.tw_toast       = _who_s + " -> " + _v + " " + string(round(_frames / 60)) + "s";
+				global.tw_toast       = tw_pick_main([_who_s + " -> " + _v + " " + string(round(_frames / 60)) + "s", _who_s + " -> " + _v + " " + string(round(_frames / 60)) + ((_v == "grow") ? "s. big link energy." : "s. fun size.")]);
 				global.tw_toast_timer = 180;
 			}
 			break;
@@ -648,7 +648,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 						global.pc.tw_speed_mul = _more ? 1.5 : 1;
 					}
 				});
-				global.tw_toast       = _who_s + " -> speed " + string(_spd_frames div 60) + "s";
+				global.tw_toast       = tw_pick_main([_who_s + " -> speed " + string(_spd_frames div 60) + "s", _who_s + " -> speed " + string(_spd_frames div 60) + "s. gotta go fast."]);
 				global.tw_toast_timer = 180;
 			}
 			break;
@@ -728,6 +728,17 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					}
 
 					global.tw_toast       = _who_s + " -> spell " + string(_arg);
+					if (irandom(2) == 0)
+					{
+						switch (_spellbit)
+						{
+							case SPL_FARY: global.tw_toast = _who_s + " -> spell fairy. bye."; break;
+							case SPL_JUMP: global.tw_toast = _who_s + " -> spell jump. boing."; break;
+							case SPL_THUN: global.tw_toast = _who_s + " -> spell thunder. everything dies."; break;
+							case SPL_RFLC: global.tw_toast = _who_s + " -> spell reflect. carock hates it."; break;
+							case SPL_SPEL: global.tw_toast = _who_s + " -> spell enigma. nobody knows."; break;
+						}
+					}
 					global.tw_toast_timer = 180;
 				}
 				else
@@ -735,9 +746,9 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					// v2.1.7: "!spell <garbage>" was silent. List the vocabulary (the bare
 					// names also work as verbs, !fire etc., so this is all of it).
 					if (_arg == "")
-						global.tw_toast = _who_s + " -> spell: which one? fire thunder protect reflect jump life fairy enigma";
+						global.tw_toast = _who_s + " -> " + tw_pick_main(["spell: which one? fire, life, jump...", "spell: use your words."]);
 					else
-						global.tw_toast = _who_s + " -> spell: unknown \"" + string(_arg) + "\". try fire thunder protect reflect jump life fairy enigma";
+						global.tw_toast = _who_s + " -> '" + string(_arg) + tw_pick_main(["'? try fire or life.", "' is not a spell. yet."]);
 					global.tw_toast_timer = 300;
 					global.tw_apply_refused = true;
 				}
@@ -749,7 +760,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		case "taunt":
 			if (variable_global_exists("tw_kahn") && !global.tw_kahn)
 			{
-				global.tw_toast = _who_s + " -> taunt: KAHN HECKLES is off"; global.tw_toast_timer = 180;
+				global.tw_toast = _who_s + " -> " + tw_pick_main(["taunt: KAHN HECKLES is off", "no taunt. kahn is muted."]); global.tw_toast_timer = 180;
 				global.tw_apply_refused = true;
 				break;
 			}
@@ -764,13 +775,14 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				global.tw_kahn_last = _kh[irandom(array_length(_kh) - 1)];
 				aud_play_sound(asset_get_index(global.tw_kahn_last));
 			}
-			global.tw_toast       = _who_s + " -> SHAO KAHN taunts you";
+			global.tw_toast       = _who_s + " -> " + tw_kahn_words((array_length(_kh) > 0) ? global.tw_kahn_last : "");
 			global.tw_toast_timer = 180;
 			break;
 		// 12-19 (12-18 VOD 1:00 owner typed !heylissen): Navi speaks on demand. Follows the NAVI VOICE row.
 		case "heylisten":
-			if (tw_navi_say(tw_navi_pick(false))) { global.tw_toast = _who_s + " -> HEY! LISTEN!"; }
-			else { global.tw_toast = _who_s + " -> navi: NAVI VOICE is off"; global.tw_apply_refused = true; }
+			var _ns = tw_navi_pick(false);
+			if (tw_navi_say(_ns)) { global.tw_toast = _who_s + " -> " + ((_ns == "snd_navi_look") ? "LOOK!" : ((_ns == "snd_navi_hello") ? "HELLO!" : tw_pick_main(["HEY! LISTEN!", "HEY! LISTEN! (NO.)", "HEY! LISTEN! HE WONT."]))); }
+			else { global.tw_toast = _who_s + " -> " + tw_pick_main(["navi: NAVI VOICE is off", "navi muted. youre welcome."]); global.tw_apply_refused = true; }
 			global.tw_toast_timer = 180;
 			break;
 
@@ -841,7 +853,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _row = _sp_rand ? tw_spawn_table_random() : tw_spawn_row(string_lower(_sp_name));
 				if (is_undefined(_row))
 				{
-					global.tw_toast       = _who_s + " -> unknown enemy. !help mobs lists them, or !spawn random";
+					global.tw_toast       = _who_s + " -> " + tw_pick_main(["unknown enemy. type !spawn random", "never heard of it. see !help mobs"]);
 					global.tw_toast_timer = 300;
 					global.tw_apply_refused = true;
 					break;
@@ -867,7 +879,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				// PC_take_damage:85); match that.
 				global.pc.iframes_timer = max(global.pc.iframes_timer, 4);
 
-				global.tw_toast       = _who_s + " -> spawn " + string(_sp_cnt) + " " + (_sp_name == "" ? "daira" : _sp_name);
+				global.tw_toast       = tw_pick_main([_who_s + " -> spawn " + string(_sp_cnt) + " " + (_sp_name == "" ? "daira" : _sp_name), _who_s + " -> spawn " + string(_sp_cnt) + " " + (_sp_name == "" ? "daira" : _sp_name) + ". have fun!"]);
 				global.tw_toast_timer = 180;
 			}
 			break;
@@ -884,7 +896,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				if (array_length(global.tw_swarm_queue) < 3)
 				{
 					array_push(global.tw_swarm_queue, { n : floor(tw_num(_arg, 3)), who : _who_s });
-					global.tw_toast       = _who_s + " -> swarm QUEUED for the next battle screen";
+					global.tw_toast       = _who_s + " -> " + tw_pick_main(["swarm QUEUED for the next battle screen", "swarm QUEUED. it can wait."]);
 					global.tw_toast_timer = 240;
 					// queued = accepted, so it is paid for now. tw_spawn_window_ok() marked it
 					// refused, and the drain in twitch_tick calls the dispatcher with no billing:
@@ -906,7 +918,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _cap  = variable_global_exists("tw_swarm_cap") ? global.tw_swarm_cap : 14;
 				if (_live >= _cap)
 				{
-					global.tw_toast         = _who_s + " -> swarm refused: " + string(_live) + " mobs on screen already";
+					global.tw_toast         = _who_s + tw_pick_main([" -> swarm refused: " + string(_live) + " mobs on screen already", " -> swarm: no. " + string(_live) + " is plenty."]);
 					global.tw_toast_timer   = 180;
 					global.tw_apply_refused = true;
 					break;
@@ -930,7 +942,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				// MOD: brief i-frames so the pack can't gang-hit the PC the instant it spawns on him.
 				// Same timer_b units as the spawn case above -- 4 ticks ~= 1.4s, not 48 (~16s).
 				global.pc.iframes_timer = max(global.pc.iframes_timer, 4);
-				global.tw_toast       = _who_s + " -> swarm " + string(_n);
+				global.tw_toast       = tw_pick_main([_who_s + " -> swarm " + string(_n), _who_s + " -> swarm " + string(_n) + ". this is fine.", _who_s + " -> swarm " + string(_n) + ". chat says hi."]);
 				global.tw_toast_timer = 180;
 			}
 			break;
@@ -952,7 +964,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			with (Enemy)
 			{   if (state == state_NORMAL && !is_ancestor(object_index, Boss)) { stun_timer = 30; _frozen++; }  }
 			// owner ask (FEATURE_REQUESTS 09-11): "chatter FROZE 5 ENEMIES", not "chatter -> freeze"
-			global.tw_toast       = _who_s + " -> FROZE " + string(_frozen) + (_frozen == 1 ? " ENEMY" : " ENEMIES") + " " + string(round(_frames / 60)) + "s";
+			global.tw_toast       = (_frozen == 0) ? (_who_s + " -> FROZE NOTHING. WELL DONE.") : (_who_s + " -> FROZE " + string(_frozen) + (_frozen == 1 ? " ENEMY" : " ENEMIES") + " " + string(round(_frames / 60)) + "s");
 			global.tw_toast_timer = 240;
 			array_push(global.tw_active, {
 				frames  : _frames,
@@ -998,7 +1010,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 						pushback_pc(global.pc.x + _side, $D);
 					}
 				});
-				global.tw_toast       = _who_s + " -> CAT SLAP!";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["CAT SLAP!", "CAT SLAP! no one knows why"]);
 				global.tw_toast_timer = 180;
 			}
 			break;
@@ -1017,7 +1029,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					{   damage_gob(id, 9999, 1);  }
 				}
 			}
-			global.tw_toast       = _who_s + " -> FLASHBANG!";
+			global.tw_toast       = _who_s + " -> " + tw_pick_main(["FLASHBANG!", "FLASHBANG! MY EYES.", "FLASHBANG! think fast."]);
 			global.tw_toast_timer = 180;
 			break;
 
@@ -1083,7 +1095,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			// command) -- a fairy that heals you is the natural reading, and VS mode
 			// already blocks it in the deny list above.
 			if (instance_exists(f)) adjust_stat(9999, 9999);
-			global.tw_toast       = _who_s + " -> " + _v + ": full life + magic" + ((_amt > 0) ? " (the number does nothing)" : "");
+			global.tw_toast       = _who_s + " -> " + _v + ((_amt > 0) ? ": full life + magic" + tw_pick([" (the number does nothing)", " (cute number)"]) : tw_pick_main([": full life + magic", ": all life + magic. spoiled."]));
 			global.tw_toast_timer = 180;
 			break;
 
@@ -1142,14 +1154,14 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 						if (self.t2) g.CuccoSpell2_Active = 0; // back to the Link state a real cast leaves
 					}
 				});
-				global.tw_toast       = _who_s + " -> arise (CHICKEN!)";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["arise (CHICKEN!)", "arise chicken. chicken arise.", "arise (CHICKEN!). bawk."]);
 				global.tw_toast_timer = 180;
 			}
 			else
 			{
 				// Lane could not parse the old text (09-11 1:42:54 "Needs the mod enabled in
 				// save settings? What does that mean?" ... "Twitch mod?"). Name the thing.
-				global.tw_toast       = _who_s + " -> arise: CUCCO mode is OFF for this save (game settings)";
+				global.tw_toast       = _who_s + " -> arise: cucco is off for this save";
 				global.tw_toast_timer = 300;
 				global.tw_apply_refused = true; // no charge for a no-op
 			}
@@ -1163,11 +1175,11 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			if (instance_exists(global.pc) && global.pc.is_cucco)
 			{
 				tw_force_link_form();
-				global.tw_toast       = _who_s + " -> LINK again";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["LINK again", "LINK again. the chicken had a good run."]);
 			}
 			else
 			{
-				global.tw_toast       = _who_s + " -> already Link";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["already Link", "already Link. sadly."]);
 			}
 			global.tw_toast_timer = 180;
 			break;
@@ -1229,13 +1241,13 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			// owner "i was hoping for it to toasty rng". A paid, guaranteed one: the FLAWLESS splash with Toasty forced.
 			if (variable_global_exists("tw_toasty_1in") && global.tw_toasty_1in <= 0)
 			{
-				global.tw_toast       = _who_s + " -> Toasty is switched off (TOASTY row)";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["Toasty is switched off (TOASTY row)", "toasty is off. he is resting."]);
 				global.tw_toast_timer = 240;
 				global.tw_apply_refused = true;
 				break;
 			}
 			tw_toasty_pop(); // 12-17 owner: on its own, no FLAWLESS line
-			global.tw_toast       = _who_s + " -> TOASTY!";
+			global.tw_toast       = _who_s + " -> " + tw_pick_main(["TOASTY!", "TOASTY! AS ORDERED."]);
 			global.tw_toast_timer = 120;
 			break;
 
@@ -1264,7 +1276,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			}
 			else
 			{
-				global.tw_toast       = _who_s + " -> nothing playing";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["nothing playing", "enjoy the silence."]);
 			}
 			global.tw_toast_timer = 240;
 			break;
@@ -1285,7 +1297,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _qe = choose("shake", "disco", "moon", "shrink", "grow");
 				// 11-20 VOD 1:27 (Lane: "!qe 60" -> "it lasted like seconds"): the seconds now count, 3 s without one
 				twitch_apply(_qe, string((_arg_secs > 0) ? clamp(_arg_secs, 1, 60) : 3), _who_s, "");
-				global.tw_toast       = _who_s + " -> quantum entangled. observed: " + _qe + ". elsewhere: unknown.";
+				global.tw_toast       = tw_pick_main([_who_s + " -> quantum: " + _qe + " here. elsewhere: unknown", _who_s + " -> quantum: " + _qe + ". dont look."]);
 				global.tw_toast_timer = 240;
 			}
 			break;
@@ -1297,7 +1309,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			var _hc = tw_help_cat_canon(_arg);
 			if (string(_arg) != "" && _hc == "")
 			{
-				global.tw_toast       = "!help hurt / chaos / mobs / fun / rl / mods  (or just !help)";
+				global.tw_toast       = "!help hurt chaos mobs fun rl mods";
 				global.tw_toast_timer = 300;
 				break;
 			}
@@ -1307,7 +1319,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			// pinned list instead of 8 s of full-screen text.
 			if (!variable_global_exists("tw_help_card") || !global.tw_help_card)
 			{
-				global.tw_toast       = _who_s + " -> commands: see the pinned list, or !help <verb>";
+				global.tw_toast       = _who_s + " -> commands: pinned list, or !help verb";
 				global.tw_toast_timer = 240;
 				global.tw_apply_refused = true; // nothing drawn, nothing charged
 				break;
@@ -1339,7 +1351,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			}
 			if (variable_global_exists("tw_challenge") && global.tw_challenge)
 			{
-				global.tw_toast       = _who_s + " -> challenge is already on";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["challenge is already on", "challenge is already on. greedy."]);
 				global.tw_toast_timer = 180;
 				global.tw_apply_refused = true;
 				break;
@@ -1356,7 +1368,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				},
 				restore : function() { global.tw_challenge = false; global.tw_flip = false; }
 			});
-			global.tw_toast       = _who_s + " -> CHALLENGE: flipped until you leave, 4 hearts max, no reprieve";
+			global.tw_toast       = _who_s + " -> " + tw_pick_main(["CHALLENGE: 4 hearts, flipped, no help", "CHALLENGE! 4 hearts, flipped. suffer."]);
 			global.tw_toast_timer = 300;
 			break;
 
@@ -1372,7 +1384,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				reapply : function() { global.tw_confuse = true;  global.tw_confuse_v = true;  },
 				restore : function() { global.tw_confuse = false; global.tw_confuse_v = false; }
 			});
-			global.tw_toast       = _who_s + " -> DISORIENT: all four directions swapped " + string(round(_frames / 60)) + "s";
+			global.tw_toast       = tw_pick_main([_who_s + " -> DISORIENT " + string(round(_frames / 60)) + "s: every direction swapped", _who_s + " -> DISORIENT " + string(round(_frames / 60)) + "s. up is down."]);
 			global.tw_toast_timer = 240;
 			break;
 
@@ -1404,7 +1416,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 						},
 						restore : function() { global.tw_stasis = false; if (instance_exists(g)) g.pc_lock &= ~self.bits; }
 					});
-					global.tw_toast       = _who_s + " -> STASIS " + string(_st_secs) + "s. hang in there.";
+					global.tw_toast       = tw_pick_main([_who_s + " -> STASIS " + string(_st_secs) + "s. hang in there.", _who_s + " -> STASIS " + string(_st_secs) + "s. enjoy the view"]);
 					global.tw_toast_timer = 240;
 				}
 			}
@@ -1417,7 +1429,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _rs = Rando_reshuffle_enemies();
 				if (_rs == "")
 				{
-					global.tw_toast       = _who_s + " -> ENEMIES RESHUFFLED. the next screen is a surprise.";
+					global.tw_toast       = _who_s + " -> " + tw_pick_main(["ENEMIES RESHUFFLED. the next screen is a surprise.", "new enemies, who dis."]);
 					global.tw_toast_timer = 300;
 				}
 				else
@@ -1439,11 +1451,12 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		case "niceshot": case "whatasave": case "calculated": case "savage":
 		case "closeone": case "okay":      case "faking":     case "gg":
 		case "ez":       case "wow":       case "noproblem":  case "thanks":
+		case "mybad": case "sorry": case "omg": case "holycow": case "sick": case "needboost": case "igotit": case "taketheshot": case "thisisrl": // 12-25
 			{
 				global.tw_toast_timer = 0;
 				if (!variable_global_exists("tw_rl") || !global.tw_rl)
 				{
-					global.tw_toast         = _who_s + " -> rocket league is off (options > twitch)";
+					global.tw_toast         = _who_s + " -> " + tw_pick_main(["rocket league is off (twitch options)", "rocket league is off. this is zelda."]);
 					global.tw_toast_timer   = 240;
 					global.tw_apply_refused = true;
 					break;
@@ -1462,6 +1475,15 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					case "ez":         _rl_txt = "EZ";           break;
 					case "wow":        _rl_txt = "WOW!";         break;
 					case "noproblem":  _rl_txt = "NO PROBLEM.";  break;
+					case "mybad":         _rl_txt = "MY BAD..."; break;
+					case "sorry":         _rl_txt = "SORRY!"; break;
+					case "omg":           _rl_txt = "OMG!"; break;
+					case "holycow":       _rl_txt = "HOLY COW!"; break;
+					case "sick":          _rl_txt = "SIIIICK!"; break;
+					case "needboost":     _rl_txt = "NEED BOOST!"; break;
+					case "igotit":        _rl_txt = "I GOT IT!"; break;
+					case "taketheshot":   _rl_txt = "TAKE THE SHOT!"; break;
+					case "thisisrl":      _rl_txt = "THIS IS ROCKET LEAGUE!"; break;
 					default:           _rl_txt = "THANKS!";      break; // thanks
 				}
 				// muted: silently eaten, and refused so the points economy charges nobody
@@ -1502,8 +1524,8 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		// kills: who has killed the runner most this session (death blame, DeathScreen_Step)
 		case "kills":
 		{
-			var _kt = tw_kills_top(3);
-			global.tw_toast       = (_kt == "") ? "nobody has killed " + (instance_exists(f) ? "the runner" : "anyone") + " yet. chat, do better." : "KILLS: " + _kt;
+			var _kt = tw_kills_top(3, true);
+			global.tw_toast       = (_kt == "") ? "0 kills. chat, do better." : "KILLS: " + _kt;
 			global.tw_toast_timer = 300;
 			break;
 		}
@@ -1520,7 +1542,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		case "top":
 			if (variable_global_exists("tw_points_on") && global.tw_points_on)
 			{
-				var _pt = tw_points_top(3);
+				var _pt = tw_points_top(2);
 				global.tw_toast = (_pt == "") ? "no points yet. talk more." : "RICHEST: " + _pt;
 			}
 			else global.tw_toast = _who_s + " -> points are off. everyone is equally broke.";
@@ -1569,11 +1591,11 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			global.tw_flute_pending = { who : _who_s, fresh : true, paid : 0, payer : "" };
 			if (tw_flute_try_fire())
 			{
-				global.tw_toast = _who_s + " -> FLUTE! off to " + global.tw_flute_last_town; global.tw_toast_timer = 300;
+				global.tw_toast = _who_s + " -> " + tw_pick_main(["FLUTE! off to ", "next stop: "]) + global.tw_flute_last_town; global.tw_toast_timer = 300;
 			}
 			else
 			{
-				global.tw_toast = _who_s + " -> flute QUEUED: it plays when you're back on the overworld"; global.tw_toast_timer = 300;
+				global.tw_toast = _who_s + " -> flute QUEUED (overworld)"; global.tw_toast_timer = 300;
 				global.tw_apply_queued = true; // nothing has touched Link yet
 			}
 			break;
@@ -1583,7 +1605,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			// or an extra life. 1 in N (present_coal_1in=, default 4) is coal: a Santa Moblin. "!present coal" forces coal.
 			if (!tw_xmas())
 			{
-				global.tw_toast = _who_s + " -> presents only at Christmas (XMAS MODE row, Dec 1 - Jan 6)"; global.tw_toast_timer = 240;
+				global.tw_toast = _who_s + " -> presents: Dec 1 to Jan 6, XMAS MODE on"; global.tw_toast_timer = 240;
 				global.tw_apply_refused = true; break;
 			}
 			if (!tw_spawn_window_ok(_v, _who_s)) break; // Codex review 12-16: no drops mid-cutscene / menu / room change
@@ -1603,27 +1625,27 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			// XMAS (owner 12-16): Santa's sleigh crosses the top of the screen (5 s) and drops one present in front of Link.
 			if (!tw_xmas())
 			{
-				global.tw_toast = _who_s + " -> the sleigh only flies at Christmas (XMAS MODE row, Dec 1 - Jan 6)"; global.tw_toast_timer = 240;
+				global.tw_toast = _who_s + " -> sleigh: Dec 1 to Jan 6, XMAS MODE on"; global.tw_toast_timer = 240;
 				global.tw_apply_refused = true; break;
 			}
 			if (!global.tw_sleigh_on)
 			{
-				global.tw_toast = _who_s + " -> the sleigh is parked (santa_sleigh=0)"; global.tw_toast_timer = 240;
+				global.tw_toast = _who_s + " -> " + tw_pick_main(["the sleigh is parked (switched off)", "the sleigh is parked. santa is off."]); global.tw_toast_timer = 240;
 				global.tw_apply_refused = true; break;
 			}
 			if (global.tw_sleigh_p >= 0)
 			{
-				global.tw_toast = _who_s + " -> the sleigh is already overhead"; global.tw_toast_timer = 180;
+				global.tw_toast = _who_s + " -> " + tw_pick_main(["the sleigh is already overhead", "the sleigh is already up. one santa."]); global.tw_toast_timer = 180;
 				global.tw_apply_refused = true; break;
 			}
 			if (global.tw_sleigh_cd > 0)
 			{
-				global.tw_toast = _who_s + " -> Santa is busy, " + string(ceil(global.tw_sleigh_cd / 60)) + " s"; global.tw_toast_timer = 180;
+				global.tw_toast = _who_s + " -> Santa is busy, " + string(ceil(global.tw_sleigh_cd / 60)) + tw_pick_main([" s", " s. cookie break."]); global.tw_toast_timer = 180;
 				global.tw_apply_refused = true; break;
 			}
 			tw_sleigh_start(true, true);
 			global.tw_sleigh_cd = 60 * 60;
-			global.tw_toast = _who_s + " -> HO HO HO! Santa's sleigh is passing"; global.tw_toast_timer = 240;
+			global.tw_toast = _who_s + " -> " + tw_pick_main(["HO HO HO! Santa's sleigh is passing", "HO HO HO! look up.", "HO HO HO! do not shoot the sleigh."]); global.tw_toast_timer = 240;
 			break;
 
 		case "boulder":
@@ -1640,7 +1662,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			if (!variable_global_exists("tw_boulders")) global.tw_boulders = [];
 			if (array_length(global.tw_boulders) >= TW_BOULDER_MAX)
 			{
-				global.tw_toast = _who_s + " -> boulder refused: " + string(TW_BOULDER_MAX) + " on the map already"; global.tw_toast_timer = 240;
+				global.tw_toast = _who_s + tw_pick_main([" -> boulder refused: " + string(TW_BOULDER_MAX) + " on the map already", " -> no rock. " + string(TW_BOULDER_MAX) + " is a quarry."]); global.tw_toast_timer = 240;
 				global.tw_apply_refused = true; break;
 			}
 			{
@@ -1659,7 +1681,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				}
 				else
 				{
-					global.tw_toast = _who_s + " -> BOULDER! " + ((_bo_made == 1) ? "a rock" : string(_bo_made) + " rocks") + " in your way"; global.tw_toast_timer = 240;
+					global.tw_toast = _who_s + " -> BOULDER! " + tw_pick_main([((_bo_made == 1) ? "a rock" : string(_bo_made) + " rocks") + " in your way", "got a hammer?"]); global.tw_toast_timer = 240;
 				}
 			}
 			break;
@@ -1680,7 +1702,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			}
 			if (variable_global_exists("tw_prison_on") && global.tw_prison_on)
 			{
-				global.tw_toast = _who_s + " -> already in prison"; global.tw_toast_timer = 180;
+				global.tw_toast = _who_s + " -> " + tw_pick_main(["already in prison", "already doing time."]); global.tw_toast_timer = 180;
 				global.tw_apply_refused = true; break;
 			}
 			if (!variable_global_exists("tw_prison_next")) global.tw_prison_next = 0;
@@ -1700,7 +1722,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				reapply : function() { if (!tw_prison_step()) self.frames = 0; },
 				restore : function() { tw_prison_end(); }
 			});
-			global.tw_toast       = _who_s + " -> PRISON! exits locked: clear 3 waves to get out";
+			global.tw_toast       = _who_s + " -> " + tw_pick_main(["PRISON! exits locked: clear 3 waves to get out", "PRISON! 3 waves. no bail.", "PRISON! 3 waves. do not pass go."]);
 			global.tw_toast_timer = 300;
 			break;
 
@@ -1716,7 +1738,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			// !ambush [1-6] [secs] [weak|strong]: 3 blobs, 20 s, strong by default; max 6 (the grid), 60 s.
 			if (!instance_exists(g) || g.room_type != "C" || !variable_global_exists("OVERWORLD") || !instance_exists(global.OVERWORLD))
 			{
-				global.tw_toast         = _who_s + " -> ambush only works on the overworld";
+				global.tw_toast         = _who_s + " -> " + tw_pick_main(["ambush only works on the overworld", "no blobs indoors. overworld only."]);
 				global.tw_toast_timer   = 240;
 				global.tw_apply_refused = true;
 				break;
@@ -1761,7 +1783,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				}
 				if (_am_made <= 0)
 				{
-					global.tw_toast         = _who_s + " -> ambush refused: the overworld is full of blobs already";
+					global.tw_toast         = _who_s + " -> no ambush: too many blobs";
 					global.tw_toast_timer   = 240;
 					global.tw_apply_refused = true;
 					break;
@@ -1777,7 +1799,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					_am_rocks = tw_boulder_drop(3);
 					if (_am_rocks < 0) { global.tw_boulder_pending = { n : 3, who : _who_s }; _am_rocks = 3; } // mid-step: lands when he stops
 				}
-				global.tw_toast       = _who_s + " -> AMBUSH! " + string(_am_made) + ((_am_type == g.ENC_WEAK) ? " small" : " big") + " blob" + ((_am_made == 1) ? "" : "s") + " hunting you for " + string(_am_secs) + "s" + ((_am_rocks > 0) ? " + boulders" : "");
+				global.tw_toast       = _who_s + " -> AMBUSH! " + string(_am_made) + ((_am_type == g.ENC_WEAK) ? " small" : " big") + " blob" + ((_am_made == 1) ? "" : "s") + ((_am_rocks > 0) ? " + rocks" : "") + ", " + string(_am_secs) + "s";
 				global.tw_toast_timer = 240;
 			}
 			break;
@@ -1822,7 +1844,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					},
 					restore : function() { }
 				});
-				global.tw_toast       = _who_s + " -> SLIME RAIN rank " + string(_sl_rank) + " for " + string(round(_frames / 60)) + "s";
+				global.tw_toast       = tw_pick_main([_who_s + " -> SLIME RAIN rank " + string(_sl_rank) + " for " + string(round(_frames / 60)) + "s", _who_s + " -> SLIME RAIN rank " + string(_sl_rank) + " " + string(round(_frames / 60)) + "s. umbrella?", _who_s + " -> SLIME RAIN rank " + string(_sl_rank) + " " + string(round(_frames / 60)) + "s. bring a mop."]);
 				global.tw_toast_timer = 240;
 			}
 			break;
@@ -1835,7 +1857,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				reapply : function() { global.tw_rust_lvls = 2; },
 				restore : function() { global.tw_rust_lvls = 0; }
 			});
-			global.tw_toast       = _who_s + " -> RUST: sword hits 2 levels lower for " + string(round(_frames / 60)) + "s";
+			global.tw_toast       = tw_pick_main([_who_s + " -> RUST: sword hits 2 levels lower for " + string(round(_frames / 60)) + "s", _who_s + " -> RUST " + string(round(_frames / 60)) + "s. butter knife."]);
 			global.tw_toast_timer = 240;
 			break;
 		// adhd: "unable to stop moving for X seconds" (2:52:50); Gainey: "forced walk the last
@@ -1849,7 +1871,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				reapply : function() { global.tw_adhd = true;  },
 				restore : function() { global.tw_adhd = false; }
 			});
-			global.tw_toast       = _who_s + " -> ADHD: can't stop walking (no crouch, no elevators) for " + string(round(_frames / 60)) + "s";
+			global.tw_toast       = _who_s + " -> ADHD " + string(round(_frames / 60)) + "s: no stopping, no crouch";
 			global.tw_toast_timer = 240;
 			break;
 		// ---- HALLOWEEN WEEK 2026 (owner 10-28: "add some of our own dark Halloween easter eggs") ----
@@ -1858,7 +1880,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		case "trickortreat":
 			if (!tw_halloween())
 			{
-				global.tw_toast       = _who_s + " -> trick or treat is Halloween week only (Oct 24-31). come back then.";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["trick or treat: Oct 24 to Nov 1 only", "no candy today. Halloween week only."]);
 				global.tw_toast_timer = 240;
 				global.tw_apply_refused = true;
 				break;
@@ -1869,7 +1891,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _tk = string_lower(_who_s);
 				if (variable_struct_exists(global.tw_tot_last, _tk) && (current_time - global.tw_tot_last[$ _tk]) < 300000 && !tw_points_is_free(_who_s))
 				{
-					global.tw_toast       = _who_s + " -> one knock per 5 minutes";
+					global.tw_toast       = _who_s + " -> " + tw_pick_main(["one knock per 5 minutes", "one knock per 5 minutes. easy on the candy."]);
 					global.tw_toast_timer = 180;
 					global.tw_apply_refused = true;
 					break;
@@ -1878,7 +1900,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				if (irandom(1) == 0)
 				{
 					adjust_stat(9999, 9999);
-					global.tw_toast       = _who_s + " -> TREAT! full hearts and magic";
+					global.tw_toast       = _who_s + " -> " + tw_pick_main(["TREAT! full hearts and magic", "TREAT! all full. no rocks."]);
 					global.tw_toast_timer = 240;
 				}
 				else
@@ -1895,7 +1917,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 						}
 						global.pc.iframes_timer = max(global.pc.iframes_timer, 4);
 					}
-					global.tw_toast       = _who_s + " -> TRICK! two hearts gone" + (_skulls > 0 ? " and " + string(_skulls) + " skulls" : "");
+					global.tw_toast       = _who_s + " -> TRICK! two hearts gone" + (_skulls > 0 ? " and " + string(_skulls) + " skulls" : tw_pick_main(["", ". you got a rock."]));
 					global.tw_toast_timer = 240;
 				}
 			}
@@ -1941,7 +1963,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _he = global.tw_active[_hi];
 				if (is_struct(_he) && variable_struct_exists(_he, "idx") && variable_struct_exists(_he, "len")) { _he.frames = min(_he.frames, 1200); _he.len = 20; break; }
 			}
-			global.tw_toast       = _who_s + " -> HAUNTED: dark, ghosts, skulls, 20s";
+			global.tw_toast       = _who_s + " -> " + tw_pick_main(["HAUNTED: dark, ghosts, skulls, 20s", "HAUNTED. who ya gonna call"]);
 			global.tw_toast_timer = 240;
 			break;
 		case "ghost":
@@ -1951,7 +1973,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				reapply : function() { global.tw_ghost = true;  },
 				restore : function() { global.tw_ghost = false; }
 			});
-			global.tw_toast       = _who_s + " -> GHOSTS " + string(round(_frames / 60)) + "s. they are still there.";
+			global.tw_toast       = tw_pick_main([_who_s + " -> GHOSTS " + string(round(_frames / 60)) + "s. they are still there.", _who_s + " -> GHOSTS " + string(round(_frames / 60)) + "s. do not cross the streams."]);
 			global.tw_toast_timer = 240;
 			break;
 
@@ -1961,7 +1983,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			if (!tw_spawn_window_ok(_v, _who_s)) break;
 			if (!instance_exists(g) || g.dungeon_num <= 0)
 			{	// the block lands as palace break-tiles; outside a palace that rewrites town/cave floors
-				global.tw_toast       = _who_s + " -> crush needs a palace";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["crush needs a palace", "crush needs a palace. they have ceilings."]);
 				global.tw_toast_timer = 240;
 				global.tw_apply_refused = true;
 				break;
@@ -1971,7 +1993,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _cr_x = (global.pc.xl + 8) & ~15;
 				var _cr_y = max(viewYT() + 16, global.pc.yt - 80);
 				GameObject_create(_cr_x, _cr_y, FaBlA, 1);
-				global.tw_toast       = _who_s + " -> CRUSH incoming";
+				global.tw_toast       = _who_s + " -> " + tw_pick_main(["CRUSH incoming", "CRUSH incoming. look up.", "CRUSH incoming. do not look up."]);
 				global.tw_toast_timer = 180;
 			}
 			break;
@@ -1986,7 +2008,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				var _pct = clamp(_amt > 0 ? _amt : 10, 1, 50);
 				var _take = ceil(f.xp * _pct / 100);
 				f.xp = max(0, f.xp - _take);
-				global.tw_toast       = _who_s + " -> tax: -" + string(_take) + " xp (" + string(_pct) + "%)";
+				global.tw_toast       = tw_pick_main([_who_s + " -> tax: -" + string(_take) + " xp (" + string(_pct) + "%)", _who_s + " -> tax: -" + string(_take) + " xp. the king thanks you."]);
 				global.tw_toast_timer = 240;
 			}
 			break;
@@ -2025,7 +2047,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					}
 				}
 			});
-			global.tw_toast       = _who_s + " -> BEEF: double HP, double damage, big mobs (bosses too) " + string(round(_frames / 60)) + "s";
+			global.tw_toast       = tw_pick_main([_who_s + " -> BEEF " + string(round(_frames / 60)) + "s: mobs 2x hp, 2x damage", _who_s + " -> BEEF " + string(round(_frames / 60)) + "s. wheres the beef?"]);
 			global.tw_toast_timer = 240;
 			break;
 		case "dmgup":
@@ -2035,7 +2057,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				reapply : function() { global.tw_dmg_mult = 2; },
 				restore : function() { global.tw_dmg_mult = 1; }
 			});
-			global.tw_toast       = _who_s + " -> DOUBLE DAMAGE " + string(round(_frames / 60)) + "s";
+			global.tw_toast       = tw_pick_main([_who_s + " -> DOUBLE DAMAGE " + string(round(_frames / 60)) + "s", _who_s + " -> DOUBLE DAMAGE " + string(round(_frames / 60)) + "s. dodge."]);
 			global.tw_toast_timer = 240;
 			break;
 
@@ -2051,7 +2073,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				},
 				restore : function() { }
 			});
-			global.tw_toast       = _who_s + " -> ATTRITION " + string(round(_frames / 60)) + "s";
+			global.tw_toast       = tw_pick_main([_who_s + " -> ATTRITION " + string(round(_frames / 60)) + "s", _who_s + " -> ATTRITION " + string(round(_frames / 60)) + "s. drip drip."]);
 			global.tw_toast_timer = 240;
 			break;
 
@@ -2105,7 +2127,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					case "upstab": case "upthrust": case "ustab": case "up": _dbits = PC_LOCK_ATK4; break;
 					case "all":      case "everything":          _dbits = PC_LOCK_JUMP | PC_LOCK_ATK1 | PC_LOCK_ATK2 | PC_LOCK_ATK3 | PC_LOCK_ATK4 | PC_LOCK_SPEL; break;
 					default:
-						global.tw_toast       = "deny: spell/jump/stab/crouchstab/downstab/upstab/all  (add OFF to lift, or !undeny)";
+						global.tw_toast       = "deny: spell jump stab all upstab downstab crouchstab";
 						global.tw_toast_timer = 300;
 						global.tw_apply_refused = true; // a help message is not a 25-pt effect
 						break;
@@ -2127,7 +2149,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					}
 					else
 					{
-						global.tw_toast       = _who_s + " -> nothing is denied";
+						global.tw_toast       = _who_s + " -> " + tw_pick_main(["nothing is denied", "nothing is denied. yet."]);
 						global.tw_toast_timer = 180;
 						global.tw_apply_refused = true; // no charge for a no-op
 					}
@@ -2189,7 +2211,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 				file_text_write_string(_sf, string(_who_s) + ": " + string(_arg));
 				file_text_writeln(_sf);
 				file_text_close(_sf);
-				global.tw_toast       = _who_s + " -> logged. gainey will read it. maybe.";
+				global.tw_toast       = _who_s + " -> " + tw_pick(["logged. gainey will read it. maybe.", "logged. gainey reads it. lane wont.", "logged. no promises.", "logged. the pile grows."]);
 				global.tw_toast_timer = 240;
 			}
 			break;
@@ -2246,13 +2268,21 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		}
 	}
 
+	// 12-25: a plate that is only the command word gets a quip 1 time in 3
+	if (_known && !global.tw_apply_refused && global.tw_toast == _who_s + " -> " + _v && irandom(2) == 0)
+	{
+		var _quip = tw_verb_quip(_v);
+		if (_quip != "") global.tw_toast = _who_s + " -> " + _quip;
+	}
+
 	if (_known && global.tw_enabled && global.tw_apply_ok == false) global.tw_apply_ok = !global.tw_apply_refused;
 	global.tw_apply_refused = false;
 
 	if (_known && global.tw_enabled)
 	{
 		// 69/420 nod -- appended after whatever the verb's own toast says.
-		if (_nice && global.tw_toast_timer > 0) global.tw_toast += "  (NICE)";
+		// 12-25: a few more numbers, and only when the plate has room for the whole tail.
+		if (_num_tail != "" && global.tw_toast_timer > 0 && tw_toast_tail_fits(global.tw_toast, _num_tail)) global.tw_toast += _num_tail;
 
 		if (global.tw_apply_ok)
 		{
@@ -2314,7 +2344,8 @@ function tw_verb_is_friendly(_v, _arg = "") {
 		"music","np","nowplaying","track","song","z2song","points","pts","bal","top","kills","bet","bounty",
 		"help","version","ver","build","suggest","donothing","rip","blip","coincidence","getfed",
 		"toasty","taunt","heylisten","fatality","friendship","flawless","finisher","babality",
-		"niceshot","whatasave","calculated","savage","closeone","okay","faking","gg","ez","wow","noproblem","thanks"
+		"niceshot","whatasave","calculated","savage","closeone","okay","faking","gg","ez","wow","noproblem","thanks",
+		"mybad","sorry","omg","holycow","sick","needboost","igotit","taketheshot","thisisrl"
 	];
 	if (_v == "spell" || _v == "magic")
 	{   // the FAIRY spell can make a chicken of him: every other spell is fine
@@ -2341,6 +2372,22 @@ function tw_navi_pick(_nasty) {
 	return (irandom(1) == 0) ? "snd_navi_look" : "snd_navi_hello";
 }
 
+
+/// @description  tw_kahn_words(sample) -- the !taunt plate says what the sample says.
+function tw_kahn_words(_s) {
+	switch (_s)
+	{
+		case "snd_kahn_best": return "IS THAT YOUR BEST?";
+		case "snd_kahn_fool": return "YOU WEAK PATHETIC FOOL";
+		case "snd_kahn_nuthin": return "YOU ARE NOTHING.";
+		case "snd_kahn_bow2me": return "BOW TO ME.";
+		case "snd_kahn_feelpower": return "FEEL THE POWER!";
+		case "snd_kahn_willdie": return "YOU WILL DIE, MORTAL.";
+		case "snd_kahn_neverwin": return "YOU WILL NEVER WIN.";
+		case "snd_kahn_laugh1": case "snd_kahn_laugh2": return tw_pick(["HA HA HA HA.", "ITS OFFICIAL. YOU SUCK."]);
+	}
+	return "SHAO KAHN taunts you";
+}
 
 /// @description  tw_navi_say(asset name) -- one Navi line now, unless the NAVI VOICE row is off. Returns true if it played.
 function tw_navi_say(_name = "snd_navi_heylisten") {
@@ -2778,7 +2825,7 @@ function tw_effects_clear_all(_on_death, _session = true) {
 
 
 /// @description  tw_kills_top(n) -- "name x3, name x1" for the n chatters with the most kills this session.
-function tw_kills_top(_n) {
+function tw_kills_top(_n, _short = false) { // _short: names cut to 8 so three fit the plate
 	if (!variable_global_exists("tw_kills") || !ds_exists(global.tw_kills, ds_type_map)) return "";
 	var _rows = [];
 	var _k = ds_map_find_first(global.tw_kills);
@@ -2791,7 +2838,7 @@ function tw_kills_top(_n) {
 	array_sort(_rows, function(_a, _b) { return _b.n - _a.n; });
 	var _out = "";
 	for (var _i = 0; _i < min(_n, array_length(_rows)); _i++)
-		_out += (_i > 0 ? ", " : "") + _rows[_i].who + " x" + string(_rows[_i].n);
+		_out += (_i > 0 ? ", " : "") + (_short ? string_copy(_rows[_i].who, 1, 8) + " " : _rows[_i].who + " x") + string(_rows[_i].n);
 	return _out;
 }
 
@@ -2848,7 +2895,7 @@ function tw_prison_step() {
 		if (_alive > 0 && _p.wave_frames < TW_PRISON_WAVE_MAX_F) return true;
 		if (_p.wave >= TW_PRISON_WAVES)
 		{
-			tw_toast_push("PRISON BREAK!", "you walk free", "win");
+			tw_toast_push("PRISON BREAK!", tw_pick(["you walk free", "time served", "good behavior. sort of.", "chat posted bail. kidding."]), "win");
 			return false;
 		}
 	}
@@ -2875,7 +2922,7 @@ function tw_prison_step() {
 	}
 	global.pc.iframes_timer = max(global.pc.iframes_timer, 4);
 	global.tw_prison_fast = (_p.wave >= TW_PRISON_WAVES); // FAST MUSIC on the last wave (owner 11-09)
-	tw_toast_push("PRISON WAVE " + string(_p.wave) + "/" + string(TW_PRISON_WAVES), "", "chat");
+	tw_toast_push("PRISON WAVE " + string(_p.wave) + "/" + string(TW_PRISON_WAVES) + ((_p.wave == TW_PRISON_WAVES) ? ". last one." : ""), "", "chat");
 	return true;
 }
 

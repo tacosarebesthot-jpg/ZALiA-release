@@ -13,7 +13,7 @@ function adjust_stat(argument0, argument1) {
 	if (argument1!=0) f.mp = clamp(f.mp+argument1, 0,get_stat_max(STR_Magic));
 	if (argument1<0 && _rl_mp_was>0 && f.mp==0
 	&&  variable_global_exists("tw_rl") && global.tw_rl && current_time - global.tw_rl_boost_t > 10000)
-	{   global.tw_rl_boost_t = current_time; tw_toast_push("NEED BOOST!", "", "warn");  }
+	{   global.tw_rl_boost_t = current_time; tw_toast_push(tw_pick_main(["NEED BOOST!", "NEED BOOST! NEED BOOST!"]), "", "warn");  }
 
 
 

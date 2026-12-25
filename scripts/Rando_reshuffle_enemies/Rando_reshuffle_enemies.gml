@@ -21,7 +21,7 @@ function Rando_reshuffle_enemies() {
 	if (!instance_exists(f) || f.file_num < 1) return "no file loaded";
 	var _method = val(f.dm_rando[?STR_Randomize+STR_Enemy+STR_Method]);
 	if (_method != 1 && _method != 2) return "this seed has no enemy randomizer";
-	if (!global.EnemyRando_enabled) return "enemy rando is turned off (randomizer page)"; // the room loaders honour that toggle
+	if (!global.EnemyRando_enabled) return "enemy rando is off (rando page)"; // the room loaders honour that toggle
 
 	// class of an objver: 1 ground, 2 flying, 3 spawner, 0 unknown
 	static _class_of = function(_objver) {

@@ -180,7 +180,7 @@ function dev_unlock_fire() {
 	&& !(variable_global_exists("dev_code_unlocked") && global.dev_code_unlocked))
 	{
 		global.dev_code_unlocked  = true;
-		global.konami_toast       = "DEV HOTKEYS UNLOCKED";
+		global.konami_toast       = tw_pick_main(["DEV HOTKEYS UNLOCKED", "HOTKEYS UNLOCKED. SHH."]);
 		global.konami_toast_timer = 180;
 		exit;
 	}
@@ -189,7 +189,7 @@ function dev_unlock_fire() {
 	global.dev_code_unlocked = global.dev_unlocked; // the code grants FULL dev (bare hotkeys too) -- dev_hotkeys_avail()
 
 	// Reuse the Konami toast so there is one drawing path for both.
-	global.konami_toast       = global.dev_unlocked ? "DEV TOOLS UNLOCKED" : "DEV TOOLS HIDDEN";
+	global.konami_toast       = global.dev_unlocked ? tw_pick_main(["DEV TOOLS UNLOCKED", "DEV TOOLS ON. BE GOOD."]) : tw_pick_main(["DEV TOOLS HIDDEN", "TOOLS HIDDEN. WHAT TOOLS?"]);
 	global.konami_toast_timer = 180;
 
 	if (DEV) show_debug_message("[DEV] dev_unlocked = " + string(global.dev_unlocked));
@@ -218,6 +218,8 @@ function konami_fire() {
 
 	// on-screen toast (drawn by the KONAMI block in Surface_Draw_GUI_End). ASCII-only
 	// so the default font (-1) glyph coverage is reliable.
-	global.konami_toast       = "KONAMI! FULL HEAL +3 LIVES";
+	var _kp = tw_pick_pair([["KONAMI! FULL HEAL +3 LIVES", "KONAMI"], ["KONAMI! FULL HEAL +3 LIVES", "30 LIVES NOT INCLUDED"], ["UP UP DOWN DOWN. IT WORKED", "FULL HEAL +3 LIVES"]]);
+	global.konami_toast       = _kp[0];
+	global.konami_toast_sub   = _kp[1];
 	global.konami_toast_timer = 180;
 }

@@ -210,7 +210,7 @@ function twitch_irc_handle_line(_line) {
 		else if (tts_available())
 		{
 			tts_stop();
-			global.tw_toast       = _sender + " -> tts stopped";
+			global.tw_toast       = _sender + " -> " + tw_pick_main(["tts stopped", "tts stopped. finally."]);
 			global.tw_toast_timer = 120;
 		}
 		return;
@@ -235,14 +235,14 @@ function twitch_irc_handle_line(_line) {
 		}
 		else if (variable_global_exists("tw_irc_channel") && _target == string_lower(string(global.tw_irc_channel)))
 		{
-			global.tw_toast       = _sender + " -> nice try. the streamer stays.";
+			global.tw_toast       = _sender + " -> " + tw_pick_main(["nice try. the streamer stays.", "nice try. he lives here."]);
 			global.tw_toast_timer = 240;
 		}
 		else if (_verb == "ignore" || _verb == "mute")
 		{
 			var _selfig = (_target == string_lower(_sender));
 			tw_ignore_add(_target, _selfig);
-			global.tw_toast       = _selfig ? (_sender + " IGNORED THEMSELVES (type !unignore to come back)") : (_sender + " -> " + _target + " IGNORED (mods: !unignore " + _target + ")");
+			global.tw_toast       = _selfig ? (_sender + " -> ignored themselves. !unignore to undo") : (_sender + " -> " + _target + " IGNORED. !unignore");
 			global.tw_toast_timer = 300;
 		}
 		else
@@ -280,7 +280,7 @@ function twitch_irc_handle_line(_line) {
 				if (_sugg != "")
 				{
 					global.tw_fz_toast_frame = global.tw_irc_frame;
-					global.tw_toast       = _sender + " -> !" + _verb + "? did you mean !" + _sugg;
+					global.tw_toast       = _sender + " -> !" + _verb + tw_pick_main(["? did you mean !", "? close. !"]) + _sugg;
 					global.tw_toast_timer = 240;
 				}
 			}
@@ -315,7 +315,7 @@ function twitch_irc_handle_line(_line) {
 			{
 				global.tw_ucd_toast_frame = global.tw_irc_frame;
 				var _ucd_left = ceil((global.tw_user_cooldown_frames - (global.tw_irc_frame - _ul)) / 60);
-				global.tw_toast       = _sender + " -> WAIT " + string(_ucd_left) + "S (your cooldown)";
+				global.tw_toast       = _sender + " -> WAIT " + string(_ucd_left) + tw_pick_main(["S (your cooldown)", "S. you again?"]);
 				global.tw_toast_timer = 120;
 			}
 			return;
@@ -337,7 +337,7 @@ function twitch_irc_handle_line(_line) {
 			{
 				global.tw_cd_toast_frame = global.tw_irc_frame;
 				var _cd_left = ceil((global.tw_irc_cooldown_frames - (global.tw_irc_frame - global.tw_irc_last_cmd)) / 60);
-				global.tw_toast       = _sender + " -> WAIT " + string(_cd_left) + "S (cooldown)";
+				global.tw_toast       = _sender + " -> WAIT " + string(_cd_left) + tw_pick_main(["S (cooldown)", "S. patience, chat."]);
 				global.tw_toast_timer = 120;
 			}
 			return;

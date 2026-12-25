@@ -186,7 +186,7 @@ function tw_jokes_pick(_key, _fallback, _save_name) {
 function tw_jokes_format(_text, _save_name) {
 	var _t = string(_text);
 	while (string_pos("{chatter}", _t) > 0) _t = string_replace(_t, "{chatter}", tw_chatter_pick());
-	if (string_pos("{boss}", _t) > 0) _t = string_replace_all(_t, "{boss}", tw_boss_name());
+	if (string_pos("{boss}", _t) > 0) _t = string_replace_all(_t, "{boss}", (tw_boss_name() == "THUNDERBIRD") ? "T-BIRD" : tw_boss_name());
 	if (string_pos("{name}", _t) > 0)
 	{
 		var _nm = string_upper(tw_trim(string(_save_name)));
@@ -495,7 +495,8 @@ function tw_rl_swing(_swinging) {
 		if (global.tw_rl_swings >= 5)
 		{
 			global.tw_rl_swings = 0;
-			tw_toast_push("WHIFF", "5 SWINGS, 0 HITS", "warn");
+			var _wh = tw_pick_pair([["WHIFF", "5 SWINGS, 0 HITS"], ["TAKE THE SHOT!", "5 SWINGS, 0 HITS"], ["NICE SHOT!", "5 SWINGS, 0 HITS"], ["WHIFF", "5 SWINGS. THE AIR SURVIVED."], ["I GOT IT!", "5 SWINGS. HE DID NOT."]]);
+			tw_toast_push(_wh[0], _wh[1], "warn");
 		}
 	}
 	global.tw_rl_swinging = _swinging;
@@ -514,10 +515,11 @@ function tw_toast_from_line(_line) {
 	}
 	var _u = string_upper(_l);
 	if (string_pos("NOW PLAYING: ", _u) == 1) { tw_toast_push(string_delete(_l, 1, 13), "NOW PLAYING", "music"); return; }
+	if (string_pos("ZALIA ", _u) == 1) { tw_toast_push(_l, tw_pick(["", "STILL A FAN GAME."]), "info"); return; } // !version
 	var _kind = "info";
 	if (string_pos("CHAT KILL", _u) > 0 || string_pos("LEVEL UP", _u) > 0 || string_pos("FLAWLESS", _u) > 0
 	||  string_pos("FATALITY", _u) > 0  || string_pos("FRIENDSHIP", _u) > 0 || string_pos("KONAMI", _u) > 0
-	||  string_pos("UNLOCKED", _u) > 0)  _kind = "win";
+	||  string_pos("UNLOCKED", _u) > 0 || string_pos(", LINK 0", _u) > 0)  _kind = "win";
 	else if (string_pos("LOST", _u) > 0 || string_pos("RECONNECT", _u) > 0 || string_pos("FAIL", _u) > 0) _kind = "warn";
 	else if (string_pos("CHAT LINK", _u) > 0 || string_pos("TWITCH", _u) > 0 || string_pos("VS CHAT", _u) > 0) _kind = "info";
 	// MK2 lines (splash fallback, flawless tracker, mk strings) are easter eggs: always shown (owner 09-15)
@@ -553,7 +555,8 @@ function tw_toast_legacy_poll() {
 	{
 		if (global.konami_toast_timer > global.tw_konami_seen)
 		{
-			if (variable_global_exists("konami_toast")) tw_toast_push(global.konami_toast, "KONAMI", "win", "egg"); // easter egg: always shown
+			if (variable_global_exists("konami_toast")) 
+			{   tw_toast_push(global.konami_toast, global.konami_toast_sub, "win", "egg"); global.konami_toast_sub = "KONAMI";  } // easter egg: always shown
 			global.konami_toast_timer = 0;
 		}
 		global.tw_konami_seen = global.konami_toast_timer;
@@ -689,6 +692,16 @@ function tw_halloween() {
 function tw_help_show(_cat = "") {
 	global.tw_help_timer = 480;
 	global.tw_help_cat   = tw_help_cat_canon(_cat);
+	// 12-25: one page in three gets a joke row at the bottom (not the two pages that fill the screen).
+	// Picked here: tw_help_draw runs every frame.
+	global.tw_help_foot  = "";
+	if (global.tw_help_cat != "" && global.tw_help_cat != "mobs" && global.tw_jokes_mode > 0 && irandom(2) == 0)
+	{
+		var _fl = ["THIS CARD BLOCKS THE VIEW. SORRY LANE.", "8 SECONDS. READ FAST. LANE WONT.", "HE CAN HEAR YOU TYPING.", "TYPE RESPONSIBLY."];
+		if (global.tw_help_cat == "hurt")  array_push(_fl, "THIS IS NOT A TO-DO LIST.");
+		if (global.tw_help_cat == "chaos") array_push(_fl, "EVERY WORD HERE HAS KILLED HIM ONCE.");
+		global.tw_help_foot = tw_pick(_fl);
+	}
 }
 
 /// @description  tw_help_cat_canon(word) -> "help" / "hurt" / "chaos" / "mobs" / "fun" / "rl" / "mods", or "" (the full card).
@@ -734,7 +747,7 @@ function tw_help_rows(_cat) {
 	switch (_cat)
 	{
 		case "help": return [
-			"HELP THE RUNNER         (!HELP HURT NEXT)",
+			"HELP THE RUNNER       (!HELP HURT NEXT)",
 			"!HEAL N    FULL HP, OR N QUARTER BOXES",
 			"!MP N      FULL MP, OR N POINTS",
 			"!REFILL    FULL HP AND MP   !1UP  A LIFE",
@@ -744,7 +757,7 @@ function tw_help_rows(_cat) {
 			"!THUNDER   CAST THAT SPELL FOR REAL"
 		];
 		case "hurt": return [
-			"HURT THE RUNNER        (!HELP CHAOS NEXT)",
+			"HURT THE RUNNER      (!HELP CHAOS NEXT)",
 			"!HURT N    N QUARTER BOXES, NEVER LETHAL",
 			"!DRAIN N   DRAIN MAGIC",
 			"!POISON    SLOW LETHAL DRIP",
@@ -756,7 +769,7 @@ function tw_help_rows(_cat) {
 			"!CATSLAP  3 SLAPS THAT KNOCK LINK AROUND"
 		];
 		case "chaos": return [
-			"CHAOS, ALL TIMED        (!HELP MOBS NEXT)",
+			"CHAOS, ALL TIMED      (!HELP MOBS NEXT)",
 			"!SPEED !SLOW   FAST OR MARSH LEGS",
 			"!SHRINK !GROW  TINY OR HUGE LINK",
 			"!FLIP  MIRROR  !CONFUSE  SWAP LEFT/RIGHT",
@@ -766,17 +779,17 @@ function tw_help_rows(_cat) {
 			"!ROOT  NO WALK/JUMP  !STASIS S  FREEZE",
 			"!DENY MOVE S  LOCK A MOVE  !UNDENY",
 			"!GHOST  INVISIBLE MOBS  !FLASHBANG",
-			"!ADHD S  CANT STOP WALKING  !RUST  SWORD -2",
+			"!ADHD S  NO STOPPING   !RUST  SWORD -2",
 			"ADD SECONDS: !SLOW 20  (5 TO 60)"
 		];
 		case "mobs": return [
-			"MOBS / DUNGEON MASTER    (!HELP FUN NEXT)",
-			"!SPAWN ENEMY N  UP TO 6. BLUE = STRONG.",
-			"  DAIRA MOBLIN GRUNT GORIYA ZORA STALFOS",
-			"  BOT BAT ATTA MYU ANERU BAGIN BLOOBY BOON",
-			"  BUBBLE DEELER DOOMKNOCKER FOKKA GERU",
-			"  IRONKNUCKLE LOWDER MAGNOT MAGO MAU RA",
-			"  OCTOROK TEKTITE WIZARD WOSU EYENOCC ...",
+			"MOBS / DUNGEON MASTER  (!HELP FUN NEXT)",
+			"!SPAWN ENEMY N  UP TO 6. BLUE: STRONG.",
+			"DAIRA MOBLIN GRUNT GORIYA ZORA STALFOS",
+			"BOT BAT ATTA MYU ANERU BAGIN BLOOBY BOON",
+			"BUBBLE DEELER DOOMKNOCKER FOKKA GERU",
+			"IRONKNUCKLE LOWDER MAGNOT MAGO MAU RA",
+			"OCTOROK TEKTITE WIZARD WOSU EYENOCC ...",
 			"!SPAWN RANDOM   !SLIMED RANK SECS  RAIN",
 			"!SWARM N   RANDOM PACK   !FLAME  HECKLER",
 			"!AMBUSH N  OVERWORLD BLOBS HUNT YOU",
@@ -801,9 +814,9 @@ function tw_help_rows(_cat) {
 			"!KILLS  WHO KILLED THE RUNNER MOST",
 			"!VOTE X Y S  CHAT PICKS ONE OF TWO",
 			"!BET WIN N  ON THE BOSS: WIN 2X",
-			"  FLAWLESS 5X  DEATH 3X  (BOSS ON SCREEN)",
+			"  FLAWLESS 5X  DEATH 3X  (AT A BOSS)",
 			"!BOUNTY MOB N  2X ON ITS NEXT KILL",
-			"!TRICKORTREAT  GAMBLE  !HAUNT  (OCT 24-31)",
+			"!TRICKORTREAT GAMBLE  !HAUNT (HALLOWEEN)",
 			"!VERSION  BUILD   !HELP PAGE  THIS CARD"
 		];
 		case "rl": return [
@@ -811,6 +824,8 @@ function tw_help_rows(_cat) {
 			"!NICESHOT !WHATASAVE !CALCULATED",
 			"!SAVAGE !CLOSEONE !OKAY !FAKING",
 			"!GG !EZ !WOW !NOPROBLEM !THANKS",
+			"!TAKETHESHOT !NEEDBOOST !THISISRL !OMG",
+			"!MYBAD !SORRY !HOLYCOW !SICK !IGOTIT",
 			"SAME PLATE 3X IN 6S MUTES CHAT 4S."
 		];
 		case "mods": return [
@@ -824,29 +839,29 @@ function tw_help_rows(_cat) {
 		];
 	}
 	return [
-		"HOW CHAT PLAYS: TYPE !WORD IN CHAT   V" + ZALIA_VERSION,
-		"HELP  !HEAL !MP !REFILL !1UP !FAIRY !LINK",
-		"      !PROTECT !REFLECT !INVULN",
+		"HOW CHAT PLAYS: TYPE !WORD    V" + ZALIA_VERSION,
+		"HELP  !HEAL !MP !REFILL !1UP !FAIRY",
+		"      !PROTECT !REFLECT !INVULN !LINK",
 		"HURT  !HURT !DRAIN !POISON !TAX !DMGUP",
 		"      !ATTRITION !CURSE !STEAL !CATSLAP",
 		"CHAOS !SLOW !SPEED !FLIP !CONFUSE !DARK",
 		"      !SHAKE !DISCO !MOON !ICE !ROOT",
 		"      !DENY !UNDENY !STASIS !DISORIENT",
 		"      !FLASHBANG",
-		"MOBS  !SPAWN !SWARM !FREEZE !SMITE !PARTY",
+		"MOBS  !SPAWN !SWARM !FREEZE !SMITE",
 		"      !FLAME !ARISE !CUCCO !CHALLENGE",
-		"      !SLIMED !RUST !ADHD",
+		"      !SLIMED !RUST !ADHD !PARTY",
 		"FUN   !NP !SUGGEST !METH !FATALITY",
 		"      !QUANTUMENTANGLE !HELP !POINTS",
-		"      !GHOST !CRUSH !RESHUFFLE",
+		"      !GHOST !CRUSH !RESHUFFLE !KILLS",
 		"      !TRICKORTREAT !HAUNT  (HALLOWEEN)",
-		"      !VOTE A B !KILLS !TOP !IGNORE (MODS)",
+		"      !VOTE A B !TOP !IGNORE (MODS)",
 		// round 11 quick chat. Two rows, not one: the card is a fixed 8 px sprite font and the
 		// widest row it can hold is ~41 characters before it runs off a 320 px GUI.
 		"RL    !NICESHOT !WHATASAVE !CALCULATED",
 		"      !GG !EZ !WOW !SAVAGE !OKAY !THANKS",
 		"ADD A NUMBER FOR SECONDS: !SLOW 20",
-		"!HELP HURT/CHAOS/MOBS/FUN/RL/MODS FOR MORE"
+		"MORE: !HELP HURT/CHAOS/MOBS/FUN/RL/MODS"
 	];
 }
 
@@ -856,6 +871,7 @@ function tw_help_draw() {
 	if (tw_toast_secs_get("chat") <= 0) { global.tw_help_timer = 0; return; }
 	global.tw_help_timer--;
 	var _rows = tw_help_rows(variable_global_exists("tw_help_cat") ? global.tw_help_cat : "");
+	if (variable_global_exists("tw_help_foot") && global.tw_help_foot != "") array_push(_rows, global.tw_help_foot);
 	var _gw = display_get_gui_width();  if (_gw <= 0) _gw = 320;
 	var _gh = display_get_gui_height(); if (_gh <= 0) _gh = 240;
 	var _s  = max(1, floor(_gh / 240));
@@ -1023,8 +1039,9 @@ function tw_reflect_hint(_where) {
 	if (!variable_global_exists("tw_reflect_hint_time")) global.tw_reflect_hint_time = -100000;
 	if (current_time - global.tw_reflect_hint_time < 20000) return;   // not twice in 20 s
 	global.tw_reflect_hint_time = current_time;
-	if (_where == "boss") tw_toast_push("CAROCK NEEDS REFLECT", "YOU DONT HAVE IT. HE WONT DIE.", "warn");
-	else                  tw_toast_push("THIS PALACE ENDS IN CAROCK", "NEEDS REFLECT. YOU HAVE NONE.", "warn");
+	var _rh = (_where == "boss") ? tw_pick_pair([["CAROCK NEEDS REFLECT", "YOU DONT HAVE IT. HE WONT DIE."], ["CAROCK NEEDS REFLECT", "LANE. READ THIS ONE. PLEASE."], ["NO REFLECT. NO KILL.", "CAROCK ONLY DIES TO REFLECT."]])
+	                             : tw_pick_pair([["THIS PALACE ENDS IN CAROCK", "NEEDS REFLECT. YOU HAVE NONE."], ["CAROCK IS AT THE END", "NO REFLECT. TURN AROUND."], ["THIS PALACE WANTS REFLECT", "YOU DO NOT HAVE IT. YET."]]);
+	tw_toast_push(_rh[0], _rh[1], "warn");
 }
 
 // ─── item jingle (round 10h, owner's idea: the OG Zelda item fanfare) ──────────
@@ -1043,4 +1060,79 @@ function item_get_jingle(_theme_key) {
 		if (_s != -1 && audio_exists(_s)) { aud_play_sound(_s, -1, false, -1, _theme_key); return; }
 	}
 	aud_play_sound(get_audio_theme_track(_theme_key), -1, false, -1, _theme_key);
+}
+
+// ---- joke picks (2026-12-25: the rest of the joke lines) ---------------------------------
+/// @description  tw_pick(arr) -- one random entry of an array ("" for an empty one)
+function tw_pick(_arr) {
+	var _n = array_length(_arr);
+	if (_n <= 0) return "";
+	return _arr[irandom(_n - 1)];
+}
+
+/// @description  tw_pick_main(arr) -- entry 0 half the time, else any entry. Entry 0 is today's text,
+/// so the plate people know stays the usual one (it shows 1/2 + 1/(2n) of the time).
+function tw_pick_main(_arr) {
+	var _n = array_length(_arr);
+	if (_n <= 0) return "";
+	return (irandom(1) == 0) ? _arr[0] : _arr[irandom(_n - 1)];
+}
+
+/// @description  tw_pick_pair(arr) -- the same for [title, small line] pairs: entry 0 half the time.
+function tw_pick_pair(_arr) {
+	return (irandom(1) == 0) ? _arr[0] : _arr[irandom(array_length(_arr) - 1)];
+}
+
+/// @description  tw_toast_tail_fits(line, tail) -- true when a legacy toast line still shows the whole
+/// tail ("  (NICE)" ...) after tw_toast_push() has wrapped it: 26 letters a title row, wrap at the last
+/// space in letters 11..26, second row 26 letters. Mirrors the wrap in tw_toast_push().
+function tw_toast_tail_fits(_line, _tail) {
+	var _p    = string_pos(" -> ", _line);
+	var _body = tw_toast_clean((_p > 0) ? string_delete(_line, 1, _p + 3) : _line);
+	var _t    = tw_toast_clean(_body + _tail);
+	if (string_length(_t) <= 26) return true;
+	var _cut = 26;
+	while (_cut > 10 && string_char_at(_t, _cut) != " ") _cut--;
+	if (_cut <= 10) return false;                          // no space to wrap at: the plate would be cut
+	if (_cut > string_length(_body) + 2) return false;     // the wrap would fall inside the tail
+	return (string_length(tw_trim(string_delete(_t, 1, _cut))) <= 26);
+}
+
+/// @description  tw_verb_quip(verb) -- a quip for a command whose plate is only its own word, or "".
+function tw_verb_quip(_v) {
+	switch (_v) {
+		case "heal": { static _heal = ["HEAL. you are welcome.", "HEAL. say thank you."]; return tw_pick(_heal); }
+		case "mp": { static _mp = ["MP. cast something."]; return tw_pick(_mp); }
+		case "invuln": { static _invuln = ["INVULN. go. go now.", "INVULN. briefly a god."]; return tw_pick(_invuln); }
+		case "hurt": { static _hurt = ["HURT. nothing personal.", "HURT. it is personal."]; return tw_pick(_hurt); }
+		case "drain": { static _drain = ["DRAIN. no spells for you.", "DRAIN. chat taketh away."]; return tw_pick(_drain); }
+		case "poison": { static _poison = ["POISON. walk it off.", "POISON. tick tock."]; return tw_pick(_poison); }
+		case "curse": { static _curse = ["CURSE. not lethal. mostly."]; return tw_pick(_curse); }
+		case "slow": { static _slow = ["SLOW. swamp legs.", "SLOW. take your time."]; return tw_pick(_slow); }
+		case "flip": { static _flip = ["FLIP. mirror mode."]; return tw_pick(_flip); }
+		case "confuse": { static _confuse = ["CONFUSE. left is right."]; return tw_pick(_confuse); }
+		case "party": { static _party = ["PARTY. everybody dance!"]; return tw_pick(_party); }
+		case "disco": { static _disco = ["DISCO. stayin alive.", "DISCO. it is 1977."]; return tw_pick(_disco); }
+		case "shake": { static _shake = ["SHAKE. not stirred."]; return tw_pick(_shake); }
+		case "dark": { static _dark = ["DARK. bring a candle."]; return tw_pick(_dark); }
+		case "ice": case "icefloor": { static _ice = ["ICE. slide to the left."]; return tw_pick(_ice); }
+		case "moon": { static _moon = ["MOON. one small step."]; return tw_pick(_moon); }
+		case "root": { static _root = ["ROOT. stay.", "ROOT. you are a tree now."]; return tw_pick(_root); }
+		case "smite": { static _smite = ["SMITE. problem solved.", "SMITE. chat giveth."]; return tw_pick(_smite); }
+		case "flame": case "heckler": { static _flame = ["FLAME. it has opinions."]; return tw_pick(_flame); }
+	}
+	return "";
+}
+
+/// @description  tw_number_tail(n) -- the nod after a plate for a number chat likes to type ("" = none).
+function tw_number_tail(_amt) {
+	switch (_amt)
+	{
+		case 69: case 420: return "  (NICE)";
+		case 404:          return "  (NOT FOUND)";
+		case 666:          return "  (METAL)";
+		case 1337:         return "  (LEET)";
+		case 42:           return "  (THE ANSWER)";
+	}
+	return (_amt > 9000) ? "  (OVER 9000)" : "";
 }

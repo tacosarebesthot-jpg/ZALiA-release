@@ -52,7 +52,7 @@ function Projectile_collision_1a() {
 	        // actually stopped by the PC's shield (reversed, bounced or disintegrated). 2 s
 	        // throttle: a Fokka volley or a reflect-spell room throws several a second.
 	        if (variable_global_exists("tw_rl") && global.tw_rl && current_time - global.tw_rl_block_t > 2000)
-	        {   global.tw_rl_block_t = current_time; tw_toast_push("NICE BLOCK!", "", "win");  }
+	        {   global.tw_rl_block_t = current_time; tw_toast_push(tw_pick_main(["NICE BLOCK!", "DEFENDING...", "IN POSITION.", "GREAT CLEAR!"]), "", "win");  }
 
 	        if (_C1) // Reverse: SoundWave
 	        {

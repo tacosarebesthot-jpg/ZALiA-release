@@ -56,7 +56,7 @@ function update_menus() {
 	        // the menu opens -- LevelUpMenu_Create runs once at boot and toasted every launch.
 	        if (variable_global_exists("tw_levelup_msg") && global.tw_levelup_msg != "")
 	        {
-	            global.tw_toast       = global.tw_levelup_msg;
+	            global.tw_toast       = (global.tw_levelup_msg == "LEVEL UP!") ? tw_pick_main(["LEVEL UP!", "LEVEL UP! CHAT SAYS ATTACK", "LEVEL UP! CHOOSE WISELY.", "LEVEL UP! DING. GRATS."]) : global.tw_levelup_msg;
 	            global.tw_toast_timer = 240;
 	        }
 	        //break;

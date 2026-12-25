@@ -207,6 +207,7 @@ function Cutscene_GameEnd_1A_update() {
 	    // ppl know there is more in the 2nd quest", "replace the princess with Toadstool"): after the first
 	    // quest only, a Mario-style plate before the credits. Drawn by Cutscene_GameEnd_1A_draw.
 	    toad_card_timer = (f.quest_num == 1) ? 420 : 0; // 7 s, skipped on the second quest onward
+	    toad_card_alt   = (variable_global_exists("tw_enabled") && global.tw_enabled && global.tw_jokes_mode > 0 && irandom(3) == 0); // 1 in 4: two rows for Lane
 	    g.cutscene_part++;
 	    break;}
 	    // ------------------------------------------------------------------------

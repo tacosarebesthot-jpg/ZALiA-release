@@ -2168,7 +2168,7 @@ function Dev_TwSelftest_Step() {
 			global.tw_mod_bypass = true;
 			_t  = tws_line("tstcd", "!shake");
 			_t2 = tws_line("tstcd", "!shake");
-			tws_feat("per-chatter cooldown refuses a second command", string_pos("tstcd -> shake", _t) > 0 && string_pos("your cooldown", _t2) > 0, _t + "  /  " + _t2);
+			tws_feat("per-chatter cooldown refuses a second command", string_pos("tstcd -> shake", _t) > 0 && string_pos("WAIT ", _t2) > 0, _t + "  /  " + _t2);
 			tws_line("tstmod", "!shake", true);
 			_t2 = tws_line("tstmod", "!shake", true);
 			tws_feat("a mod skips the cooldown", _t2 != "" && string_pos("cooldown", _t2) == 0, _t2);
@@ -2291,6 +2291,7 @@ function Dev_TwSelftest_Step() {
 			var _dj_ok = true, _dj_bad = "";
 			repeat (200) { var _dj = tw_death_joke_line(); if (string_length(_dj) > 30 || tw_font_clean(_dj, "") != _dj) { _dj_ok = false; _dj_bad = _dj; } }
 			tws_feat("DEATH JOKES lines fit the screen and the sprite font", _dj_ok, "bad='" + _dj_bad + "'");
+			tws_joke_lines();
 			var _k0 = global.tw_kahn; global.tw_kahn = false; global.tw_kahn_last = ""; global.tw_kahn_death_said = false;
 			tw_kahn_heckle("death");
 			tws_feat("KAHN HECKLES off: the death taunt is not spent", !global.tw_kahn_death_said && global.tw_kahn_last == "", "said=" + string(global.tw_kahn_death_said));
@@ -2338,7 +2339,7 @@ function Dev_TwSelftest_Step() {
 			tws_feat("XMAS: xmas_force=0 is off, =1 is on, the XMAS MODE row off wins", !_x0 && _x1 && !_x2, string(_x0) + " " + string(_x1) + " " + string(_x2));
 			global.tw_xmas_on = true; global.tw_xmas_force = 0;
 			var _tx = tws_line("tstchatter", "!present");
-			tws_feat("!present outside the season is refused", string_pos("only at Christmas", _tx) > 0, _tx);
+			tws_feat("!present outside the season is refused", string_pos("Dec 1 to Jan 6", _tx) > 0, _tx);
 			global.tw_xmas_force = 1;
 			var _tp = tws_line("tstchatter", "!present");
 			var _pn = 0; with (all) { if (variable_instance_exists(id, "tw_present") && tw_present > 0) _pn++; }
@@ -2397,7 +2398,7 @@ function Dev_TwSelftest_Step() {
 			tws_feat("!santa while it is overhead is refused", string_pos("already", _sl2) > 0, _sl2);
 			var _xf = global.tw_xmas_force; global.tw_xmas_force = 0;
 			var _sl3 = tws_line("tstchatter", "!hohoho");
-			tws_feat("!hohoho out of season is refused", string_pos("Christmas", _sl3) > 0, _sl3);
+			tws_feat("!hohoho out of season is refused", string_pos("Dec 1 to Jan 6", _sl3) > 0, _sl3);
 			global.tw_xmas_force = _xf;
 			global.tw_sleigh_p = 0.5; global.tw_sleigh_gift = true; global.tw_sleigh_dropped = false; // the drop lands next frame
 		}
@@ -3126,13 +3127,13 @@ function Dev_TwSelftest_Step() {
 			{
 				if (global.tws_kplate == "") global.tws_kplate = tws_plate("KILLED BY");
 				for (var _egi = 0; _egi < array_length(global.tw_toasts); _egi++)
-				{   var _egt = global.tw_toasts[_egi].title; if (_egt == "GG" || _egt == "EZ") global.tws_gplate = _egt;  }
+				{   var _egt = global.tw_toasts[_egi].title; if (array_contains(["GG", "EZ", "WELL PLAYED.", "THAT WAS FUN!", "REMATCH!", "ONE. MORE. GAME.", "WHAT A GAME!", "NICE MOVES.", "EVERYBODY DANCE!"], _egt)) global.tws_gplate = _egt;  }
 				if (room == rmB_GameOver && global.tws_go_t < 0) global.tws_go_t = global.tws_et;
 				if ((global.tws_go_t >= 0 && global.tws_et >= global.tws_go_t + 60) || global.tws_et > 1500)
 				{
 					var _ekills = tw_kills_top(5);
 					tws_feat("the game went to GAME OVER on the last life", room == rmB_GameOver, "room " + room_get_name(room) + "  lives=" + string(global.pc_lives));
-					tws_feat("death plate names the chatter, the verb and the tally", string_pos("TSTKILLER", global.tws_kplate) > 0 && string_pos("!SWARM  KILLS: 1", global.tws_kplate) > 0, (global.tws_kplate == "") ? "(no plate)" : global.tws_kplate);
+					tws_feat("death plate names the chatter, the verb and the tally", string_pos("TSTKILLER", global.tws_kplate) > 0 && string_pos("!SWARM  FIRST BLOOD", global.tws_kplate) > 0, (global.tws_kplate == "") ? "(no plate)" : global.tws_kplate);
 					tws_feat("the kill is on the !kills board", string_pos("tstkiller x1", _ekills) > 0, (_ekills == "") ? "(nobody)" : _ekills);
 					tws_feat("GG / EZ callout on the game-over screen", global.tws_gplate != "", (global.tws_gplate == "") ? "(no plate)" : global.tws_gplate);
 					if (global.tws_chal_go) tws_feat("a game over ends the challenge (no mirrored continue screen or title)", !global.tw_challenge && !global.tw_flip,
@@ -3459,7 +3460,7 @@ function Dev_TwSelftest_Step() {
 			case "catslap":    _ok = _tst; global.tws_cs_x0 = global.pc.x; global.tws_cs_hp0 = f.hp; global.tws_cs_maxd = 0;
 			                   global.tws_cs_f = 0; global.tws_cs_cucco85 = -1; global.tws_cs_cs0 = variable_instance_exists(global.pc, "cs") ? global.pc.cs : -1; global.tws_cs_maxh = 0; break; // graded in "after" on PEAK displacement
 			case "silent":     _ok = (global.tw_toast_timer <= 0 || _got == ""); break;
-			case "mean":       _ok = (string_pos("did you mean", _got) > 0); break;
+			case "mean":       _ok = (string_pos("did you mean", _got) > 0 || string_pos("? close. !", _got) > 0); break;
 			case "nomatch":    _ok = (string_pos("no match", _got) > 0); break;
 		}
 		global.tws_row = (_ok ? "PASS" : "FAIL") + "  [" + _expect + "]  " + _c[0] + "  ->  "
@@ -4548,3 +4549,80 @@ function tws_yard_rules() {
 	global.tw_xmas_force = _x0; global.go_recent = [];
 }
 
+/// @description  tws_joke_lines() -- 2026-12-25: the joke picks. Every line must be in the sprite font and fit its place.
+function tws_joke_lines() {
+	var _bad = "", _seen = {};
+	repeat (1500)
+	{
+		var _l = tw_death_plate_line();
+		_seen[$ _l] = true;
+		if (string_length(_l) > 52 || tw_font_clean(_l, "") != _l || string_pos("{", _l) > 0) _bad = _l;
+	}
+	tws_feat("death plate: lines fit two rows and the font, many different ones", _bad == "" && variable_struct_names_count(_seen) > 35, string(variable_struct_names_count(_seen)) + " lines seen, bad='" + _bad + "'");
+
+	var _dc = f.death_count, _ex = 0, _ot = "";
+	var _nums = [1, 50, 69, 100, 420];
+	for (var _i = 0; _i < 5; _i++) { f.death_count = _nums[_i]; if (string_pos("DEATH " + string(_nums[_i]) + ".", tw_death_exact_line()) == 1) _ex++; }
+	f.death_count = 70; _ot = tw_death_exact_line();
+	f.death_count = _dc;
+	tws_feat("death plate: 1, 50, 69, 100 and 420 have their own line, 70 has none", _ex == 5 && _ot == "", string(_ex) + " of 5, 70='" + _ot + "'");
+
+	var _verbs = tw_verb_all(), _q = 0; _bad = "";
+	for (var _i = 0; _i < array_length(_verbs); _i++) repeat (12)
+	{
+		var _t = tw_verb_quip(_verbs[_i]);
+		if (_t == "") continue;
+		_q++;
+		if (string_length(_t) > 26 || tw_font_clean(_t, "") != string_upper(_t)) _bad = _t;
+	}
+	tws_feat("command quips fit one row and the font", _q > 200 && _bad == "", string(_q) + " picks, bad='" + _bad + "'");
+
+	var _new = ["mybad","sorry","omg","holycow","sick","needboost","igotit","taketheshot","thisisrl"], _n = 0;
+	for (var _i = 0; _i < array_length(_new); _i++)
+		if (array_contains(_verbs, _new[_i]) && tw_points_cost(_new[_i], "") == 0 && tw_verb_is_friendly(_new[_i]) && tw_help_line(_new[_i]) != "") _n++;
+	tws_feat("new quick chat words: known, free, allowed in HELPERS ONLY, on the help card", _n == 9, string(_n) + " of 9");
+
+	var _rl0 = global.tw_rl, _ts0 = global.tw_toasts, _mu0 = global.tw_rl_mute_until; _n = 0; _bad = "";
+	global.tw_rl = true; global.tw_rl_mute_until = 0;
+	for (var _i = 0; _i < array_length(_new); _i++)
+	{
+		global.tw_toasts = [];
+		twitch_apply(_new[_i], "", "tstrl", "");
+		if (array_length(global.tw_toasts) == 1 && global.tw_toasts[0].title != "THANKS!" && global.tw_toasts[0].sub == "FROM TSTRL") _n++; else _bad = _new[_i];
+	}
+	global.tw_rl = _rl0; global.tw_toasts = _ts0; global.tw_rl_mute_until = _mu0; global.tw_toast_timer = 0;
+	tws_feat("new quick chat words draw their own plate", _n == 9, string(_n) + " of 9, bad='" + _bad + "'");
+
+	var _cats = ["", "help", "hurt", "chaos", "mobs", "fun", "rl", "mods"]; _bad = "";
+	for (var _c = 0; _c < array_length(_cats); _c++)
+	{
+		var _rows = tw_help_rows(_cats[_c]);
+		for (var _i = 0; _i < array_length(_rows); _i++) if (string_length(_rows[_i]) > 40 || tw_font_clean(_rows[_i], "") != _rows[_i]) _bad = _rows[_i];
+	}
+	tws_feat("help card: every row is 40 letters or less and in the font", _bad == "", "bad='" + _bad + "'");
+
+	var _jm = global.tw_jokes_mode, _hf = 0, _hm = 0, _hn = 0; _bad = "";
+	global.tw_jokes_mode = 1;
+	repeat (120) { tw_help_show("chaos"); if (global.tw_help_foot != "") { _hf++; if (string_length(global.tw_help_foot) > 40 || tw_font_clean(global.tw_help_foot, "") != global.tw_help_foot) _bad = global.tw_help_foot; } }
+	repeat (40)  { tw_help_show("mobs"); if (global.tw_help_foot != "") _hm++; tw_help_show(""); if (global.tw_help_foot != "") _hm++; }
+	global.tw_jokes_mode = 0;
+	repeat (40)  { tw_help_show("chaos"); if (global.tw_help_foot != "") _hn++; }
+	global.tw_jokes_mode = _jm; global.tw_help_timer = 0; global.tw_help_foot = ""; global.tw_help_cat = "";
+	tws_feat("help card joke row: now and then, never on the tall pages or with CHAT JOKES on NORMAL", _hf > 15 && _hf < 80 && _hm == 0 && _hn == 0 && _bad == "", string(_hf) + " of 120, tall=" + string(_hm) + " normal=" + string(_hn) + " bad='" + _bad + "'");
+
+	tws_feat("number tails: (NICE) on 69, only when there is room", tw_number_tail(69) == "  (NICE)" && tw_number_tail(70) == "" && tw_number_tail(9001) == "  (OVER 9000)"
+		&& tw_toast_tail_fits("tst -> 1UP", "  (NICE)") && !tw_toast_tail_fits("tst -> ABCDEFGHIJKLMNOPQRSTUVWXYZ ABCDEFGHIJKLMNOPQRSTU", "  (NICE)"), "ok");
+
+	var _tl = tw_title_line();
+	tws_feat("title screen: seasonal line", string_length(_tl) >= 4 && string_length(_tl) <= 17, "'" + _tl + "'");
+
+	var _vs0 = global.tw_vs_screen, _sp0 = global.tw_splash_enabled, _lf = {}; _bad = "";
+	global.tw_vs_screen = true; global.tw_splash_enabled = true;
+	repeat (600) { tw_vs_start(); _lf[$ global.tw_vs_left] = true; if (string_length(global.tw_vs_left) > 5 || string_length(global.tw_vs_name) > 11) _bad = global.tw_vs_left + "/" + global.tw_vs_name; }
+	global.tw_vs_screen = _vs0; global.tw_splash_enabled = _sp0; global.tw_vs_timer = 0; global.tw_vs_left = "LINK";
+	tws_feat("VS banner joke names", _bad == "" && variable_struct_exists(_lf, "LINK") && variable_struct_exists(_lf, "LANE") && variable_struct_exists(_lf, "ERROR"), string(variable_struct_get_names(_lf)) + " bad='" + _bad + "'");
+
+	var _keys = ["02_50_A", "02_51_A", "02_53_A", "02_54_A", "02_55_A", "02_56_A", "02_57_A", "04_50_B", "04_52_B"]; _n = 0;
+	for (var _i = 0; _i < 9; _i++) if (!is_undefined(g.DIALOGUE_WINDOW.dm_dialogue[? _keys[_i] + "_ALT"])) _n++;
+	tws_feat("Halloween town text: nine second lines and one for Error", _n == 9 && !is_undefined(g.DIALOGUE_WINDOW.dm_dialogue[? "09_52_A"]), string(_n) + " of 9");
+}

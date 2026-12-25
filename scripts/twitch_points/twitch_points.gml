@@ -88,6 +88,7 @@ function tw_points_cost(_v) {
 		case "niceshot": case "whatasave": case "calculated": case "savage":
 		case "closeone": case "okay": case "faking": case "gg": case "ez":
 		case "wow": case "noproblem": case "thanks":
+		case "mybad": case "sorry": case "omg": case "holycow": case "sick": case "needboost": case "igotit": case "taketheshot": case "thisisrl":
 			return 0;
 		case "heal": return 20;   case "mp": return 15;   case "refill": case "fairy": case "fary": return 40;
 		case "1up": return 60;    case "invuln": return 30;
@@ -196,6 +197,6 @@ function tw_points_top(_n) {
 	array_sort(_rows, function(_a, _b) { return _b.n - _a.n; });
 	var _out = "";
 	for (var _i = 0; _i < min(_n, array_length(_rows)); _i++)
-		_out += (_i > 0 ? ", " : "") + _rows[_i].who + " " + string(_rows[_i].n);
+		_out += (_i > 0 ? ", " : "") + string_copy(_rows[_i].who, 1, 8) + " " + string(_rows[_i].n);
 	return _out;
 }

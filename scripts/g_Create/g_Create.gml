@@ -4269,7 +4269,8 @@ function g_Create() {
 	global.tw_flash_len     = 90;    // ... full white for the first third, then a fade
 	global.tw_boss_frames   = 0;     // how long the boss has been alive (skip <5s flicker)
 	global.tw_boss_room_loading = false; // ChangeRoom_timer was >0 last frame -> new room, reset
-	global.tw_mk_strings    = ["FLAWLESS VICTORY!", "FATALITY.", "BABALITY?", "FRIENDSHIP. Friendship.", "TOASTY!!"];
+	global.tw_mk_strings    = ["FLAWLESS VICTORY!", "FATALITY.", "BABALITY?", "FRIENDSHIP. Friendship.", "TOASTY!!",
+		"LINK WINS. FLAWLESS.", "FLAWLESS VICTORY. FATALITY.", "FATALITY. OUTSTANDING!", "FRIENDSHIP... AGAIN?", "FLAWLESS. CHAT IS FURIOUS.", "FATALITY. NO NOTES.", "FLAWLESS. CLIP IT."];
 	                                 // finisher copy supplied verbatim by chat (asm0deus, 09-04 stream)
 
 	// ── VS CHAT MODE ────────────────────────────────────────────────────────────
@@ -4296,6 +4297,7 @@ function g_Create() {
 	global.konami_cooldown    = 0;    // brief re-trigger lockout after firing
 	global.KONAMI_TIMEOUT     = 90;   // ~1.5s allowed between presses before the buffer resets
 	global.konami_toast       = "";   // toast text (drawn in Surface_Draw_GUI_End)
+	global.konami_toast_sub   = "KONAMI"; // its small line
 	global.konami_toast_timer = 0;    // frames remaining to draw the toast
 
 	// ── DEV TOOLS UNLOCK CODE ── shares konami_check's buffer and input plumbing.
@@ -4371,6 +4373,7 @@ function g_Create() {
 	global.tw_stasis              = false;     // !stasis: Link frozen in place (PC_update_vertical + pc_lock)
 	global.tw_challenge           = false;     // !challenge: flip for the whole palace, 4 hearts, no reprieve
 	global.tw_swarm_queue         = [];        // !swarm typed off a battle screen waits here
+	global.tw_help_foot           = "";        // joke row under a !help page, picked when it opens
 	global.tw_help_timer          = 0;         // !help card frames left (tw_help_draw)
 	global.tw_help_cat            = "";        // "" = the full card, else one page: help/hurt/chaos/mobs/fun/rl/mods
 	global.tw_last_helper         = "";  global.tw_last_helper_t = 0;   // death-toast assists
@@ -4390,6 +4393,7 @@ function g_Create() {
 	global.tw_first_use_hint      = false;             // first time a verb lands this session: toast its !help line (first_use_hint=)
 	global.tw_seen_verbs          = {};                // verbs already hinted this session
 	global.tw_oneup_nudge_min     = 0;                 // minutes on the last life before a "!1up" reminder toast; 0 = off (oneup_nudge=)
+	global.tw_oneup_nudge_total   = 0;                 // minutes on this last life so far, for the plate
 	global.tw_oneup_nudge_frames  = 0;                 // frames spent on the last life since the last reminder
 	global.tw_swarm_cap           = 14;                // live enemies on screen at which !swarm refuses (swarm_cap=)
 	global.tw_toasty_1in          = 10;                // the MK2 Toasty pops on 1 in N finishers, 0 = off (toasty_1in=), owner 11-08
@@ -4417,6 +4421,7 @@ function g_Create() {
 	global.tw_kahn_death_said     = false;             // the death taunt for this fight is spent
 	global.tw_vs_screen           = true;              // VS SCREEN row: LINK VS <BOSS> banner when a boss shows up (vs_screen=)
 	global.tw_vs_timer            = 0;                 // frames the VS banner has left
+	global.tw_vs_left             = "LINK";            // left name on the banner (tw_vs_start)
 	global.tw_vs_name             = "";                // boss name on the banner
 	global.tw_navi_voice          = true;              // NAVI VOICE row: "hey, listen" on 1 in 150 chat commands (navi_voice=)
 	// 12-19 TEXT TO SPEECH (scripts/tts, zalia_tts.dll): chat !say read out by the Windows voice

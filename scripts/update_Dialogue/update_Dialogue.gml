@@ -328,11 +328,16 @@ function update_Dialogue() {
 	    }//switch(g.dialogue_source.object_index)
     
     
+	    var _hw_swapped = false; // Halloween text is up: CHAT JOKES below must not replace it
 	    if (global.Halloween1_enabled 
 	    && !_dialogue_is_special )
 	    {
 	        _dk = dm_dialogue[?STR_Halloween+g.dialogue_source.dialogue_datakey];
 	        if(!is_undefined(_dk)) dialogue = val(dm_dialogue[?_dk+dialogue_ver], dialogue);
+	        _hw_swapped = !is_undefined(_dk) && !is_undefined(dm_dialogue[?_dk+dialogue_ver]);
+	        // walking townsfolk already carry the Halloween key (Spawner_NPC_update)
+	        var _hw_alt = dm_dialogue[?(is_undefined(_dk) ? g.dialogue_source.dialogue_datakey : _dk)+dialogue_ver+"_ALT"];
+	        if (!is_undefined(_hw_alt) && irandom(1)) dialogue = _hw_alt;
 	    }
     
     
@@ -367,7 +372,7 @@ function update_Dialogue() {
 	    // hints, hint-flagged keys, or anything the branches above marked special --
 	    // owner rule: jokes must not touch text that affects the game. The picker
 	    // resolves {name}/{chatter}/{boss}, wraps to the box and inserts "|" page breaks.
-	    if (!_dialogue_is_special
+	    if (!_dialogue_is_special && !_hw_swapped
 	    &&  variable_global_exists("tw_jokes_mode") && global.tw_jokes_mode > 0
 	    && !val(g.dm_RandoHints[?g.dialogue_source.dialogue_datakey])
 	    && !val(dm_dialogue[?_DIALOGUE_DK+STR_Hint]) )

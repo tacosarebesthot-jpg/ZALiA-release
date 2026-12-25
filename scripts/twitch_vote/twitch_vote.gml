@@ -44,7 +44,7 @@ function tw_vote_start(_arg, _who) {
 	var _a = _verbs[0], _b = _verbs[1];
 	if (_a == _b)
 	{
-		global.tw_toast       = _who + " -> vote: pick two DIFFERENT effects";
+		global.tw_toast       = _who + tw_pick_main([" -> vote: pick two DIFFERENT effects", " -> vote: the same thing twice? bold."]);
 		global.tw_toast_timer = 180;
 		return false;
 	}
@@ -53,7 +53,7 @@ function tw_vote_start(_arg, _who) {
 		var _v = _verbs[_j];
 		if (!tw_verb_is_canon(_v) || tw_vote_verb_blocked(_v))
 		{
-			global.tw_toast       = _who + " -> vote: !" + _v + " is not something chat can vote on";
+			global.tw_toast       = _who + " -> vote: !" + _v + " is not on the ballot";
 			global.tw_toast_timer = 240;
 			return false;
 		}
@@ -65,7 +65,7 @@ function tw_vote_start(_arg, _who) {
 		frames : _secs * 60, total : _secs * 60,
 		who : _who
 	};
-	global.tw_toast       = "VOTE (" + string(_secs) + "s): type " + _a + " or " + _b;
+	global.tw_toast       = "VOTE: " + _a + " or " + _b + " (" + string(_secs) + "s)";
 	global.tw_toast_timer = 300;
 	return true;
 }
@@ -122,14 +122,14 @@ function tw_vote_tick() {
 
 	if (_na == 0 && _nb == 0)
 	{
-		tw_toast_push("VOTE: NOBODY VOTED", "chat is asleep", "chat");
+		tw_toast_push("VOTE: NOBODY VOTED", tw_pick(["chat is asleep", "tough crowd", "democracy is hard"]), "chat");
 		return;
 	}
-	if (_na > _nb)       { tw_toast_push("VOTE: " + string_upper(_a) + " WINS " + string(_na) + "-" + string(_nb), "", "chat"); twitch_apply(_a, "", _by, ""); }
-	else if (_nb > _na)  { tw_toast_push("VOTE: " + string_upper(_b) + " WINS " + string(_nb) + "-" + string(_na), "", "chat"); twitch_apply(_b, "", _by, ""); }
+	if (_na > _nb)       { tw_toast_push("VOTE: " + string_upper(_a) + " WINS " + string(_na) + "-" + string(_nb), tw_vote_win_sub(_na, _nb), "chat"); twitch_apply(_a, "", _by, ""); }
+	else if (_nb > _na)  { tw_toast_push("VOTE: " + string_upper(_b) + " WINS " + string(_nb) + "-" + string(_na), tw_vote_win_sub(_nb, _na), "chat"); twitch_apply(_b, "", _by, ""); }
 	else
 	{
-		tw_toast_push("VOTE: TIE " + string(_na) + "-" + string(_nb), "both it is", "chat");
+		tw_toast_push("VOTE: TIE " + string(_na) + "-" + string(_nb), tw_pick(["both it is", "chat could not decide. both."]), "chat");
 		twitch_apply(_a, "", _by, "");
 		twitch_apply(_b, "", _by, "");
 	}
@@ -174,7 +174,7 @@ function tw_bet_place(_arg, _who) {
 	{   global.tw_toast = _w + " -> bet needs " + string(_amt) + " pts (has " + string(floor(_have)) + ")"; global.tw_toast_timer = 240; return false;  }
 	if (!tw_points_is_free(_k)) tw_points_add(_k, -_amt);
 	global.tw_bets[? _k] = _o + "," + string(_amt);
-	tw_toast_push(string_upper(_w) + " BETS " + string(_amt) + " ON " + string_upper(_o), "flawless 5x   win 2x   death 3x", "chat");
+	tw_toast_push(string_upper(_w) + " BETS " + string(_amt) + " ON " + string_upper(_o), "flawless 5x  win 2x  death 3x", "chat");
 	return true;
 }
 
@@ -201,7 +201,7 @@ function tw_bets_resolve(_outcome) {
 	}
 	ds_map_clear(global.tw_bets);
 	if (_nw > 0) tw_toast_push("BETS: " + string_upper(_outcome) + " PAYS", _names, "win");
-	else         tw_toast_push("BETS: " + string_upper(_outcome) + ". HOUSE WINS", string(_nl) + " lost", "chat");
+	else         tw_toast_push("BETS: " + string_upper(_outcome) + ". HOUSE WINS", string(_nl) + tw_pick([" lost", " lost. as is tradition."]), "chat");
 }
 
 /// @description  tw_bets_refund() -- the boss fight ended without a result (walked out, file load):
@@ -239,7 +239,7 @@ function tw_bounty_place(_arg, _who) {
 	}
 	var _obj = (_name == "") ? undefined : tw_spawn_obj(_name);
 	if (is_undefined(_obj) || _obj == noone)
-	{   global.tw_toast = "!bounty daira 20  (any !spawn name, see !help mobs)"; global.tw_toast_timer = 300; return false;  }
+	{   global.tw_toast = "!bounty daira 20 (any !spawn name)"; global.tw_toast_timer = 300; return false;  }
 	_amt = clamp(floor(_amt), 5, 100);
 	if (!ds_exists(global.tw_bounties, ds_type_map)) global.tw_bounties = ds_map_create();
 	if (!ds_exists(global.tw_bounty_prev, ds_type_map)) global.tw_bounty_prev = ds_map_create();
@@ -253,7 +253,7 @@ function tw_bounty_place(_arg, _who) {
 	global.tw_bounties[? _name]   = _k + "," + string(_amt);
 	global.tw_bounty_prev[? _name] = instance_number(_obj);
 	global.tw_bounty_room          = room;
-	tw_toast_push("BOUNTY: " + string(_amt) + " ON THE NEXT " + string_upper(_name), "by " + _w + ", pays 2x", "chat");
+	tw_toast_push("BOUNTY: " + string(_amt) + " ON " + string_upper(_name) + " (2X)", "by " + _w, "chat");
 	return true;
 }
 
@@ -296,4 +296,10 @@ function tw_vote_line() {
 	if (!tw_vote_active()) return "";
 	var _v = global.tw_vote;
 	return "VOTE " + string_upper(_v.a) + " " + string(_v.na) + " : " + string_upper(_v.b) + " " + string(_v.nb) + "  " + string(ceil(_v.frames / 60)) + "S";
+}
+
+/// @description  tw_vote_win_sub(winner, loser) -- the small line under a vote result.
+function tw_vote_win_sub(_w, _l) {
+	if (_l == 0) return (_w == 1) ? "one vote. that is all it took." : "unanimous";
+	return (_w - _l == 1) ? "close one!" : "";
 }

@@ -312,7 +312,8 @@ function tw_verb_all() {
 		"version","ver","build","reshuffle","gorilla",
 		"vote","top","kills","bet","bounty",
 		"niceshot","whatasave","calculated","savage","closeone","okay","faking","gg",
-		"ez","wow","noproblem","thanks"
+		"ez","wow","noproblem","thanks",
+		"mybad","sorry","omg","holycow","sick","needboost","igotit","taketheshot","thisisrl"
 	];
 	return _all;
 }

@@ -21,6 +21,10 @@ function Cutscene_GameEnd_1A_draw() {
 	    draw_rectangle(_vx, _vy, _vx + _vw, _vy + _vh, false);
 	    draw_set_alpha(1); draw_set_color(c_white);
 	    var _lines = ["THANK YOU LINK!", "BUT OUR PRINCESS IS IN", "ANOTHER CASTLE...", "", "THE SECOND QUEST AWAITS.", "SAME FILE. PLAY IT AGAIN!"];
+	    if (variable_instance_exists(id, "toad_card_alt") && toad_card_alt)
+	    {   _lines[0] = "THANK YOU LANE!"; array_push(_lines, "", "YOU DID NOT READ THIS.", "CHAT DID. HI CHAT.");  }
+	    else if (variable_global_exists("tw_death_jokes") && global.tw_death_jokes)
+	    {   array_push(_lines, "", (f.death_count <= 0) ? "ZERO DEATHS. SHOW OFF." : ((f.death_count == 1) ? "IT ONLY TOOK 1 DEATH." : "IT ONLY TOOK " + string(f.death_count) + " DEATHS."));  }
 	    var _ch = 8, _cw = 8;
 	    var _ty = _vy + (_vh >> 1) - (array_length(_lines) * (_ch + 4)) div 2;
 	    var _toad = asset_get_index("spr_toad_card");

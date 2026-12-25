@@ -135,7 +135,7 @@ function g_Room_Start() {
 	    if (variable_global_exists("tw_rl"))
 	    {
 	        if (global.tw_rl && rm_name == global.tw_rl_prev_rm2 && rm_name != global.tw_rl_prev_rm)
-	            tw_toast_push("ROTATE!", "", "info");
+	            tw_toast_push(tw_pick_main(["ROTATE!", "ROTATING BACK!", "FAKING."]), "", "info");
 	        global.tw_rl_prev_rm2 = global.tw_rl_prev_rm;
 	        global.tw_rl_prev_rm  = rm_name;
 	    }
