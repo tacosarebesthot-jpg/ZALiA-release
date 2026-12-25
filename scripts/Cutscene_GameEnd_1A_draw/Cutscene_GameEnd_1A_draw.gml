@@ -41,5 +41,7 @@ function Cutscene_GameEnd_1A_draw() {
 	}
 	else if (g.cutscene_part == 7 && variable_instance_exists(id, "run_card_timer") && run_card_timer > 0)
 	{   tw_run_card_draw(viewXL(), viewYT(), viewW(), viewH());  } // RUN CARD (12-25)
+	else if (g.cutscene_part == 7 && variable_instance_exists(id, "chat_card_timer") && chat_card_timer > 0)
+	{   tw_chat_card_draw(viewXL(), viewYT(), viewW(), viewH());  }
 	else if (g.cutscene_part == 8) { with (Zelda) visible = true; }
 }

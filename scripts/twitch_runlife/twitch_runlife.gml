@@ -2,7 +2,7 @@
 // 12-25: things the game remembers about THIS playthrough, and how chat feels.
 //   ROOM GRAVES  a cross where Link died, one a room, with the number of deaths there
 //   NEMESIS      the enemy type that keeps killing him gets a name, more health and harder hits
-//   RUN CARD     the numbers of the whole run after the ending
+//   RUN CARD     after the ending: the numbers of the run, then a card about the busiest chatters
 //   CHAT MOOD    a face that follows how chat behaves; a nice chat drops a gift, a mean one sends a mob
 // Everything that has to survive a restart sits in f.dm_quests (saved as JSON with the slot) under "TWR_".
 // ============================================================================
@@ -259,39 +259,193 @@ function tw_nemesis_tag_draw() {
 	draw_text_(_x, _y, _t);
 }
 
-// ─── RUN CARD ────────────────────────────────────────────────────────────────
+// ─── RUN CARDS ───────────────────────────────────────────────────────────────
+// After the ending: first the player's numbers, then chat's. tw_run_card_build() works both out once (it walks the whole
+// save map and picks the jokes); the two draw functions only draw.
 
-/// @description  tw_run_card_rows() -- [label, value] rows; a row with nothing to say is left out
+#macro TW_CARD_W 33 // letters in a row of a card
+
+function tw_run_card_build() {
+	global.tw_card = { rows : tw_run_card_rows(), foot : tw_run_card_foot(), chat : tw_chat_card_rows() };
+}
+
+/// @description  tw_run_card_rows() -- [label, value] rows of the player's card; a row with nothing to say is left out
 function tw_run_card_rows() {
 	var _sec = global.QuestTimer_time div 1000000, _two = function(_v) { return (_v < 10 ? "0" : "") + string(_v); };
 	var _r = [["TIME", string(_sec div 3600) + ":" + _two((_sec div 60) mod 60) + ":" + _two(_sec mod 60)], ["DEATHS", string(f.death_count)]];
-	var _named = function(_t) { return string_copy(tw_toast_clean(_t[0]), 1, 12) + " " + string(_t[1]); };
 	var _n = tw_run_get("MOBS");      if (_n > 0)    array_push(_r, ["ENEMIES BEATEN", string(_n)]);
-	var _t = tw_run_top("BY_");       if (_t[1] > 0) array_push(_r, ["KILLED MOST BY", _named(_t)]);
+	var _t = tw_run_top("BY_");       if (_t[1] > 0) array_push(_r, ["KILLED MOST BY", tw_card_name(_t[0]) + " " + string(_t[1])]);
 	_n = tw_run_get("ROOMMAX");       if (_n > 1)    array_push(_r, ["MOST IN ONE ROOM", string(_n)]);
 	_n = tw_run_get("NEMDOWN");       if (_n > 0)    array_push(_r, ["NEMESES BEATEN", string(_n)]);
-	_n = tw_run_get("CMDS");          if (_n > 0)    array_push(_r, ["CHAT COMMANDS", string(_n)]);
-	_t = tw_run_top("HELP_");         if (_t[1] > 0) array_push(_r, ["BEST FRIEND", _named(_t)]);
-	_t = tw_run_top("KILL_");         if (_t[1] > 0) array_push(_r, ["WORST ENEMY", _named(_t)]);
 	return _r;
 }
 
-function tw_run_card_draw(_x, _y, _w, _h) {
-	var _font = global.dl_game_font[| global.game_font_idx], _rows = tw_run_card_rows(), _n = array_length(_rows);
-	var _gold = make_colour_rgb(248, 184, 0), _pw = 288, _ph = 44 + _n * 13;
-	var _l = round(_x + (_w - _pw) / 2), _t = round(_y + (_h - _ph) / 2), _pa = draw_get_alpha(), _pc = draw_get_colour();
+function tw_card_name(_s) { return string_copy(tw_toast_clean(_s), 1, 12); }
+
+/// the line under the player's numbers
+function tw_run_card_foot() {
+	var _d = f.death_count, _by = tw_run_top("BY_"), _p = [];
+	if (_d == 0)       _p = ["ZERO DEATHS. NOBODY BELIEVES YOU."];
+	else if (_d < 20)  _p = ["TOO GOOD. CHECK THE PAD.", "CHAT WANTS A RECOUNT."];
+	else if (_d < 100) _p = ["ZELDA SLEPT THROUGH ALL OF IT.", "A HERO. EVENTUALLY.", "THE CROSSES WERE NOT CHEAP."];
+	else               _p = ["THE GRAVEDIGGER BOUGHT A BOAT.", "THE GAME WON. YOU JUST FINISHED.", "TRIPLE DIGITS. FRAME THIS."];
+	if (_by[1] >= 10) array_push(_p, tw_card_name(_by[0]) + " SAYS THANKS.");
+	return tw_pick(_p);
+}
+
+/// @description  tw_chat_count(who, verb) -- from twitch_apply: one command of one chatter that really landed
+function tw_chat_count(_who, _verb) {
+	var _w = string_lower(string(_who));
+	tw_run_add("CMDS");
+	tw_run_add("C_" + _w);
+	tw_run_add("V_" + _w + "|" + _verb);
+	tw_run_add("U_" + _verb);
+}
+
+/// @description  tw_chat_card_rows() -- { top : [{ who, n, verb, vn, joke }] (the five busiest), all : [[label, value]] }
+function tw_chat_card_rows() {
+	var _o = { top : [], all : [] }, _who = [], _best = {};
+	var _k = ds_map_find_first(f.dm_quests);
+	while (!is_undefined(_k))
+	{
+		if (is_string(_k) && string_copy(_k, 1, 4) == "TWR_")
+		{
+			var _kind = string_copy(_k, 5, 2), _rest = string_delete(_k, 1, 6), _n = f.dm_quests[? _k];
+			if (_kind == "C_" && is_numeric(_n)) array_push(_who, { who : _rest, n : _n });
+			else if (_kind == "V_" && is_numeric(_n))
+			{
+				var _bar = string_pos("|", _rest), _name = string_copy(_rest, 1, _bar - 1), _old = _best[$ _name];
+				if (is_undefined(_old) || _n > _old[1]) _best[$ _name] = [string_delete(_rest, 1, _bar), _n];
+			}
+		}
+		_k = ds_map_find_next(f.dm_quests, _k);
+	}
+	array_sort(_who, function(_a, _b) { return (_b.n != _a.n) ? _b.n - _a.n : ((_a.who < _b.who) ? -1 : 1); });
+	var _used = [];
+	for (var _i = 0; _i < min(5, array_length(_who)); _i++)
+	{
+		var _c = _who[_i], _v = _best[$ _c.who]; if (is_undefined(_v)) _v = ["", 0];
+		array_push(_o.top, { who : tw_card_name(_c.who), n : _c.n, verb : string_copy(tw_toast_clean(_v[0]), 1, 12), vn : _v[1], joke : tw_smack(_v[0], _v[1], _c.n, _i, _used) });
+	}
+	var _t = tw_run_top("U_");    if (_t[1] > 0) array_push(_o.all, ["MOST SPAMMED", "!" + tw_card_name(_t[0]) + " X" + string(_t[1])]);
+	_t = tw_run_top("KILL_");     if (_t[1] > 0) array_push(_o.all, ["KILLED LINK MOST", tw_card_name(_t[0]) + " " + string(_t[1])]);
+	_t = tw_run_top("HELP_");     if (_t[1] > 0) array_push(_o.all, ["NICEST", tw_card_name(_t[0]) + " " + string(_t[1])]);
+	return _o;
+}
+
+/// @description  tw_smack_pool(verb) -- what to say about somebody who mostly types this. About the command, never the person.
+function tw_smack_pool(_verb) {
+	switch (_verb)
+	{
+		case "hurt": case "drain": case "attrition": case "dmgup":
+			return ["ONE BUTTON. ZERO MERCY.", "HURT PEOPLE HURT LINK.", "LINK HAS A RESTRAINING ORDER."];
+		case "curse": case "poison":
+			return ["SLOW AND PETTY.", "WOULD NOT DRINK THEIR COFFEE."];
+		case "heal": case "refill": case "mp": case "1up": case "invuln": case "fairy": case "undeny":
+			return ["UNPAID NURSE.", "THE ONLY ADULT IN CHAT.", "TOO SOFT FOR THIS CHAT."];
+		case "spell":
+			return ["WIZARD. SELF TAUGHT. IT SHOWS.", "ENOUGH MANA FOR ALL OF US."];
+		case "spawn": case "swarm": case "ambush": case "flame": case "heckler": case "haunt":
+			return ["NO FRIENDS. SO THEY SPAWN SOME.", "ALWAYS BRINGS UNINVITED GUESTS.", "RUNS A MONSTER DAYCARE."];
+		case "slimed": case "beef": case "boulder": case "crush":
+			return ["PART OF THE PROBLEM. ALL OF IT.", "ALL WEIGHT. NO SUBTLETY."];
+		case "arise": case "link":
+			return ["HAS A POULTRY PROBLEM.", "THE COLONEL WANTS TO HIRE THEM."];
+		case "flip": case "confuse": case "disorient": case "quantumentangle": case "adhd":
+			return ["THE NECK DOCTOR SENDS THE BILL.", "CANNOT LEAVE ONE CONTROL ALONE."];
+		case "dark": case "ghost": case "flashbang":
+			return ["SAVES ON THE ELECTRIC BILL.", "SCARED OF SEEING THE GAME."];
+		case "freeze": case "stasis": case "root": case "deny": case "prison": case "slow": case "ice": case "challenge":
+			return ["HALL MONITOR ENERGY.", "WOULD GIVE A HORSE A TICKET.", "FUN POLICE. BADGE AND ALL."];
+		case "shrink": case "grow":
+			return ["NEVER HAPPY WITH THE SIZE.", "MEASURES ONCE. RESIZES FOREVER."];
+		case "speed": case "meth": case "moon":
+			return ["SLEEPS TWO HOURS A WEEK.", "THE LIMIT WAS A SUGGESTION."];
+		case "music": case "track": case "np":
+			return ["THINKS THIS IS A JUKEBOX.", "CAME FOR THE SOUNDTRACK.", "WORST DJ IN HYRULE."];
+		case "party": case "disco": case "shake": case "friendship":
+			return ["NOBODY INVITED THE DANCE FLOOR.", "FUN AT PARTIES. ONLY THERE."];
+		case "catslap":
+			return ["THE CAT DID NOT AGREE TO THIS.", "PAWS WHERE NO PAWS BELONG."];
+		case "steal": case "tax": case "rust": case "reshuffle":
+			return ["COUNT YOUR ITEMS WHEN THEY LEAVE.", "WORKS FOR THE HYRULE TAX OFFICE."];
+		case "smite": case "flute":
+			return ["PLAYS GOD ON WEEKDAYS.", "BACKSEAT DRIVER WITH POWERS."];
+		case "present": case "sleigh": case "trickortreat":
+			return ["NICE LIST. BARELY.", "STILL NO SOCKS."];
+		case "taunt": case "fatality": case "flawless": case "babality": case "toasty":
+			return ["STILL IN THE ARCADE. IT CLOSED.", "NEEDS A HUG AND A QUARTER."];
+		case "heylisten":
+			return ["NAVI WANTS HER JOB BACK.", "WE HEARD. WE ALL HEARD."];
+		case "help": case "version": case "points": case "kills":
+			return ["READ THE MANUAL. A LEGEND.", "MANAGER MATERIAL. SADLY."];
+		case "niceshot": case "gg": case "thanks": case "whatasave": case "mybad": case "sorry": case "omg": case "holycow": case "sick":
+		case "needboost": case "igotit": case "taketheshot": case "thisisrl": case "wow":
+			return ["WRONG GAME. NOBODY SAID A WORD.", "WHERE IS YOUR CAR?"];
+	}
+	return ["THE COOLDOWN KNOWS THEIR NAME.", "KEYBOARD NEEDS A DAY OFF.", "HAS NOT SEEN GRASS THIS QUEST.", "SOMEBODY CHECK ON THEM.", "TYPES FASTER THAN LANE DODGES.", "THE BOTS ARE WORRIED."];
+}
+
+/// one joke for a chatter; `used` keeps the card free of repeats
+function tw_smack(_verb, _vn, _n, _place, _used) {
+	var _p = [];
+	if (_n >= 10 && _vn >= _n * 0.7 && irandom(1) == 0) _p = ["KNOWS ONE COMMAND. THIS ONE.", "ONE TRICK. NO PONY."];
+	else if (_place == 0 && _n >= 100 && irandom(1) == 0) _p = ["THIS IS A JOB NOW. NO PAY.", "PUT THEM IN THE CREDITS."];
+	else if (_n <= 3)  _p = ["BARELY TRIED. STILL ON THE CARD.", "SHOWED UP. THAT IS ALL."];
+	else _p = tw_smack_pool(_verb);
+	_p = array_concat(_p, []);
+	repeat (2)
+	{
+		for (var _i = array_length(_p) - 1; _i >= 0; _i--) if (array_contains(_used, _p[_i])) array_delete(_p, _i, 1);
+		if (array_length(_p) > 0) break;
+		_p = array_concat(tw_smack_pool(_verb), tw_smack_pool(""));
+	}
+	var _l = (array_length(_p) > 0) ? tw_pick(_p) : "NO COMMENT.";
+	array_push(_used, _l);
+	return _l;
+}
+
+/// the box both cards share; returns [left, top, inner width]
+function tw_card_box(_x, _y, _w, _h, _ph, _title, _col) {
+	var _font = global.dl_game_font[| global.game_font_idx], _pw = TW_CARD_W * 8 + 24;
+	var _l = round(_x + (_w - _pw) / 2), _t = round(_y + (_h - _ph) / 2);
 	draw_set_alpha(0.85); draw_set_colour(c_black); draw_rectangle(_x, _y, _x + _w, _y + _h, false);
-	draw_set_alpha(1); draw_set_colour(_gold);
+	draw_set_alpha(1); draw_set_colour(_col);
 	draw_rectangle(_l, _t, _l + _pw, _t + _ph, false);
 	draw_set_colour(c_black); draw_rectangle(_l + 2, _t + 2, _l + _pw - 2, _t + _ph - 2, false);
-	tw_toast_text(_l + (_pw - 12 * 8) / 2, _t + 10, "RUN COMPLETE", 1, _font, _gold);
-	draw_set_colour(_gold); draw_rectangle(_l + 12, _t + 24, _l + _pw - 12, _t + 24, false);
+	tw_toast_text(_l + (_pw - string_length(_title) * 8) / 2, _t + 10, _title, 1, _font, _col);
+	draw_set_colour(_col); draw_rectangle(_l + 12, _t + 24, _l + _pw - 12, _t + 24, false);
+	return [_l + 12, _t, _pw - 24];
+}
+function tw_card_pair(_b, _y, _a, _v, _ca, _cv) {
+	var _font = global.dl_game_font[| global.game_font_idx];
+	tw_toast_text(_b[0], _y, _a, 1, _font, _ca);
+	tw_toast_text(_b[0] + _b[2] - string_length(_v) * 8, _y, _v, 1, _font, _cv);
+}
+
+function tw_run_card_draw(_x, _y, _w, _h) {
+	var _rows = global.tw_card.rows, _n = array_length(_rows), _gold = make_colour_rgb(248, 184, 0), _foot = global.tw_card.foot;
+	var _pa = draw_get_alpha(), _pc = draw_get_colour(), _font = global.dl_game_font[| global.game_font_idx];
+	var _b = tw_card_box(_x, _y, _w, _h, 62 + _n * 13, "RUN COMPLETE", _gold);
+	for (var _i = 0; _i < _n; _i++) tw_card_pair(_b, _b[1] + 34 + _i * 13, _rows[_i][0], _rows[_i][1], c_white, _gold);
+	tw_toast_text(_b[0] + (_b[2] - string_length(_foot) * 8) / 2, _b[1] + 42 + _n * 13, _foot, 1, _font, make_colour_rgb(160, 160, 160));
+	draw_set_alpha(_pa); draw_set_colour(_pc);
+}
+
+function tw_chat_card_draw(_x, _y, _w, _h) {
+	var _c = global.tw_card.chat, _n = array_length(_c.top), _m = array_length(_c.all);
+	var _green = make_colour_rgb(88, 216, 84), _grey = make_colour_rgb(160, 160, 160), _gold = make_colour_rgb(248, 184, 0);
+	var _pa = draw_get_alpha(), _pc = draw_get_colour(), _font = global.dl_game_font[| global.game_font_idx];
+	var _b = tw_card_box(_x, _y, _w, _h, 44 + _n * 25 + _m * 12, "NOW YOU, CHAT", _green), _yy = _b[1] + 33;
 	for (var _i = 0; _i < _n; _i++)
 	{
-		var _yy = _t + 34 + _i * 13, _v = _rows[_i][1];
-		tw_toast_text(_l + 12, _yy, _rows[_i][0], 1, _font, c_white);
-		tw_toast_text(_l + _pw - 12 - string_length(_v) * 8, _yy, _v, 1, _font, _gold);
+		var _t = _c.top[_i];
+		tw_card_pair(_b, _yy, _t.who, "!" + _t.verb + " X" + string(_t.vn), (_i == 0) ? _gold : c_white, _green);
+		tw_toast_text(_b[0], _yy + 10, _t.joke, 1, _font, _grey);
+		_yy += 25;
 	}
+	draw_set_colour(_green); draw_rectangle(_b[0], _yy - 2, _b[0] + _b[2], _yy - 2, false);
+	for (var _j = 0; _j < _m; _j++) tw_card_pair(_b, _yy + 4 + _j * 12, _c.all[_j][0], _c.all[_j][1], c_white, _gold);
 	draw_set_alpha(_pa); draw_set_colour(_pc);
 }
 

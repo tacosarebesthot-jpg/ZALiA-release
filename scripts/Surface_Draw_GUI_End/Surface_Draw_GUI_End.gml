@@ -707,7 +707,8 @@ function Surface_Draw_GUI_End() {
 	tw_sleigh_draw();    // Santa's sleigh over the snow (12-16)
 	tw_mood_draw();      // CHAT MOOD face (12-25)
 	tw_toast_draw();
-	if (global.tw_card_show) tw_run_card_draw(0, 0, display_get_gui_width(), display_get_gui_height()); // self-test only
+	if (global.tw_card_show == 1) tw_run_card_draw(0, 0, display_get_gui_width(), display_get_gui_height());  // self-test only
+	if (global.tw_card_show == 2) tw_chat_card_draw(0, 0, display_get_gui_width(), display_get_gui_height());
 	tw_help_draw();      // !help card (round 10c)
 	tw_effects_draw();   // EFFECT TIMERS strip + !vote tally, top-right (09-30 review)
 	tw_vs_draw();        // VS SCREEN banner at a boss (12-09)

@@ -4782,12 +4782,37 @@ function tws_life_step() {
 		{
 			global.tws_dc = f.death_count; f.death_count = 137;
 			tw_run_set("MOBS", 1482); tw_run_set("BY_ironknuckle", 21); tw_run_set("CMDS", 903); tw_run_set("HELP_abcdefghijklmnopqrstuvwxy", 88); tw_run_set("KILL_bob", 31);
-			var _r = tw_run_card_rows(), _wide = 0;
+			var _cn = ["abcdefghijklmnopqrstuvwxy", "anna", "bob", "charlie", "dave", "eve"], _cv = ["quantumentangle", "heal", "hurt", "music", "arise", "gg"];
+			for (var _w = 0; _w < 6; _w++) { tw_run_set("C_" + _cn[_w], 9000 - _w * 700); tw_run_set("V_" + _cn[_w] + "|" + _cv[_w], 4000 - _w * 600); tw_run_set("V_" + _cn[_w] + "|dark", 7); }
+			tw_run_set("U_quantumentangle", 9999);
+			var _c0 = tw_run_get("C_anna"), _u0 = tw_run_get("U_shake"), _k0 = tw_run_get("CMDS"); tws_line("Anna", "!shake");
+			tws_feat("CHAT CARD: a command that lands is counted for its chatter, whatever the capitals", tw_run_get("C_anna") == _c0 + 1 && tw_run_get("V_anna|shake") == 1 && tw_run_get("U_shake") == _u0 + 1 && tw_run_get("CMDS") == _k0 + 1, "");
+			tw_run_card_build();
+			var _r = global.tw_card.rows, _wide = string_length(global.tw_card.foot), _cc = global.tw_card.chat;
 			for (var _c = 0; _c < array_length(_r); _c++) _wide = max(_wide, string_length(_r[_c][0]) + string_length(_r[_c][1]) + 1);
-			tws_feat("RUN CARD: nine rows and all of them fit", array_length(_r) == 9 && _wide * 8 <= 264, string(array_length(_r)) + " rows, widest " + string(_wide));
-			global.tw_card_show = true;
+			for (_c = 0; _c < array_length(_cc.all); _c++) _wide = max(_wide, string_length(_cc.all[_c][0]) + string_length(_cc.all[_c][1]) + 1);
+			for (_c = 0; _c < array_length(_cc.top); _c++) _wide = max(_wide, string_length(_cc.top[_c].joke), string_length(_cc.top[_c].who) + string_length(_cc.top[_c].verb) + string_length(string(_cc.top[_c].vn)) + 4);
+			tws_feat("RUN CARDS: six rows for the player, five chatters, three for all, all of it fits", array_length(_r) == 6 && array_length(_cc.top) == 5 && array_length(_cc.all) == 3 && _wide <= TW_CARD_W, string(array_length(_r)) + "/" + string(array_length(_cc.top)) + "/" + string(array_length(_cc.all)) + ", widest " + string(_wide));
+			tws_feat("CHAT CARD: busiest first, each with the command they used most", _cc.top[1].who == "ANNA" && _cc.top[1].verb == "HEAL" && _cc.top[2].verb == "HURT", "");
+			// every joke for every command the game knows: fits the card, the font can draw it, no repeats on one card
+			var _bad = "", _all = array_concat(tw_selftest_cases(), tws_zone_cases()), _seen = 0;
+			for (_c = 0; _c <= array_length(_all); _c++)
+			{
+				var _verb = (_c == array_length(_all)) ? "" : string_split(_all[_c][0], " ")[0], _pl = tw_smack_pool(_verb);
+				for (var _jj = 0; _jj < array_length(_pl); _jj++) { _seen++; if (string_length(_pl[_jj]) > TW_CARD_W || tw_toast_clean(_pl[_jj]) != _pl[_jj]) _bad += " " + _pl[_jj]; }
+			}
+			repeat (300)
+			{
+				var _us = []; for (_c = 0; _c < 5; _c++) { var _jk = tw_smack(choose("hurt", "hurt", "heal", ""), choose(2, 90), choose(3, 100, 120), _c, _us); if (string_length(_jk) > TW_CARD_W || tw_toast_clean(_jk) != _jk) _bad += " " + _jk; }
+				for (_c = 0; _c < 5; _c++) for (_jj = _c + 1; _jj < 5; _jj++) if (_us[_c] == _us[_jj]) _bad += " twice:" + _us[_c];
+			}
+			for (_c = 0; _c < 130; _c += 7) { f.death_count = _c; repeat (8) { var _ft = tw_run_card_foot(); if (string_length(_ft) > TW_CARD_W || tw_toast_clean(_ft) != _ft) _bad += " " + _ft; } }
+			f.death_count = 137;
+			tws_feat("CHAT CARD: every joke fits, can be drawn and comes once a card", _bad == "", string(_seen) + " looked at." + string_copy(_bad, 1, 200));
+			global.tw_card_show = 1; global.tw_toasts = [];
 		}
-		if (_t == 10) { tws_shot("runcard"); global.tw_card_show = false; f.death_count = global.tws_dc; tws_stage(8); }
+		if (_t == 10) { tws_shot("runcard"); global.tw_card_show = 2; }
+		if (_t == 20) { tws_shot("chatcard"); global.tw_card_show = 0; f.death_count = global.tws_dc; tw_effects_clear_all(false, false); tws_stage(8); }
 		break;
 	case 8: // a real death
 		if (_t < 30) exit;
@@ -4816,10 +4841,13 @@ function tws_ending_step() {
 		global.tws_zone_label = "ending"; global.tws_part = -1; global.tws_card = 0;
 		f.quest_num = 1; f.death_count = 68;
 		tw_run_set("MOBS", 612); tw_run_set("BY_goriya", 14); tw_run_set("CMDS", 903); tw_run_set("HELP_anna", 88); tw_run_set("KILL_bob", 31);
+		var _cn = ["bob", "anna", "sleepymoblin", "charlie", "zed"], _cv = ["hurt", "heal", "arise", "music", "swarm"], _ct = [212, 131, 97, 54, 33];
+		for (var _w = 0; _w < 5; _w++) { tw_run_set("C_" + _cn[_w], _ct[_w]); tw_run_set("V_" + _cn[_w] + "|" + _cv[_w], round(_ct[_w] * 0.6)); }
+		tw_run_set("U_hurt", 240); global.tws_card2 = 0;
 		g.game_end_state = 1; tws_warp("_WestA_00");
 	}
 	global.tws_prog = 0;
-	if (_t > 4200) { tws_log("FAIL  [ending]  not through after 70 s, part " + string(global.tws_part) + " cutscene " + string(g.cutscene)); tws_finish("ending"); exit; }
+	if (_t > 5700) { tws_log("FAIL  [ending]  not through after 95 s, part " + string(global.tws_part) + " cutscene " + string(g.cutscene)); tws_finish("ending"); exit; }
 	if (instance_exists(Cutscene_GameEnd_1A))
 	{
 		var _c = instance_find(Cutscene_GameEnd_1A, 0);
@@ -4829,11 +4857,13 @@ function tws_ending_step() {
 			if (_c.toad_card_timer == 300) tws_shot("toad");
 			if (_c.run_card_timer == 1150) tws_shot("runcard");
 			if (_c.toad_card_timer <= 0 && _c.run_card_timer > 0) global.tws_card++;
+			if (_c.run_card_timer <= 0 && _c.chat_card_timer == 1400) tws_shot("chatcard");
+			if (_c.run_card_timer <= 0 && _c.chat_card_timer > 0) global.tws_card2++;
 		}
 	}
 	else if (global.tws_part >= 7 && g.ChangeRoom_timer <= 0)
 	{
-		tws_feat("ENDING: the run card shows for 20 s after the Toad card and the credits follow", global.tws_card >= 1190 && global.tws_card <= 1210, string(global.tws_card) + " frames, now in " + g.rm_name + ", GameEnd_1B=" + string(instance_exists(Cutscene_GameEnd_1B)));
+		tws_feat("ENDING: the run card shows for 20 s after the Toad card, then chat's for 25 s, and the credits follow", global.tws_card >= 1190 && global.tws_card <= 1210 && global.tws_card2 >= 1490 && global.tws_card2 <= 1510 && (!instance_exists(global.pc) || global.pc.visible), string(global.tws_card) + " and " + string(global.tws_card2) + " frames, now in " + g.rm_name + ", GameEnd_1B=" + string(instance_exists(Cutscene_GameEnd_1B)));
 		tws_shot("after"); tws_finish("ending");
 	}
 }

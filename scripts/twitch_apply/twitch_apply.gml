@@ -2253,7 +2253,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			case "boulder": // Lane 11-09
 				global.tw_last_hurter = _who_s; global.tw_last_hurter_t = current_time; global.tw_last_hurt_verb = _v; tw_mood_verb(_who_s, false); break;
 		}
-		if (!global.tw_apply_refused && !_queued_only) tw_run_add("CMDS"); // RUN CARD (12-25)
+		if (!global.tw_apply_refused && !_queued_only) tw_chat_count(_who_s, _v); // RUN CARD (12-25)
 
 		// EFFECT TIMERS strip: tag whatever this verb just pushed onto tw_active with the verb
 		// and the chatter. Done here, once, instead of at ~40 push sites.

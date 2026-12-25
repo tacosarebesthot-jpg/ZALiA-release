@@ -209,6 +209,8 @@ function Cutscene_GameEnd_1A_update() {
 	    toad_card_timer = (f.quest_num == 1) ? 420 : 0; // 7 s, skipped on the second quest onward
 	    toad_card_alt   = (variable_global_exists("tw_enabled") && global.tw_enabled && global.tw_jokes_mode > 0 && irandom(3) == 0); // 1 in 4: two rows for Lane
 	    run_card_timer  = global.tw_run_card ? 1200 : 0; // RUN CARD (12-25): 20 s, A or START moves on after 2 s
+	    if (global.tw_run_card) tw_run_card_build();
+	    chat_card_timer = (global.tw_run_card && array_length(global.tw_card.chat.top) > 0) ? 1500 : 0; // then chat's card, 25 s; nobody typed = no card
 	    g.cutscene_part++;
 	    break;}
 	    // ------------------------------------------------------------------------
@@ -219,6 +221,13 @@ function Cutscene_GameEnd_1A_update() {
 	    {
 	        run_card_timer--;
 	        if (run_card_timer < 1080 && (Input.Jump_pressed || Input.GP_Start_pressed)) run_card_timer = 0;
+	        break;
+	    }
+	    if (chat_card_timer > 0)
+	    {
+	        chat_card_timer--;
+	        if (chat_card_timer < 1380 && (Input.Jump_pressed || Input.GP_Start_pressed)) chat_card_timer = 0;
+	        global.pc.visible = (chat_card_timer <= 0); // he would stand in front of the last rows
 	        break;
 	    }
 	    g.cutscene_part++;

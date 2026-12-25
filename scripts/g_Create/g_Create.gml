@@ -4443,7 +4443,8 @@ function g_Create() {
 	global.tw_hit_by              = "";                // enemy type that hit Link last, and when
 	global.tw_hit_t               = 0;
 	global.tw_run_card            = true;              // RUN CARD row (run_card=): the numbers after the ending
-	global.tw_card_show           = false;             // self-test: draw the card now
+	global.tw_card_show           = 0;                 // self-test: draw card 1 or 2 now
+	global.tw_card                = undefined;         // both cards, worked out once (tw_run_card_build)
 	global.tw_mood_mode           = 2;                 // CHAT MOOD row (chat_mood=): 0 off, 1 face, 2 face and effects
 	global.tw_mood                = 0;                 // -100 mean .. 100 nice
 	global.tw_mood_wait           = 600;
