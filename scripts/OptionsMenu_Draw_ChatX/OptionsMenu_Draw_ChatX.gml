@@ -130,6 +130,9 @@ function OptionsMenu_Draw_ChatX() {
 	        _text = (!variable_global_exists("tw_death_jokes") || global.tw_death_jokes) ? _ON : _OFF;
 	    break;
 
+	    case ChatX.YARD:     _text = global.go_yard ? _ON : _OFF;       break; // 12-24
+	    case ChatX.YARDRISE: _text = global.go_yard_rise ? _ON : _OFF;  break;
+
 	    case ChatX.CAMEO:
 	        _text = (!variable_global_exists("tw_cameo") || global.tw_cameo) ? _ON : _OFF;
 	    break;

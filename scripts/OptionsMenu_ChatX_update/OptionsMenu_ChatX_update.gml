@@ -218,6 +218,27 @@ function OptionsMenu_ChatX_update() {
 	    break;}
 
 	    // CAMEO MOBS (cameo=), 12-09: guest enemies matched to the music, on by default.
+	    // GRAVEYARD, GRAVES RISE (12-24): the game over screen
+	    case ChatX.YARD:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        global.go_yard = !global.go_yard;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    case ChatX.YARDRISE:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        global.go_yard_rise = !global.go_yard_rise;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
 	    case ChatX.CAMEO:{ if (timer) break;
 	    if (_InputConfirm_pressed)
 	    {

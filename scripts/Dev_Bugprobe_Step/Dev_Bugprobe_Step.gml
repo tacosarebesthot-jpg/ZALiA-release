@@ -1567,6 +1567,8 @@ function tws_chatx_tests(_om) {
 		[ChatX.BOUNTY,    "BOUNTIES",       "bounty",         function() { return global.tw_bounty_on; }],
 		[ChatX.HELPCARD,  "HELP CARD",      "help_card",      function() { return global.tw_help_card; }],
 		[ChatX.XMAS,      "XMAS MODE",      "xmas",           function() { return global.tw_xmas_on; }],
+		[ChatX.YARD,      "GRAVEYARD",      "graveyard",      function() { return global.go_yard; }],
+		[ChatX.YARDRISE,  "GRAVES RISE",    "graves_rise",    function() { return global.go_yard_rise; }],
 		[ChatX.XMASMUSIC, "XMAS MUSIC",     "xmas_music",     function() { return global.tw_xmas_music; }],
 		[ChatX.NAVI,      "NAVI VOICE",     "navi_voice",     function() { return global.tw_navi_voice; }],
 		[ChatX.TTS,       "TTS",            "tts",            function() { return global.tts_on; }],
@@ -1847,6 +1849,7 @@ function Dev_TwSelftest_Step() {
 		tws_log("tier: dev_avail=" + string(dev_avail()) + " tester=" + string(global.dev_unlock_tester) + " hotkeys=" + string(dev_hotkeys_avail()));
 		if (global.tw_selftest_mode == "menus") tws_go("menus");
 		else if (global.tw_selftest_mode == "hud")   { global.tws_es = 0; global.tws_et = 0; tws_go("hud"); } /* 12-23: the bar's death counter */
+		else if (global.tw_selftest_mode == "yard")  { global.tws_es = 0; global.tws_et = 0; tws_go("yard"); } /* 12-24: the game over screen */
 		else if (global.tw_selftest_mode == "edge")  { global.tws_es = 0; global.tws_et = 0; tws_go("edge"); }
 		else if (global.tw_selftest_mode == "edge2") tws_go("edge2");
 		else if (global.tw_selftest_mode == "show")  { global.tws_show_stage = 0; tws_go("show"); } // 12-16: watch the MK round
@@ -1931,6 +1934,10 @@ function Dev_TwSelftest_Step() {
 		if (global.tws_t == 470) tws_shot("reset_toast");
 		if (global.tws_t == 475) tws_menus_skull_reacts_load(); /* 12-23: after the last picture, it runs the whole load_game_pref() */
 		if (global.tws_t >= 480) { tws_finish("menus only"); exit; }
+		break;
+
+	case "yard":
+		tws_yard_step(); /* 12-24: the graveyard on the game over screen */
 		break;
 
 	case "hud":
@@ -4435,3 +4442,109 @@ function tws_helpers_only(_om) {
 	tws_feat("HELPERS ONLY: !hurt and !blackout (= dark) are refused and not charged, !version answers",
 	         string_pos("HELPERS ONLY", _t1) > 0 && !_k1 && string_pos("HELPERS ONLY", _t2) > 0 && string_pos(zalia_build_day(), _t3) > 0, _t1 + " | " + _t2 + " | " + _t3);
 }
+
+
+/// Flag text "yard" (~40 s): the game over screen at nine death counts, a picture each (_tw_selftest_yard_*.png), and
+/// one death watched while its crosses rise. The count, the XP and the settings are put back in memory; nothing saves.
+/// The pictures are compared with the approved mock-up by _scripts/hud_tools/graveyard_shots_check.py.
+function tws_yard_step() {
+	static _case = [[3,-1], [68,65], [69,66], [99,96], [100,98], [137,134], [250,247], [999,996], [1234,1231]]; // deaths, count at the last screen
+	if (global.tws_es == 0)
+	{
+		if (!tws_live() || ++global.tws_et < 30) exit;
+		global.tws_zone_label = "yard";
+		global.tws_y0 = { n : f.death_count, xp : f.xp, on : global.go_yard, r : global.go_yard_rise, x : global.tw_xmas_force, j : global.tw_death_jokes, h : global.tw_last_hurter };
+		global.go_yard = true; global.tw_xmas_force = 0; global.tw_death_jokes = true; global.tw_last_hurter = "";
+		tws_yard_rules();
+		global.tws_es = -1; global.tws_et = 0;
+		// a real one first: the last life lost in play, through the death screen, to Ganon
+		f.death_count = 67; global.go_yard_rise = false; global.go_last = -1;
+		global.tws_y0.lives = global.pc_lives; global.pc_lives = 1; global.tws_death_stage = 1;
+		tws_kill();
+		exit;
+	}
+	if (global.tws_es == -1)
+	{
+		global.tws_et++;
+		if (instance_exists(GameOverScreen))
+		{
+			var _gr = instance_find(GameOverScreen, 0);
+			if ($F2 - _gr.timer < 40) exit;
+			tws_shot("real");
+			tws_feat("YARD: the last life lost in play ends on the graveyard, that death counted", _gr.YARD_on && _gr.YARD_n == 68 && _gr.YARD_new == 3, "deaths=" + string(_gr.YARD_n) + " line: " + _gr.TEXT_LINE2);
+		}
+		else if (global.tws_et < 1500) exit;
+		else tws_log("FAIL  [yard]  the real death never reached GAME OVER");
+		global.pc_lives = global.tws_y0.lives; global.tws_death_stage = 0;
+		global.tws_es = 1; global.tws_et = 0;
+	}
+	var _i = global.tws_es - 1;
+	if (_i == array_length(_case) + 1)
+	{   // the title screen: version and build day in the corner
+		if (++global.tws_et == 1) room_goto_(rmB_Title);
+		if (global.tws_et < 150) exit;
+		tws_feat("the title screen is up for its picture", instance_exists(TitleScreen), zalia_build_day());
+		tws_shot("title"); global.tws_es++; exit;
+	}
+	if (_i <= array_length(_case))
+	{   // one more round after the pictures: 68 deaths with the motion on
+		var _rise = (_i == array_length(_case)), _c = _rise ? _case[1] : _case[_i];
+		global.tws_et++;
+		if (instance_exists(global.pc)) global.pc.visible = false; // the test jumps here with a living Link; after a real game over he is not there
+		if (global.tws_et == 1)
+		{
+			f.death_count = _c[0]; global.go_yard_rise = _rise;
+			global.go_last = (_c[1] < 0) ? -1 : { save : f.file_num, n : _c[1], t : current_time - 600000 };
+			room_goto_(rmB_GameOver);
+		}
+		var _seen = instance_exists(GameOverScreen), _t = _seen ? $F2 - instance_find(GameOverScreen, 0).timer : -1;
+		if (!_seen && global.tws_et > 200) { tws_log("FAIL  [yard]  the game over screen did not come up at " + string(_c[0])); global.tws_es++; global.tws_et = 0; }
+		if (_seen && global.tws_et > 5)
+		{
+			if (_rise)
+			{
+				if (_t == 12 || _t == 30 || _t == 50) tws_shot("rise_" + string(_t));
+				if (_t >= 70) { tws_shot("rise_70"); global.tws_es++; global.tws_et = 0; }
+			}
+			else if (_t >= 40)
+			{
+				var _go = instance_find(GameOverScreen, 0);
+				tws_shot(string(_c[0]));
+				tws_feat("YARD at " + string(_c[0]) + ": right count, right number of new ones, a line that fits", _go.YARD_n == _c[0] && _go.YARD_new == 3 - (_c[0] == 100) && go_line_cells(_go.TEXT_LINE2, _c[0]) <= 33,
+				         "new=" + string(_go.YARD_new) + " line: " + _go.TEXT_LINE2);
+				global.tws_es++; global.tws_et = 0;
+			}
+		}
+		exit;
+	}
+	var _b = global.tws_y0;
+	f.death_count = _b.n; f.xp = _b.xp; global.go_yard = _b.on; global.go_yard_rise = _b.r; global.tw_xmas_force = _b.x; global.tw_death_jokes = _b.j; global.tw_last_hurter = _b.h; global.go_last = -1;
+	tws_finish("yard only");
+}
+
+/// "yard" mode: arithmetic and the lines, no picture needed
+function tws_yard_rules() {
+	var _bad = "", _n;
+	for (_n = 0; _n <= 999; _n++) if (array_length(go_yard_cells(_n div 100)) < _n mod 100) _bad += " " + string(_n);
+	tws_feat("YARD: room for every cross from 0 to 999, 100 places left at 900", _bad == "" && array_length(go_yard_cells(9)) == 100 && array_length(go_yard_cells(0)) == 120, "too few at:" + _bad);
+	var _r0 = global.go_yard_rise; global.go_yard_rise = true;
+	var _ok = go_yard_rise(0, 0, 3) == 0 && go_yard_rise(24, 0, 3) == 12 && go_yard_rise(36, 2, 3) == 0 && go_yard_rise(60, 2, 3) == 12 && go_yard_rise(60, 39, 40) == 12;
+	global.go_yard_rise = false; _ok = _ok && go_yard_rise(0, 2, 3) == 12; global.go_yard_rise = _r0;
+	tws_feat("YARD: new crosses stand after a second, at once with GRAVES RISE off", _ok, "");
+	_bad = "";
+	var _x0 = global.tw_xmas_force; global.tw_xmas_force = 1;
+	for (_n = 1; _n <= 1200; _n++) repeat (6)
+	{
+		global.go_last = (irandom(1) == 0) ? -1 : { save : f.file_num, n : max(0, _n - 3), t : current_time - choose(5000, 900000) };
+		global.tw_last_hurter = choose("", "", "abcdefghijklmnopqrstuvwxy"); global.tw_last_hurter_t = current_time;
+		var _l = go_line_pick(_n, go_yard_last(_n));
+		if (go_line_cells(_l, _n) > 33 || string_pos("{A}", _l) > 0) _bad += " " + string(_n) + ":" + _l;
+	}
+	global.tw_last_hurter = "";
+	tws_feat("GANON'S LINES: 7200 draws from 1 to 1200 deaths all fit, with a 25 letter chatter too", _bad == "", string_copy(_bad, 1, 200));
+	global.go_last = -1; var _l69 = go_line_pick(69, 66);
+	tws_feat("GANON'S LINES: passing 100 is always the statue, 69 its own two, and a hundred skipped over still counts",
+	         go_line_pick(101, 98) == "{N}. I BUILT YOU A STATUE." && (_l69 == "{N}. NICE." || _l69 == "{N}. NO. I WILL NOT SAY IT.") && go_line_pick(202, 199) == "{N}. HAVE ANOTHER.", "");
+	global.tw_xmas_force = _x0; global.go_recent = [];
+}
+

@@ -98,6 +98,8 @@ function twitch_config_save() {
         // 12-16 XMAS MODE row (the calendar override xmas_force= and present_coal_1in= are read-only keys)
         ["xmas",           (!variable_global_exists("tw_xmas_on")     || global.tw_xmas_on)     ? "1" : "0"],
         ["xmas_music",     (variable_global_exists("tw_xmas_music") && global.tw_xmas_music) ? "1" : "0"],
+        ["graveyard",      global.go_yard ? "1" : "0"], // 12-24 GRAVEYARD, GRAVES RISE rows
+        ["graves_rise",    global.go_yard_rise ? "1" : "0"],
         ["help_only",      (variable_global_exists("tw_help_only") && global.tw_help_only) ? "1" : "0"], // 12-24 HELPERS ONLY row
         ["santa_sleigh",   (!variable_global_exists("tw_sleigh_on")   || global.tw_sleigh_on)   ? "1" : "0"],
         // 12-18 NAVI VOICE row

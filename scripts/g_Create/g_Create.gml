@@ -4429,6 +4429,10 @@ function g_Create() {
 	global.tw_death_jokes         = true;              // DEATH JOKES row: gag lines on the game over screen + some deaths (death_jokes=)
 	global.tw_cameo               = true;              // CAMEO MOBS row: Medusa Heads on Castlevania tracks, Mets on Mega Man tracks (cameo=)
 	// XMAS bundle (12-16): one row + the calendar (tw_xmas). xmas_force= 1 forces it on any day, 0 off, -1 = Dec 1 - Jan 6
+	global.go_yard                = true;              // GRAVEYARD row (graveyard=), 12-24: crosses, statues and the gold count on the game over screen
+	global.go_yard_rise           = true;              // GRAVES RISE row (graves_rise=): the new crosses come up out of the ground
+	global.go_last                = -1;                // {save, n, t} of the last Ganon screen, this session
+	global.go_recent              = [];                // the last eight lines he said
 	global.tw_help_only           = false;             // HELPERS ONLY row (help_only=), 12-24: chat can only help
 	global.tw_xmas_on             = true;              // XMAS MODE row (xmas=)
 	global.tw_xmas_force          = -1;                // xmas_force= (config file only)
