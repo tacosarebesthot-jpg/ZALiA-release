@@ -488,6 +488,14 @@ function Surface_Draw_GUI_End() {
 	    }
 	}
 
+	// jukebox OFF: the same two keys give another song for this room (owner 12-25)
+	if (!(variable_global_exists("jukebox_on") && global.jukebox_on) && instance_exists(Input)
+	&&  !(variable_global_exists("walktune_on") && global.walktune_on) && !(variable_global_exists("note_active") && global.note_active))
+	{
+	    if (Input.Jukebox_Next_pressed)      jukebox_skip_room_song(1);
+	    else if (Input.Jukebox_Prev_pressed) jukebox_skip_room_song(-1);
+	}
+
 	if (variable_global_exists("jukebox_on") && global.jukebox_on)
 	{
 	    // --- AUTO-ADVANCE poll (2026-07-26) ---------------------------------------------

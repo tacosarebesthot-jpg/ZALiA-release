@@ -16,6 +16,9 @@ life        = 0;     // frame counter (drives the gentle wing-bob)
 phase       = 0;     // 0 = fly-in, 1 = hover, 2 = fly-out
 phase_timer = 0;     // per-phase safety timeout so it can never get stuck
 hover_timer = 180;   // hover duration (matches the toast timer in twitch_apply)
+cross       = 0;     // > 0: flying across the screen while she talks (tw_navi_fly): frames for the whole way
+cross_t     = 0;
+cross_dir   = 1;
 facing      = 1;     // sprite flip from travel direction (1 = right, -1 = left)
 
 // ── HOVER POINT ── just above the player; fall back to screen-centre, then to self.

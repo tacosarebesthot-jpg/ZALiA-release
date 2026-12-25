@@ -890,14 +890,31 @@ function tw_xmas_bells() {
 	aud_play_sound(_s);
 }
 
-/// @description  tw_xmas_snow_draw() -- Draw GUI End, under the toasts. Falling flakes on the overworld, in
-/// towns, on the title and the game over screen; never over a menu. Fades in over 1.5 s and out over 0.75 s.
+/// @description  tw_outdoors() -- a side-scroll screen under the open sky: a fight from the map, a coloured sky, clouds or stars.
+/// Not a palace, a cave or a house. Worked out once a screen.
+function tw_outdoors() {
+	static _rm = "", _out = false;
+	if (g.room_type != "A") { _rm = ""; return false; }
+	if (_rm == g.rm_name) return _out;
+	_rm = g.rm_name; _out = false;
+	if (g.dungeon_num > 0) return _out;
+	_out = (rm_get_encounter_types(_rm) != 0) || (val(g.dm_rm[? _rm + dk_BackgroundColor], p.C_BLK1) != p.C_BLK1);
+	for (var _i = 0; !_out && _i < ds_list_size(g.dl_niao); _i++)
+	{
+		var _init = g.dm_rm[? _rm + STR_NIAO + string(_i) + "_init"];
+		if (!is_undefined(_init)) { var _n = script_get_name(_init); _out = string_pos("Cloud", _n) > 0 || string_pos("Star", _n) > 0; }
+	}
+	return _out;
+}
+
+/// @description  tw_xmas_snow_draw() -- Draw GUI End, under the toasts. Falling flakes on the overworld, on
+/// every screen under the open sky (owner 12-25), on the title and the game over screen; never over a menu. Fades in over 1.5 s and out over 0.75 s.
 function tw_xmas_snow_draw() {
 	var _want = tw_xmas();
 	if (_want)
 	{
 		var _title = instance_exists(TitleScreen), _go = instance_exists(GameOverScreen);
-		var _world = instance_exists(g) && (g.room_type == "C" || (g.room_type == "A" && g.town_num > 0));
+		var _world = instance_exists(g) && (g.room_type == "C" || tw_outdoors());
 		var _menu  = instance_exists(g) && g.gui_state != g.gui_state_NONE;
 		_want = (_title || _go || _world || (variable_global_exists("tw_snow_force") && global.tw_snow_force)) && !_menu;
 	}

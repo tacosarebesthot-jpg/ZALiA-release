@@ -30,7 +30,7 @@ if (_type == network_type_connect)
         if (DEV) show_debug_message("[ZWEB] refused non-local client " + string(_ip));
         network_destroy(async_load[? "socket"]);
     }
-    else clients[? async_load[? "socket"]] = true;
+    else clients[? async_load[? "socket"]] = current_time; // when it came: zweb_sweep()
     exit;
 }
 

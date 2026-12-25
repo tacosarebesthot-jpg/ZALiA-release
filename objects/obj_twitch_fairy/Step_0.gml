@@ -2,6 +2,22 @@
 
 life++;
 
+// ── ACROSS THE SCREEN while she says her line (owner 12-25): edge to edge in the view, dipping toward Link in the middle, with small loops
+if (cross > 0)
+{
+	if (!instance_exists(g)) { instance_destroy(); exit; }
+	cross_t++;
+	var _k  = cross_t / cross;                                       // 0 .. 1 of the way
+	var _x0 = (cross_dir > 0) ? g.view_xl_og - 24 : g.view_xl_og + VIEW_W_OG + 24;
+	var _yt = g.view_yt_og + 48;                                     // her height at the edges
+	var _yl = instance_exists(global.pc) ? clamp(global.pc.y - 30, g.view_yt_og + 40, g.view_yt_og + VIEW_H_OG - 24) : _yt;
+	x = _x0 + cross_dir * (VIEW_W_OG + 48) * _k + sin(life * 0.25) * 7;
+	y = lerp(_yt, _yl, sin(pi * _k)) + cos(life * 0.25) * 7;
+	facing = cross_dir;
+	if (cross_t >= cross) { instance_destroy(); }
+	exit;
+}
+
 // Re-track the hover point to the player each frame (the PC moves); keep last value
 // if P1 has vanished. Only matters while flying-in / hovering, not while leaving.
 if (phase < 2 && instance_exists(global.pc))

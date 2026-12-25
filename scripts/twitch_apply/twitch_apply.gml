@@ -2396,7 +2396,22 @@ function tw_navi_say(_name = "snd_navi_heylisten") {
 	var _s = asset_get_index(_name);
 	if (_s == -1 || !audio_exists(_s)) return false;
 	aud_play_sound(_s);
-	return audio_is_playing(_s);
+	var _on = audio_is_playing(_s);
+	if (_on) tw_navi_fly();
+	return _on;
+}
+
+/// @description  tw_navi_fly() -- she flies across the whole screen, past Link, while she talks (owner 12-25). One Navi at a time:
+/// the messenger fairy already on screen turns into the flight.
+function tw_navi_fly() {
+	if (!instance_exists(g) || !instance_exists(global.pc) || g.room_type != "A") return;
+	if (!instance_exists(obj_twitch_fairy)) instance_create(global.pc.x, global.pc.y, obj_twitch_fairy);
+	with (obj_twitch_fairy)
+	{
+		cross     = 150;                                             // frames for the way across (2.5 s, longer than her longest line)
+		cross_t   = 0;
+		cross_dir = (global.pc.x > g.view_xl_og + VIEW_W_OG_) ? -1 : 1;    // in from the far side, so she has room to fly
+	}
 }
 
 

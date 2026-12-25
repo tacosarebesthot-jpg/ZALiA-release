@@ -19,12 +19,28 @@ ZWEB_PORT = 8777;
 // Pages live in datafiles/web/ -> copied next to the exe at build time.
 web_root = working_directory + "web/";
 
-server = network_create_server_raw(network_socket_tcp, ZWEB_PORT, 8);
+server = network_create_server_raw(network_socket_tcp, ZWEB_PORT, 64);
 
 // Sockets of the browsers THIS server accepted. The Async-Networking event fires for
 // every socket in the game, the Twitch chat link included, so the request path checks
 // this map before it answers anything (see Other_68).
 clients = ds_map_create();
+
+// A visitor that vanishes without closing keeps its slot for ever, and with every slot taken the game
+// answers "GM:BYE" to all pages (seen live 2026-12-25 with 8 of 8 taken). Every answer here is one short
+// "Connection: close" page, so a socket older than 15 seconds is dead: free it.
+function zweb_sweep()
+{
+    var _all = ds_map_keys_to_array(clients);
+    for (var _i = 0; _i < array_length(_all); _i++)
+    {
+        if (current_time - clients[? _all[_i]] < 15000) continue;
+        network_destroy(_all[_i]);
+        ds_map_delete(clients, _all[_i]);
+    }
+}
+sweeper = time_source_create(time_source_global, 5, time_source_units_seconds, method(id, function() { if (instance_exists(id)) zweb_sweep(); }), [], -1);
+time_source_start(sweeper);
 
 global.zweb_port   = ZWEB_PORT;
 global.zweb_up     = (server >= 0);

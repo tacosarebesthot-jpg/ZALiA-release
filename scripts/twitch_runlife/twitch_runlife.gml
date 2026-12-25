@@ -122,8 +122,8 @@ function tw_grave_tick(_live) {
 	_i.rm = g.rm_name; _i.deaths = _g[2]; _i.depth = DEPTH_BG1 - 1;   // over the scenery, behind every living thing
 }
 
-/// Draw event of obj_tw_grave: x,y = the ground under the middle of the cross. 12x16 with a black outline, so it reads on
-/// any wall; [x, y, width, colour 0-3] runs.
+/// Draw event of obj_tw_grave: x,y = the ground under the middle of the cross. A light stone cross, no outline and no box
+/// behind the number (owner 12-25: "the black part needs to go"; K in the drawing is skipped); [x, y, width, colour 0-3] runs.
 function tw_grave_draw() {
 	static _runs = undefined;
 	if (is_undefined(_runs))
@@ -138,7 +138,7 @@ function tw_grave_draw() {
 			{
 				var _ch = string_char_at(_art[_r], _c), _w = 1;
 				while (_c + _w <= 12 && string_char_at(_art[_r], _c + _w) == _ch) _w++;
-				if (_ch != ".") array_push(_runs, [_c - 7, _r - 16, _w, string_pos(_ch, "KLGD") - 1]);
+				if (_ch != "." && _ch != "K") array_push(_runs, [_c - 7, _r - 16, _w, string_pos(_ch, "KLGD") - 1]);
 				_c += _w;
 			}
 		}
@@ -152,8 +152,7 @@ function tw_grave_draw() {
 		draw_sprite_ext(spr_1x1_WHT, 0, _x + _q[0], _y + _q[1], _q[2], 1, 0, _cols[_q[3]], 1);
 	}
 	if (deaths < 2) exit;
-	var _s = string(min(deaths, 999)), _w2 = string_length(_s) * 8, _nx = _x - (_w2 >> 1), _ny = _y - 27;
-	draw_sprite_ext(spr_1x1_WHT, 0, _nx - 1, _ny - 1, _w2 + 2, 10, 0, c_black, 1);
+	var _s = string(min(deaths, 999)), _w2 = string_length(_s) * 8, _nx = _x - (_w2 >> 1), _ny = _y - 25;
 	for (var _d = 1; _d <= string_length(_s); _d++)
 		draw_sprite_part_ext(spr_Yard_digits, 0, real(string_char_at(_s, _d)) * 8, 0, 8, 8, _nx + (_d - 1) * 8, _ny, 1, 1, _dim, 1);
 }

@@ -108,3 +108,43 @@ function jukebox_play() {
 	if (DEV) show_debug_message("[JUKEBOX] play #" + string(_i + 1) + " (" + audio_get_name(_asset) + ") inst=" + string(_inst));
 
 }
+
+
+/// @description  jukebox_skip_room_song(dir) -- PAGE DOWN / PAGE UP with the jukebox OFF: another song for the room he is in,
+/// from the same theme's own songs (owner 12-25: "skip the song on the screen", not the jukebox list). Same steps as Audio_Room_Start.
+function jukebox_skip_room_song(_dir) {
+	if (!instance_exists(Audio)) return false;
+	with (Audio)
+	{
+		var _list = [], _theme = string(rm_music_theme), _xk = "XMAS" + _theme, _xmas = false;
+		if (variable_global_exists("dl_Xmas_MUSIC") && ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_find_index(global.dl_Xmas_MUSIC, mus_rm_body) != -1)
+		{
+			_xmas = true;
+			for (var _i = 0; _i < ds_list_size(global.dl_Xmas_MUSIC); _i++) array_push(_list, global.dl_Xmas_MUSIC[| _i]);
+		}
+		else
+		{
+			var _n = val(dm[? _theme + STR_Track + STR_Count]);
+			for (var _i = 1; _i <= _n; _i++)
+			{
+				var _s = dm[? _theme + STR_Track + hex_str(_i) + STR_Body];
+				if (is_undefined(_s) || !audio_exists(_s)) continue;
+				var _have = false; for (var _j = 0; _j < array_length(_list); _j++) if (_list[_j] == _s) _have = true;
+				if (!_have) array_push(_list, _s);
+			}
+		}
+		var _c = array_length(_list);
+		if (_c < 2) { global.jukebox_msg = "ONLY ONE SONG HERE"; global.jukebox_msg_timer = 90; return false; }
+		var _at = -1; for (var _i = 0; _i < _c; _i++) if (_list[_i] == mus_rm_body) _at = _i;
+		_at = (_at < 0) ? 0 : (_at + _dir + _c) mod _c;
+		mus_rm_body = _list[_at];
+		if (_xmas) dm[? _xk] = mus_rm_body;
+		mus_rm_intr = 0; can_play_mus_rm_body = true;
+		ds_map_clear(dm_music_inst);
+		audio_group_stop_all(audiogroup_mus);
+		mus_rm_inst = aud_play_sound(snd_0);
+		mus_rm_pos_prev = 0; mus_rm_pos_curr = 0; mus_rm_body_last_pos = 0;
+		global.jukebox_msg = "SONG " + string(_at + 1) + "/" + string(_c); global.jukebox_msg_timer = 120;
+	}
+	return true;
+}
