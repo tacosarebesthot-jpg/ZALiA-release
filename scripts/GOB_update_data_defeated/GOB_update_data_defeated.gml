@@ -3,6 +3,8 @@
 function GOB_update_data_defeated(argument0) {
 
 
+	if (is_ancestor(argument0.object_index, Enemy)) tw_run_add("MOBS"); // RUN CARD (12-25)
+
 	with(argument0)
 	{
 	    var          _DK  = get_defeated_dk(); // STR_File+STR_Quest+hex_str(f.quest_num)+STR_Defeated+"_";

@@ -211,6 +211,7 @@ function Surface_Draw_End() {
 	// as the mob name but it dont"). !flame/!heckler tag their Blaze with chatter_name;
 	// nothing ever drew it. Float it over the flame in the game's own NES font, filtered
 	// to FONT_LAYOUT (a Twitch name char the font lacks would draw the wrong-char tile).
+	tw_nemesis_tag_draw(); // NEMESIS (12-25)
 	if (instance_exists(Blaze01))
 	{
 	    with (Blaze01)

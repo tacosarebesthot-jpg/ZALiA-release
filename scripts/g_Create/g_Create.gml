@@ -4435,6 +4435,20 @@ function g_Create() {
 	global.tw_cameo               = true;              // CAMEO MOBS row: Medusa Heads on Castlevania tracks, Mets on Mega Man tracks (cameo=)
 	// XMAS bundle (12-16): one row + the calendar (tw_xmas). xmas_force= 1 forces it on any day, 0 off, -1 = Dec 1 - Jan 6
 	global.go_yard                = true;              // GRAVEYARD row (graveyard=), 12-24: crosses, statues and the gold count on the game over screen
+	global.tw_graves              = true;              // ROOM GRAVES row (room_graves=), 12-25: twitch_runlife
+	global.tw_grave_stand         = undefined;         // the last floor Link stood on
+	global.tw_nemesis_on          = true;              // NEMESIS row (nemesis=)
+	global.tw_nem_id              = noone;             // the tagged enemy on screen
+	global.tw_nem_rm              = "";                // room he was last announced in
+	global.tw_hit_by              = "";                // enemy type that hit Link last, and when
+	global.tw_hit_t               = 0;
+	global.tw_run_card            = true;              // RUN CARD row (run_card=): the numbers after the ending
+	global.tw_card_show           = false;             // self-test: draw the card now
+	global.tw_mood_mode           = 2;                 // CHAT MOOD row (chat_mood=): 0 off, 1 face, 2 face and effects
+	global.tw_mood                = 0;                 // -100 mean .. 100 nice
+	global.tw_mood_wait           = 600;
+	global.tw_mood_said           = {};
+	global.tw_toast_max           = 2;                 // POPUPS AT ONCE row (popups=): 1-3
 	global.go_yard_rise           = true;              // GRAVES RISE row (graves_rise=): the new crosses come up out of the ground
 	global.go_last                = -1;                // {save, n, t} of the last Ganon screen, this session
 	global.go_recent              = [];                // the last eight lines he said

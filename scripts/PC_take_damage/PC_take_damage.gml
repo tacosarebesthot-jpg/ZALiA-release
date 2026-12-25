@@ -95,12 +95,16 @@ function PC_take_damage() {
 	{   _damage = _damage * global.tw_dmg_mult;  }
 
 
+	if (_damage > 0 && tw_nemesis_is(_INST)) _damage = ceil(_damage * 1.5); // NEMESIS (12-25) hits harder
+
+
 	if (g.DevTools_state)
 	{   // g.dev_invState. 2: skip all, 1 skip dmg, 0 regular
 	    if (g.dev_invState&$3==2)  exit; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	    if (g.dev_invState&$3==1) _damage = 0; // dev
 	}
 
+	tw_hit_note(_INST); // NEMESIS: who it was, in case this is the last hit
 	adjust_stat(-_damage, 0);
 
 

@@ -25,6 +25,7 @@ function PC_update_death() {
 	if (global.pc.is_dead
 	&& !global.pc.stun_timer )
 	{
+	    tw_run_death(); // ROOM GRAVES + NEMESIS (12-25): before the effects and the room go
 	    global.BackgroundColor_at_death = __background_get_colour( );
 	    global.pc.is_dead = 0;
 	    global.pc.state   = global.pc.state_DEAD;

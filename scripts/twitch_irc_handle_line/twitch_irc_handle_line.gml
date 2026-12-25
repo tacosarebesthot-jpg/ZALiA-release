@@ -151,6 +151,7 @@ function twitch_irc_handle_line(_line) {
 	tw_chatter_note(_sender); // CHAT JOKES: {chatter} pool -- every talker, command or not
 	tw_points_earn(_sender);  // POINTS: 1 per message (twitch_points)
 	if (_msg == "") return;
+	tw_mood_words(_sender, _msg); // CHAT MOOD (12-25)
 
 	// A running !vote reads plain chat: "dark", "!dark", "1", "2" all count. Consumed here
 	// so "!dark" typed as a vote is a vote, not a command.

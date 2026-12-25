@@ -2240,7 +2240,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		{
 			case "heal": case "mp": case "refill": case "1up": case "life": case "fairy": case "fary":
 			case "invuln": case "link": case "unchicken": case "undeny": case "freeze": case "stun": case "smite": case "clearscreen": case "flashbang":
-				global.tw_last_helper = _who_s; global.tw_last_helper_t = current_time; break;
+				global.tw_last_helper = _who_s; global.tw_last_helper_t = current_time; tw_mood_verb(_who_s, true); break;
 			case "hurt": case "drain": case "poison": case "catslap": case "tax": case "dmgup":
 			case "attrition": case "curse": case "spawn": case "swarm": case "steal": case "rob": case "thief":
 			case "pickpocket": case "slow": case "confuse": case "disorient": case "dark": case "flip": case "root":
@@ -2251,8 +2251,9 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			case "ambush": // 11-08 overworld blobs
 			case "prison": // Lane 11-09
 			case "boulder": // Lane 11-09
-				global.tw_last_hurter = _who_s; global.tw_last_hurter_t = current_time; global.tw_last_hurt_verb = _v; break;
+				global.tw_last_hurter = _who_s; global.tw_last_hurter_t = current_time; global.tw_last_hurt_verb = _v; tw_mood_verb(_who_s, false); break;
 		}
+		if (!global.tw_apply_refused && !_queued_only) tw_run_add("CMDS"); // RUN CARD (12-25)
 
 		// EFFECT TIMERS strip: tag whatever this verb just pushed onto tw_active with the verb
 		// and the chatter. Done here, once, instead of at ~40 push sites.

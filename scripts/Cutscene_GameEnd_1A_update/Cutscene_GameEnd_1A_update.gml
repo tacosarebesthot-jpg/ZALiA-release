@@ -208,12 +208,19 @@ function Cutscene_GameEnd_1A_update() {
 	    // quest only, a Mario-style plate before the credits. Drawn by Cutscene_GameEnd_1A_draw.
 	    toad_card_timer = (f.quest_num == 1) ? 420 : 0; // 7 s, skipped on the second quest onward
 	    toad_card_alt   = (variable_global_exists("tw_enabled") && global.tw_enabled && global.tw_jokes_mode > 0 && irandom(3) == 0); // 1 in 4: two rows for Lane
+	    run_card_timer  = global.tw_run_card ? 1200 : 0; // RUN CARD (12-25): 20 s, A or START moves on after 2 s
 	    g.cutscene_part++;
 	    break;}
 	    // ------------------------------------------------------------------------
 	    case 7:{ // TOAD CARD (first quest only)
 	    if (g.cutscene_timer) break;
 	    if (toad_card_timer > 0) { toad_card_timer--; break; }
+	    if (run_card_timer > 0)
+	    {
+	        run_card_timer--;
+	        if (run_card_timer < 1080 && (Input.Jump_pressed || Input.GP_Start_pressed)) run_card_timer = 0;
+	        break;
+	    }
 	    g.cutscene_part++;
 	    break;}
     

@@ -76,6 +76,11 @@ function options_reset_to_defaults() {
 	global.tw_help_only            = false;
 	global.go_yard                 = true;
 	global.go_yard_rise            = true;
+	global.tw_graves               = true;  // 12-25 rows
+	global.tw_nemesis_on           = true;
+	global.tw_run_card             = true;
+	global.tw_mood_mode            = 2;
+	global.tw_toast_max            = 2;
 	global.tw_sleigh_on            = true;
 	global.tw_xmas_force           = -1;   // audit 12-17 #8: the config-only keys reset too
 	global.tw_present_coal_1in     = 4;

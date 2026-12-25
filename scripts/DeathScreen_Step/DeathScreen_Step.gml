@@ -46,6 +46,7 @@ function DeathScreen_Step() {
 	        if (_chat_killed)
 	        {
 	            var _kn = tw_kills_add(global.tw_last_hurter);
+	            tw_run_add("KILL_" + string_lower(string(global.tw_last_hurter))); // RUN CARD (12-25): this save, not this session
 	            var _dt_sub = "";
 	            if (variable_global_exists("tw_last_hurt_verb") && global.tw_last_hurt_verb != "")
 	            {

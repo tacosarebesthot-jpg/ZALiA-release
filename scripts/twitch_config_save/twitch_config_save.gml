@@ -100,6 +100,11 @@ function twitch_config_save() {
         ["xmas_music",     (variable_global_exists("tw_xmas_music") && global.tw_xmas_music) ? "1" : "0"],
         ["graveyard",      global.go_yard ? "1" : "0"], // 12-24 GRAVEYARD, GRAVES RISE rows
         ["graves_rise",    global.go_yard_rise ? "1" : "0"],
+        ["room_graves",    global.tw_graves ? "1" : "0"], // 12-25 rows
+        ["nemesis",        global.tw_nemesis_on ? "1" : "0"],
+        ["run_card",       global.tw_run_card ? "1" : "0"],
+        ["chat_mood",      string(global.tw_mood_mode)],
+        ["popups",         string(global.tw_toast_max)],
         ["help_only",      (variable_global_exists("tw_help_only") && global.tw_help_only) ? "1" : "0"], // 12-24 HELPERS ONLY row
         ["santa_sleigh",   (!variable_global_exists("tw_sleigh_on")   || global.tw_sleigh_on)   ? "1" : "0"],
         // 12-18 NAVI VOICE row

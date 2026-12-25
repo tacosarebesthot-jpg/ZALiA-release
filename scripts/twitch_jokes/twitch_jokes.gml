@@ -473,11 +473,32 @@ function tw_toast_push(_title, _sub, _kind, _cat = "") {
 		var _last = global.tw_toasts[_n - 1];
 		if (_last.title == _t && _last.sub == _s && _last.age < 30) return;
 	}
+	// 12-25: the same plate again while it is still up counts up on it ("!HEAL X3") instead of adding one
+	for (var _m = _n - 1; _m >= 0; _m--)
+	{
+		var _o = global.tw_toasts[_m];
+		if (_o.title != _t || _o.title2 != _t2 || _o.kind != string(_kind) || _o.cat != _c || _o.age >= _o.life - 10) continue;
+		if (string(_kind) != "music") _o.num++;
+		if (string_pos("FROM ", _s) == 1 && string_pos("FROM ", _o.sub) == 1)
+		{
+			var _name = string_delete(_s, 1, 5);
+			if (!array_contains(_o.who, _name)) array_push(_o.who, _name);
+			var _all = "FROM " + _o.who[0], _in = 1;
+			while (_in < array_length(_o.who) && string_length(_all + ", " + _o.who[_in]) <= _MAXS - 4) { _all += ", " + _o.who[_in]; _in++; }
+			if (_in < array_length(_o.who)) _all += " +" + string(array_length(_o.who) - _in);
+			_o.sub = _all;
+		}
+		else _o.sub = _s;
+		_o.age = min(_o.age, 12);
+		return;
+	}
 	// hold time = the player's setting for this toast type (TWITCH OPTIONS page), in real seconds
 	var _fps  = game_get_speed(gamespeed_fps); if (_fps <= 0) _fps = 60;
 	var _life = max(30, round(_secs * _fps));
-	array_push(global.tw_toasts, { title : _t, title2 : _t2, sub : _s, kind : string(_kind), cat : _c, age : 0, life : _life });
-	while (array_length(global.tw_toasts) > 5) array_delete(global.tw_toasts, 0, 1);
+	array_push(global.tw_toasts, { title : _t, title2 : _t2, sub : _s, kind : string(_kind), cat : _c, age : 0, life : _life,
+	                               num : 1, wait : 0, y : -1, who : (string_pos("FROM ", _s) == 1) ? [string_delete(_s, 1, 5)] : [] });
+	// the oldest ones are on screen (tw_toast_draw), at most four wait behind them
+	while (array_length(global.tw_toasts) > global.tw_toast_max + 4) array_delete(global.tw_toasts, global.tw_toast_max, 1);
 }
 
 /// @description  tw_rl_swing(swinging) -- ROCKET LEAGUE (round 11) WHIFF counter. Called once a
@@ -607,24 +628,31 @@ function tw_toast_draw() {
 	var _x0 = 8 * _s;
 	// TOP-LEFT (owner 2026-09-16): toasts used to stack UPWARD from the bottom edge.
 	// They now anchor near the top-left, below the HUD bar, and stack DOWNWARD.
-	var _yt = 20 * _s;                             // top edge of the newest plate
+	// 12-25: at most tw_toast_max (2) at a time, the oldest on top; newer ones wait up to 5 s for a place
+	// and the plates that are up make room after 1.5 s.
+	var _yt = 20 * _s;                             // top edge of the first plate
 
 	var _pa = draw_get_alpha(); var _pc = draw_get_colour();
 	var _slot = 0;
 	var _stack_y = _yt;   // plates stack downward from here, each by its own height
-	for (var _i = _n - 1; _i >= 0; _i--)
+	for (var _i = 0; _i < array_length(global.tw_toasts); _i++)
 	{
 		var _e = global.tw_toasts[_i];
 		// LIVE SETTINGS (v2.1.4): re-read the player's toast setting every frame, so a type switched
 		// OFF clears its plates at once and a changed hold time applies to plates already showing.
 		var _ecat  = variable_struct_exists(_e, "cat") ? _e.cat : tw_toast_cat(_e.kind);
 		var _esecs = tw_toast_secs_get(_ecat);
-		if (_esecs <= 0) { array_delete(global.tw_toasts, _i, 1); continue; }
+		if (_esecs <= 0) { array_delete(global.tw_toasts, _i, 1); _i--; continue; }
 		var _efps = game_get_speed(gamespeed_fps); if (_efps <= 0) _efps = 60;
 		_e.life = max(30, round(_esecs * _efps));
+		if (_slot >= global.tw_toast_max)
+		{
+			if (++_e.wait > 300 && _ecat != "egg" && _ecat != "system") { array_delete(global.tw_toasts, _i, 1); _i--; }
+			continue;
+		}
 		_e.age++;
-		if (_e.age >= _e.life) { array_delete(global.tw_toasts, _i, 1); continue; }
-		if (_slot >= 3) continue;                  // older ones keep ageing off screen
+		if (array_length(global.tw_toasts) > global.tw_toast_max && _e.age > 90 && _e.age < _e.life - 10) _e.age = _e.life - 10;
+		if (_e.age >= _e.life) { array_delete(global.tw_toasts, _i, 1); _i--; continue; }
 
 		var _IN = 12, _OUT = 10;
 		var _prog = 1;
@@ -632,13 +660,16 @@ function tw_toast_draw() {
 		else if (_e.age >= _e.life - _OUT) _prog = max(0, (_e.life - _e.age) / _OUT);
 		var _ease = _prog * _prog * (3 - 2 * _prog);
 
+		var _t1 = _e.title, _t2 = _e.title2;
+		if (_e.num > 1) { if (_t2 != "") _t2 += " X" + string(_e.num); else _t1 += " X" + string(_e.num); }
 		var _rows = 1 + (_e.title2 != "" ? 1 : 0) + (_e.sub != "" ? 1 : 0);
 		var _ph   = (_rows <= 2 ? 24 : 33) * _s;
-		var _tw = max(string_length(_e.title), string_length(_e.title2), string_length(_e.sub)) * _cw;
+		var _tw = max(string_length(_t1), string_length(_t2), string_length(_e.sub)) * _cw;
 		var _pw = max(112 * _s, _tw + 30 * _s);
 		var _x = round(-_pw + (_x0 + _pw) * _ease);
-		var _y = _stack_y;
-		_stack_y = _y + _ph + _gap;
+		_e.y = (_e.y < 0) ? _stack_y : lerp(_e.y, _stack_y, 0.25);   // moves up when the one above leaves
+		var _y = round(_e.y);
+		_stack_y += _ph + _gap;
 		var _col = tw_toast_kind_colour(_e.kind);
 
 		draw_set_alpha(0.86); draw_set_colour(c_black);
@@ -653,12 +684,12 @@ function tw_toast_draw() {
 		tw_toast_text(_x + 8 * _s, _y + 8 * _s, _glyph, _s, _font, _col);
 		// text
 		var _tx = _x + 24 * _s;
-		if (_rows == 1) tw_toast_text(_tx, _y + 8 * _s, _e.title, _s, _font, -1);
+		if (_rows == 1) tw_toast_text(_tx, _y + 8 * _s, _t1, _s, _font, -1);
 		else
 		{
 			var _ty = _y + 4 * _s;
-			tw_toast_text(_tx, _ty, _e.title, _s, _font, -1); _ty += 9 * _s;
-			if (_e.title2 != "") { tw_toast_text(_tx, _ty, _e.title2, _s, _font, -1); _ty += 9 * _s; }
+			tw_toast_text(_tx, _ty, _t1, _s, _font, -1); _ty += 9 * _s;
+			if (_t2 != "") { tw_toast_text(_tx, _ty, _t2, _s, _font, -1); _ty += 9 * _s; }
 			if (_e.sub != "")    tw_toast_text(_tx, _ty, _e.sub, _s, _font, -2);
 		}
 		// drain bar

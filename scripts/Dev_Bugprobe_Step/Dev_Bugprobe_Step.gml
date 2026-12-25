@@ -1569,6 +1569,9 @@ function tws_chatx_tests(_om) {
 		[ChatX.XMAS,      "XMAS MODE",      "xmas",           function() { return global.tw_xmas_on; }],
 		[ChatX.YARD,      "GRAVEYARD",      "graveyard",      function() { return global.go_yard; }],
 		[ChatX.YARDRISE,  "GRAVES RISE",    "graves_rise",    function() { return global.go_yard_rise; }],
+		[ChatX.GRAVES,    "ROOM GRAVES",    "room_graves",    function() { return global.tw_graves; }],
+		[ChatX.NEMESIS,   "NEMESIS",        "nemesis",        function() { return global.tw_nemesis_on; }],
+		[ChatX.RUNCARD,   "RUN CARD",       "run_card",       function() { return global.tw_run_card; }],
 		[ChatX.XMASMUSIC, "XMAS MUSIC",     "xmas_music",     function() { return global.tw_xmas_music; }],
 		[ChatX.NAVI,      "NAVI VOICE",     "navi_voice",     function() { return global.tw_navi_voice; }],
 		[ChatX.TTS,       "TTS",            "tts",            function() { return global.tts_on; }],
@@ -1594,6 +1597,8 @@ function tws_chatx_tests(_om) {
 		[ChatX.SWARM_CAP, "SWARM CAP",    "swarm_cap",   function() { return global.tw_swarm_cap; },       2],
 		[ChatX.TOASTY,    "TOASTY",       "toasty_1in",  function() { return global.tw_toasty_1in; },      1],
 		[ChatX.BABALITY,  "BABALITY",     "babality",    function() { return global.tw_babality_pct; },    5],
+		[ChatX.MOOD,      "CHAT MOOD",    "chat_mood",   function() { return global.tw_mood_mode; },       1],
+		[ChatX.POPUPS,    "POPUPS AT ONCE", "popups",    function() { return global.tw_toast_max; },       1],
 		[ChatX.TTS_WHO,   "TTS WHO",      "tts_who",     function() { return global.tts_who; },            1],
 		[ChatX.TTS_VOLUME,"TTS VOLUME",   "tts_volume",  function() { return global.tts_volume; },         10]
 	];
@@ -1603,7 +1608,7 @@ function tws_chatx_tests(_om) {
 		var _w0 = _g();
 		// step away from a clamp edge first so one press in each direction is visible
 		if (_r[0] == ChatX.TOASTY && _w0 <= 2) { global.tw_toasty_1in = 10; _w0 = 10; } // 0 and 2 jump over 1 in 1
-		var _dir = (_w0 >= 100 || (_r[0] == ChatX.SWARM_CAP && _w0 >= 40) || (_r[0] == ChatX.ONEUP && _w0 >= 30) || (_r[0] == ChatX.TOASTY && _w0 >= 50) || (_r[0] == ChatX.TTS_WHO && _w0 >= 2)) ? -1 : 1;
+		var _dir = (_w0 >= 100 || (_r[0] == ChatX.SWARM_CAP && _w0 >= 40) || (_r[0] == ChatX.ONEUP && _w0 >= 30) || (_r[0] == ChatX.TOASTY && _w0 >= 50) || (_r[0] == ChatX.TTS_WHO && _w0 >= 2) || (_r[0] == ChatX.MOOD && _w0 >= 2) || (_r[0] == ChatX.POPUPS && _w0 >= 3)) ? -1 : 1;
 		tws_chatx_press_h(_om, _r[0], _dir);
 		var _w1 = _g(); var _h1 = tws_cfg_read(_r[2]);
 		tws_chatx_press_h(_om, _r[0], -_dir);
@@ -1850,6 +1855,9 @@ function Dev_TwSelftest_Step() {
 		if (global.tw_selftest_mode == "menus") tws_go("menus");
 		else if (global.tw_selftest_mode == "hud")   { global.tws_es = 0; global.tws_et = 0; tws_go("hud"); } /* 12-23: the bar's death counter */
 		else if (global.tw_selftest_mode == "yard")  { global.tws_es = 0; global.tws_et = 0; tws_go("yard"); } /* 12-24: the game over screen */
+		else if (global.tw_selftest_mode == "ending") { global.tws_es = 0; global.tws_et = 0; tws_go("ending"); } /* 12-25 */
+		else if (global.tw_selftest_mode == "soak")  { global.tws_es = 0; global.tws_et = 0; tws_go("soak"); } /* 12-25 */
+		else if (global.tw_selftest_mode == "life")  { global.tws_es = 0; global.tws_et = 0; tws_go("life"); } /* 12-25 */
 		else if (global.tw_selftest_mode == "edge")  { global.tws_es = 0; global.tws_et = 0; tws_go("edge"); }
 		else if (global.tw_selftest_mode == "edge2") tws_go("edge2");
 		else if (global.tw_selftest_mode == "show")  { global.tws_show_stage = 0; tws_go("show"); } // 12-16: watch the MK round
@@ -1938,6 +1946,18 @@ function Dev_TwSelftest_Step() {
 
 	case "yard":
 		tws_yard_step(); /* 12-24: the graveyard on the game over screen */
+		break;
+
+	case "ending":
+		tws_ending_step(); /* 12-25: the real ending up to the credits, with its cards */
+		break;
+
+	case "soak":
+		tws_soak_step(); /* 12-25: random chat on top of itself, with real deaths */
+		break;
+
+	case "life":
+		tws_life_step(); /* 12-25: twitch_runlife + the popup queue */
 		break;
 
 	case "hud":
@@ -3315,6 +3335,8 @@ function Dev_TwSelftest_Step() {
 			tws_go("during");
 			break;
 		}
+		if (_c[1] == "boulder" && variable_global_exists("tw_boulders") && array_length(global.tw_boulders) > 0)
+			tws_log("   (harness: " + string(tw_boulder_restore()) + " rocks of the !ambush row before this one taken away)"); // else: "no room", rightly
 		if (_c[1] == "flute")
 		{   // fresh clock; on the map with no town visited yet (pickow skips the town zone) lend it Ruto for this row
 			global.tw_flute_next = 0; global.tw_flute_pending = undefined; global.tw_flute_last_town = ""; global.tw_flute_last_owrc = -1;
@@ -3534,6 +3556,17 @@ function Dev_TwSelftest_Step() {
 				{   if (variable_struct_exists(_me, "restore")) _me.restore(); array_delete(global.tw_active, _mi, 1); _stopped++;  }
 			}
 			if (_stopped > 0) tws_log("   (music plays the whole track by design -- stopped by the harness)");
+		}
+		// 11-21: a chat spell lasts the whole screen, like a real cast (twitch_apply "spell"). Same treatment: it must
+		// still be there now, then its own restore ends it and the leak check grades that.
+		if (is_array(global.tw_active)) for (var _si2 = array_length(global.tw_active) - 1; _si2 >= 0; _si2--)
+		{
+			var _se = global.tw_active[_si2];
+			if (!is_struct(_se) || !variable_struct_exists(_se, "bit") || _se.frames < 7200) continue;
+			var _s0 = (g.spells_active & _se.bit) != 0;
+			_se.restore(); array_delete(global.tw_active, _si2, 1);
+			var _s1 = (g.spells_active & _se.bit) != 0;
+			tws_log(((_s0 && _s1 == _se.was_act) ? "PASS" : "FAIL") + "  [spell]  " + _ce[0] + " lasts the screen, its restore ends it: on=" + string(_s0) + " after=" + string(_s1));
 		}
 		var _n = tws_active_count();
 		var _splash = (variable_global_exists("tw_splash_spr") && global.tw_splash_spr >= 0)
@@ -4625,4 +4658,248 @@ function tws_joke_lines() {
 	var _keys = ["02_50_A", "02_51_A", "02_53_A", "02_54_A", "02_55_A", "02_56_A", "02_57_A", "04_50_B", "04_52_B"]; _n = 0;
 	for (var _i = 0; _i < 9; _i++) if (!is_undefined(g.DIALOGUE_WINDOW.dm_dialogue[? _keys[_i] + "_ALT"])) _n++;
 	tws_feat("Halloween town text: nine second lines and one for Error", _n == 9 && !is_undefined(g.DIALOGUE_WINDOW.dm_dialogue[? "09_52_A"]), string(_n) + " of 9");
+}
+
+
+/// "life" mode, 12-25: room graves, nemesis, run card, chat mood and the popup queue, with a picture of each.
+/// Everything is put into the save in memory only; the last step is a real death.
+function tws_life_step() {
+	var _t = ++global.tws_et, _s = global.tws_es;
+	if (_s != 9 && !tws_live()) { if (_t > 1500) { tws_log("FAIL  [life]  no live screen in step " + string(_s)); tws_finish("life"); } exit; }
+	switch (_s)
+	{
+	case 0: // popups
+		if (_t == 1)
+		{
+			global.tws_zone_label = "life";
+			var _k = ds_map_keys_to_array(f.dm_quests), _j;
+			for (_j = 0; _j < array_length(_k); _j++) if (string_pos("TWR_", string(_k[_j])) == 1) ds_map_delete(f.dm_quests, _k[_j]);
+			global.tw_mood_mode = 2; global.tw_toast_max = 2; global.tw_graves = true; global.tw_nemesis_on = true; global.tw_help_only = false;
+			global.tw_vs_mode = false; global.tw_challenge = false;
+			global.tw_toasts = []; global.tws_vis = 0;
+			for (_j = 0; _j < 3; _j++) tw_toast_push("HEAL", "FROM " + ["ANNA", "BOB", "CHARLIE"][_j], "warn", "egg");
+			tw_toast_push("SHRINK", "FROM ANNA", "warn", "egg"); tw_toast_push("FLIP", "FROM BOB", "warn", "egg"); tw_toast_push("DARK", "FROM ZED", "warn", "egg");
+			var _q = global.tw_toasts;
+			tws_feat("POPUPS: three times the same is one plate with X3 and all three names", array_length(_q) == 4 && _q[0].num == 3 && _q[0].sub == "FROM ANNA, BOB, CHARLIE", string(array_length(_q)) + " plates, " + _q[0].sub);
+		}
+		var _v = 0; for (var _i = 0; _i < array_length(global.tw_toasts); _i++) if (global.tw_toasts[_i].age > 0) _v++;
+		global.tws_vis = max(global.tws_vis, _v);
+		if (_t == 45) tws_shot("popups");
+		if (_t == 130) tws_feat("POPUPS: the waiting ones get their turn", tws_plate("HEAL") == "" && tws_plate("FLIP") != "", string(array_length(global.tw_toasts)) + " left");
+		if (_t == 480)
+		{
+			tws_feat("POPUPS: never more than two on screen, all gone at the end", global.tws_vis == 2 && array_length(global.tw_toasts) == 0, "most at once " + string(global.tws_vis) + ", left " + string(array_length(global.tw_toasts)));
+			tws_stage(1);
+		}
+		break;
+	case 1: // graves
+		if (_t == 1)
+		{
+			repeat (3) tw_grave_add();
+			var _g = tw_grave_get(g.rm_name);
+			tws_feat("ROOM GRAVES: three deaths here, one cross on the floor under Link", is_array(_g) && _g[2] == 3 && abs(_g[1] - global.pc.yb) <= 8, string(_g) + " feet at " + string(global.pc.yb));
+			global.tws_px = global.pc.x; set_xy(global.pc, global.pc.x + 28, global.pc.y);
+		}
+		if (_t == 40)
+		{
+			tws_shot("grave");
+			tws_feat("ROOM GRAVES: the cross stands in the room", instance_exists(obj_tw_grave) && obj_tw_grave.deaths == 3, "");
+			global.tw_graves = false;
+		}
+		if (_t == 45) { tws_feat("ROOM GRAVES off: it is gone", !instance_exists(obj_tw_grave), ""); global.tw_graves = true; tws_stage(2); }
+		break;
+	case 2: // nemesis
+		if (_t == 1)
+		{
+			with (Enemy) instance_destroy();
+			for (var _d = 1; _d <= 3; _d++)
+			{
+				global.tw_hit_by = "moblin"; global.tw_hit_t = current_time; tw_nemesis_death();
+				if (_d == 2) tws_feat("NEMESIS: two deaths are not enough", tw_run_get("NEMESIS", "") == "", "");
+			}
+			tws_feat("NEMESIS: the third death to a moblin names him", tw_run_get("NEMESIS", "") == "moblin" && tws_plate("NEMESIS: ") != "", tws_plate("NEMESIS: "));
+			var _sp = tw_present_spot(); if (is_undefined(_sp)) _sp = [global.pc.xl + 40, global.pc.yt];
+			global.tws_mob = GameObject_create(_sp[0], _sp[1], MoblA, 1); global.tws_hp = global.tws_mob.hp;
+			global.tws_two = GameObject_create(_sp[0], _sp[1], MoblA, 1);
+		}
+		if (_t == 60)
+		{
+			tws_shot("nemesis");
+			var _n = 0; with (MoblA) if (tw_nemesis_is(id)) _n++;
+			var _m = global.tw_nem_id;
+			tws_feat("NEMESIS: one moblin is him, with half as much health again", _n == 1 && _m != noone && _m.hp == global.tws_hp + ceil(global.tws_hp * 0.5), "tagged " + string(_n) + ", hp " + string(global.tws_hp) + " -> " + ((_m != noone) ? string(_m.hp) : "-"));
+			// the same hit from him and from an ordinary moblin
+			var _o = (_m == global.tws_mob) ? global.tws_two : global.tws_mob, _hit = [0, 0], _who = [_o, _m];
+			if (_m != noone && instance_exists(_o))
+			{
+				var _dt = g.DevTools_state, _hp0 = f.hp; g.DevTools_state = false;
+				for (var _h = 0; _h < 2; _h++) { f.hp = get_stat_max(STR_Heart); var _a = f.hp; global.pc.iframes_timer = 0; PC_take_damage(_who[_h]); _hit[_h] = _a - f.hp; }
+				g.DevTools_state = _dt; f.hp = _hp0; global.pc.is_dead = false; f.xpDrain = 0;
+			}
+			tws_feat("NEMESIS: he hits half as hard again, and the game knows who it was", _hit[0] > 0 && _hit[1] == ceil(_hit[0] * 1.5) && global.tw_hit_by == "moblin", "damage " + string(_hit[0]) + " and " + string(_hit[1]) + ", by " + global.tw_hit_by);
+			// a shot counts for whoever threw it
+			var _ax = instance_exists(_o) ? GOC1_create(_o.xl, _o.yt, 1, _o.projectile, _o.projectile_ver) : noone;
+			tw_hit_note(_ax); tws_feat("NEMESIS: a thrown spear counts for the moblin", global.tw_hit_by == "moblin", global.tw_hit_by);
+			if (_ax && instance_exists(_ax)) instance_destroy(_ax);
+			global.tw_toasts = [];
+			if (_m != noone) damage_gob(_m, 9999, 1);
+		}
+		if (_t == 100)
+		{
+			tws_shot("nemesis_down");
+			tws_feat("NEMESIS: beaten pays XP and he is forgotten", tw_run_get("NEMESIS", "") == "" && tw_run_get("NEMDOWN") == 1 && global.tw_nem_id == noone, string(tw_run_get("NEM_moblin")) + " deaths left on him");
+			with (Enemy) instance_destroy();
+			tws_stage(3);
+		}
+		break;
+	case 3: // mood
+		if (_t == 1)
+		{
+			global.tw_toasts = []; global.tw_mood = 0; global.tw_mood_said = {};
+			tw_mood_words("ann", "gg nice!"); tw_mood_words("ann", "gg"); tw_mood_words("bob", "boo, die"); tw_mood_words("cy", "gg"); tw_mood_words("dan", "what is this game");
+			tws_feat("CHAT MOOD: words count once per chatter", global.tw_mood == 5, string(global.tw_mood));
+			global.tw_mood = 0; tw_mood_verb("ann", true); tw_mood_verb("bob", false); tw_mood_verb("bob", false);
+			tws_feat("CHAT MOOD: commands count more", global.tw_mood == -14 && tw_run_get("HELP_ann") == 1, string(global.tw_mood));
+			global.tw_mood = 90; var _n0 = instance_number(Item);
+			var _ok = tw_mood_act();
+			tws_feat("CHAT MOOD: a nice chat drops something", _ok && global.tw_mood == 45, "items " + string(_n0) + " -> " + string(instance_number(Item)) + "  " + tws_plate("CHAT"));
+			global.tw_mood = 90;
+		}
+		if (_t == 40) tws_shot("mood_nice");
+		if (_t == 41)
+		{
+			with (Item) instance_destroy(); global.tw_toasts = [];
+			var _e0 = instance_number(Enemy); global.tw_mood = -90;
+			var _ok2 = tw_mood_act();
+			tws_feat("CHAT MOOD: a mean chat sends one enemy", _ok2 && instance_number(Enemy) == _e0 + 1 && global.tw_mood == -45, tws_plate("CHAT"));
+			global.tw_help_only = true; global.tw_mood = -90;
+			tws_feat("CHAT MOOD: nobody is sent with HELPERS ONLY on", !tw_mood_act(), ""); global.tw_help_only = false;
+		}
+		if (_t == 80) { tws_shot("mood_mean"); with (Enemy) instance_destroy(); global.tw_mood = 0; global.tw_toasts = []; tws_stage(4); }
+		break;
+	case 4: // run card, every row, the longest names
+		if (_t == 1)
+		{
+			global.tws_dc = f.death_count; f.death_count = 137;
+			tw_run_set("MOBS", 1482); tw_run_set("BY_ironknuckle", 21); tw_run_set("CMDS", 903); tw_run_set("HELP_abcdefghijklmnopqrstuvwxy", 88); tw_run_set("KILL_bob", 31);
+			var _r = tw_run_card_rows(), _wide = 0;
+			for (var _c = 0; _c < array_length(_r); _c++) _wide = max(_wide, string_length(_r[_c][0]) + string_length(_r[_c][1]) + 1);
+			tws_feat("RUN CARD: nine rows and all of them fit", array_length(_r) == 9 && _wide * 8 <= 264, string(array_length(_r)) + " rows, widest " + string(_wide));
+			global.tw_card_show = true;
+		}
+		if (_t == 10) { tws_shot("runcard"); global.tw_card_show = false; f.death_count = global.tws_dc; tws_stage(8); }
+		break;
+	case 8: // a real death
+		if (_t < 30) exit;
+		global.tws_rm = g.rm_name; global.tws_gn = tw_grave_get(g.rm_name)[2];
+		global.pc_lives = 3; global.tws_death_stage = 1; global.tw_hit_by = "goriya"; global.tw_hit_t = current_time;
+		tws_stage(9); tws_kill();
+		break;
+	case 9:
+		if (_t > 1500) { tws_log("FAIL  [life]  no new life after the death"); tws_finish("life"); exit; }
+		if (_t < 60 || !tws_live()) exit;
+		global.tws_death_stage = 0;
+		if (++global.tws_vis < 62) exit; // a second into the new life
+		if (g.rm_name == global.tws_rm) tws_feat("A REAL DEATH: the cross stands there in the new life", instance_exists(obj_tw_grave) && obj_tw_grave.deaths == global.tws_gn + 1, "");
+		tws_feat("A REAL DEATH: the cross there counts one more, the enemy too", tw_grave_get(global.tws_rm)[2] == global.tws_gn + 1 && tw_run_get("NEM_goriya") == 1, "graves " + string(tw_grave_get(global.tws_rm)) + ", goriya " + string(tw_run_get("NEM_goriya")));
+		tws_shot("new_life");
+		tws_finish("life");
+		break;
+	}
+}
+
+/// "ending" mode, 12-25: Link walks into Zelda's room with the game won. Toad card, run card, then the credits room.
+function tws_ending_step() {
+	var _t = ++global.tws_et;
+	if (_t == 1)
+	{
+		global.tws_zone_label = "ending"; global.tws_part = -1; global.tws_card = 0;
+		f.quest_num = 1; f.death_count = 68;
+		tw_run_set("MOBS", 612); tw_run_set("BY_goriya", 14); tw_run_set("CMDS", 903); tw_run_set("HELP_anna", 88); tw_run_set("KILL_bob", 31);
+		g.game_end_state = 1; tws_warp("_WestA_00");
+	}
+	global.tws_prog = 0;
+	if (_t > 4200) { tws_log("FAIL  [ending]  not through after 70 s, part " + string(global.tws_part) + " cutscene " + string(g.cutscene)); tws_finish("ending"); exit; }
+	if (instance_exists(Cutscene_GameEnd_1A))
+	{
+		var _c = instance_find(Cutscene_GameEnd_1A, 0);
+		if (g.cutscene_part > global.tws_part) { global.tws_part = g.cutscene_part; tws_log("   part " + string(global.tws_part) + " at frame " + string(_t)); }
+		if (g.cutscene_part == 7 && variable_instance_exists(_c, "run_card_timer"))
+		{
+			if (_c.toad_card_timer == 300) tws_shot("toad");
+			if (_c.run_card_timer == 1150) tws_shot("runcard");
+			if (_c.toad_card_timer <= 0 && _c.run_card_timer > 0) global.tws_card++;
+		}
+	}
+	else if (global.tws_part >= 7 && g.ChangeRoom_timer <= 0)
+	{
+		tws_feat("ENDING: the run card shows for 20 s after the Toad card and the credits follow", global.tws_card >= 1190 && global.tws_card <= 1210, string(global.tws_card) + " frames, now in " + g.rm_name + ", GameEnd_1B=" + string(instance_exists(Cutscene_GameEnd_1B)));
+		tws_shot("after"); tws_finish("ending");
+	}
+}
+
+/// "soak" mode, 12-25: 100 s of eight chatters typing something random five times a second, nothing cleared in between,
+/// a new zone every 14 s, damage on, real deaths. The other modes try one thing at a time; this one looks for crashes and
+/// for things left over when effects overlap. A crash shows as "NO RESULT" / not finished. The seed is in the log.
+function tws_soak_step() {
+	static _zone = ["_TownA_01", "_PalcA_01", "_WestA_0A", "_PalcA_0D", "_DthMt_1F", "_WestA_00"];
+	var _t = ++global.tws_et;
+	global.tws_prog = 0;
+	if (_t == 1)
+	{
+		global.tws_zone_label = "soak"; global.tws_death_stage = 1;
+		g.dev_invState = 0; g.DevTools_state = false;
+		randomize(); tws_log("---- soak, seed " + string(random_get_seed()));
+		var _all = array_concat(tw_selftest_cases(), tws_zone_cases());
+		global.tws_pool = [];
+		for (var _i = 0; _i < array_length(_all); _i++)
+			if (_all[_i][1] != "denyseq" && string_pos("suggest", _all[_i][0]) != 1 && string_pos("flute", _all[_i][0]) != 1) array_push(global.tws_pool, _all[_i][0]);
+		array_push(global.tws_pool, "present", "present coal", "sleigh", "mybad", "needboost", "vote dark party", "steal", "say hello");
+		global.tw_nemesis_on = true; global.tw_graves = true; global.tw_mood_mode = 2; global.tw_toast_max = 2; global.tw_help_only = false; global.tw_rl = true;
+		global.tws_so = { said : 0, deaths : 0, zones : 0, dead : false, bad : "", mood : 0, last : "" };
+		tw_run_set("NEMESIS", "moblin"); tw_run_set("NEMNAME", "STEVE"); tw_run_set("NEM_moblin", 3);
+	}
+	var _o = global.tws_so;
+	global.pc_lives = 3;                                        // every death is a next life, never a game over
+	if (g.gui_state == g.gui_state_LEVEL_UP) { g.gui_state = g.gui_state_NONE; f.xp = 0; f.xpPending = 0; }
+	// what must hold on every frame
+	var _v = 0, _nq = array_length(global.tw_toasts), _tag = 0;
+	for (var _p = 0; _p < _nq; _p++) if (global.tw_toasts[_p].age > 0 && global.tw_toasts[_p].wait == 0) _v++;
+	with (Enemy) if (variable_instance_exists(id, "tw_nemesis") && tw_nemesis && state == state_NORMAL) _tag++;
+	if (_o.bad == "")
+	{
+		if (_nq > 6 || _v > 2) _o.bad = "queue " + string(_nq) + ", on screen " + string(_v);
+		if (instance_number(obj_tw_grave) > 1) _o.bad = "graves " + string(instance_number(obj_tw_grave));
+		if (_tag > 1) _o.bad = "nemeses " + string(_tag);
+		if (abs(global.tw_mood) > 100) _o.bad = "mood " + string(global.tw_mood);
+		if (_o.bad != "") _o.bad += " at frame " + string(_t) + " after !" + _o.last;
+	}
+	_o.mood = max(_o.mood, abs(global.tw_mood));
+	var _dead = (room == rmB_Death);
+	if (_dead && !_o.dead) _o.deaths++;
+	_o.dead = _dead;
+	if (_t < 6000)
+	{
+		if ((_t mod 12) == 0)
+		{
+			global.tw_user_cooldown_frames = 0; global.tw_irc_last_cmd = -999999; global.tw_prison_next = 0;
+			_o.last = global.tws_pool[irandom(array_length(global.tws_pool) - 1)];
+			if (irandom(7) == 0) tws_line("soak" + string(irandom(7)), choose("gg", "boo", "nice", "die", "1", "2", "what is this"));
+			else { twitch_irc_handle_line(":soak" + string(irandom(7)) + "!s@tmi.twitch.tv PRIVMSG #z :!" + _o.last); _o.said++; }
+		}
+		if ((_t mod 840) == 0 && tws_live()) { if (tws_warp(_zone[_o.zones mod array_length(_zone)])) _o.zones++; }
+		if (tws_live() && (_t mod 600) == 0 && !global.pc.is_dead) { adjust_stat(-9999, 0); global.pc.is_dead = true; }  // and some deaths for certain
+		if (_t == 2000 || _t == 4000) tws_shot(string(_t));
+		exit;
+	}
+	// quiet again: everything has to end by itself or with the clean-up a new life does
+	if (_t == 6000) { global.tws_death_stage = 0; global.tw_mood = 0; }
+	if (!tws_live() && _t < 7500) { if (_t > 6010) global.tws_et = 6010; if (++_o.zones > 3000) { tws_log("FAIL  [soak]  never playable again, room " + room_get_name(room)); tws_finish("soak"); } exit; }
+	if (_t < 6100) exit;
+	tw_effects_clear_all(false, false);
+	var _leak = tws_leaks({ cucco : pc_is_cucco(), lock : 0 });
+	tws_feat("SOAK: nothing left over after the clean-up", _leak == "", _leak);
+	tws_feat("SOAK: at most six popups in the queue, one grave, one nemesis, mood in range, on every frame", _o.bad == "", _o.bad);
+	tws_feat("SOAK: it really was busy", _o.said > 300 && _o.deaths >= 3, string(_o.said) + " commands, " + string(_o.deaths) + " deaths, " + string(_o.zones) + " zones, strongest mood " + string(round(_o.mood)));
+	tws_finish("soak");
 }

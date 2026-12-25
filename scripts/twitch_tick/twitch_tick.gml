@@ -34,6 +34,7 @@ function twitch_tick() {
 	tw_boulder_tick();      // !boulder: drop when Link stops, clear when he leaves the map (Lane 11-09)
 	tw_cameo_tick();        // CAMEO MOBS: guest enemies matched to the music (12-09)
 	tw_xmas_tick();         // XMAS bundle timers (12-16)
+	tw_runlife_tick();      // room graves, nemesis, chat mood (12-25, twitch_runlife)
 
 	if (!variable_global_exists("tw_active")) return;
 

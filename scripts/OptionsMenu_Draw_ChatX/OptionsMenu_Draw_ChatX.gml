@@ -133,6 +133,12 @@ function OptionsMenu_Draw_ChatX() {
 	    case ChatX.YARD:     _text = global.go_yard ? _ON : _OFF;       break; // 12-24
 	    case ChatX.YARDRISE: _text = global.go_yard_rise ? _ON : _OFF;  break;
 
+	    case ChatX.GRAVES:   _text = global.tw_graves ? _ON : _OFF;     break; // 12-25
+	    case ChatX.NEMESIS:  _text = global.tw_nemesis_on ? _ON : _OFF; break;
+	    case ChatX.RUNCARD:  _text = global.tw_run_card ? _ON : _OFF;   break;
+	    case ChatX.MOOD:     _text = (global.tw_mood_mode == 2) ? _ON : ((global.tw_mood_mode == 1) ? "FACE ONLY" : _OFF); break;
+	    case ChatX.POPUPS:   _text = string(global.tw_toast_max);       break;
+
 	    case ChatX.CAMEO:
 	        _text = (!variable_global_exists("tw_cameo") || global.tw_cameo) ? _ON : _OFF;
 	    break;

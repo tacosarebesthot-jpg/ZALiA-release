@@ -128,6 +128,11 @@ function twitch_irc_load_config() {
 			case "xmas": case "christmas":        global.tw_xmas_on     = (tw_num(_val, 1) != 0); break; // 12-16 XMAS MODE row
 			case "graveyard":                      global.go_yard        = (tw_num(_val, 1) != 0); break; // 12-24 GRAVEYARD row
 			case "graves_rise":                    global.go_yard_rise   = (tw_num(_val, 1) != 0); break;
+			case "room_graves":                    global.tw_graves      = (tw_num(_val, 1) != 0); break; // 12-25 rows
+			case "nemesis":                        global.tw_nemesis_on  = (tw_num(_val, 1) != 0); break;
+			case "run_card":                       global.tw_run_card    = (tw_num(_val, 1) != 0); break;
+			case "chat_mood":                      global.tw_mood_mode   = clamp(floor(tw_num(_val, 2)), 0, 2); break;
+			case "popups":                         global.tw_toast_max   = clamp(floor(tw_num(_val, 2)), 1, 3); break;
 			case "help_only":                      global.tw_help_only   = (tw_num(_val, 0) != 0); break; // 12-24 HELPERS ONLY row
 			case "xmas_music":                     global.tw_xmas_music  = (tw_num(_val, 0) != 0); break; /* 12-18: 1 = Christmas tracks in towns + overworld */
 			case "santa_sleigh": case "sleigh":    global.tw_sleigh_on   = (tw_num(_val, 1) != 0); break; // 12-16: 0 parks Santa's sleigh

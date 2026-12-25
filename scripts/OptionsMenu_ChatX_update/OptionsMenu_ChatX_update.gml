@@ -239,6 +239,35 @@ function OptionsMenu_ChatX_update() {
 	    }
 	    break;}
 
+	    // 12-25: ROOM GRAVES, NEMESIS, RUN CARD flip on confirm; CHAT MOOD and POPUPS AT ONCE step with left/right
+	    case ChatX.GRAVES:
+	    case ChatX.NEMESIS:
+	    case ChatX.RUNCARD:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        if (ChatX_cursor == ChatX.GRAVES)       global.tw_graves     = !global.tw_graves;
+	        else if (ChatX_cursor == ChatX.NEMESIS) global.tw_nemesis_on = !global.tw_nemesis_on;
+	        else                                    global.tw_run_card   = !global.tw_run_card;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    case ChatX.MOOD:
+	    case ChatX.POPUPS:{ if (timer) break;
+	    if (_HORIZONTAL != 0)
+	    {
+	        var _is_mood = (ChatX_cursor == ChatX.MOOD), _v12 = _is_mood ? global.tw_mood_mode : global.tw_toast_max;
+	        var _n12 = clamp(_v12 + _HORIZONTAL, _is_mood ? 0 : 1, _is_mood ? 2 : 3);
+	        if (_n12 == _v12) break;
+	        if (_is_mood) global.tw_mood_mode = _n12; else global.tw_toast_max = _n12;
+	        timer = DURATION0;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND1);
+	    }
+	    break;}
+
 	    case ChatX.CAMEO:{ if (timer) break;
 	    if (_InputConfirm_pressed)
 	    {
