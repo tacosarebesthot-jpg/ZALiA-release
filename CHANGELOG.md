@@ -2,6 +2,28 @@
 
 Version shows bottom-right of the title screen and answers `!version` in chat. Playtest zips are named after it. Dates are the day the build went out.
 
+## 2.1.14 — 2026-12-24
+
+The title screen now shows the version **and the day it was built**, so you can tell which one you have.
+
+**If Christmas is missing:** look at TWITCH OPTIONS > XMAS MODE. If you switched it off when the music was clicking (fixed on the 18th), it is still off. Turn it back on.
+
+**New**
+
+- **The graveyard.** The game over screen counts your deaths: one cross for each, rising out of the ground around Ganon, and a statue for every hundred. Ganon says the number in big gold digits and has about 90 new lines. Rows GRAVEYARD and GRAVES RISE on CHAT EXTRAS; off = the old screen.
+- **New death counter in the top bar.** A small skull and the number. A Bubble stomps each new death in, and at 10, 50 and every 100 Ganon's skull laughs. Turn it on with OTHER > DEATH COUNTER; SKULL REACTS under it turns the animations off.
+- **HELPERS ONLY** (TWITCH OPTIONS): chat can only help. Heals, lives, good spells, presents and music work; nasty commands are refused and cost nothing. Off by default.
+- **INFINITE LIVES and XMAS MODE** are near the top of TWITCH OPTIONS now, and **XMAS MUSIC** has its own row on CHAT EXTRAS (off by default).
+- **`!say <text>`**: the Windows voice reads chat out. Off by default (TTS rows on CHAT EXTRAS: who, volume, voice). Mods stop it with `!shutup`.
+- **Tracker for stream layouts.** See-through strips for OBS: items and spells along the bottom, palaces down the right side. Browser source at 1920 x 1080: `http://127.0.0.1:8777/tracker?strips=1`. `?strips=2` is the same with a new icon set and small animations when you find something.
+- **More than 200 new town lines.**
+
+**Fixed**
+
+- Presents no longer land inside walls or over pits.
+- `!sleigh` on the overworld took its points and dropped nothing. Santa now owes that present and drops it on the next side-scroll screen.
+- A Santa Moblin no longer turns into a Mega Man Met when XMAS MODE goes off.
+
 ## 2.1.13 — 2026-12-16
 
 **Third refresh, 2026-12-19.** Zips replaced in place again, still V2.1.13. Fixes from the 12-18 stream:

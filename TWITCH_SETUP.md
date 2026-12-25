@@ -115,6 +115,8 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | Row | What it does | Key |
 |---|---|---|
 | CHAT JOKES | NORMAL / CLEAN / DIRTY town text | `jokes=0/1/2` |
+| INFINITE LIVES, XMAS MODE | the same switches as on the CHAT EXTRAS page, up front | |
+| HELPERS ONLY | chat can only help: heals, lives, good spells, presents, music. Everything nasty is refused and costs nothing (off by default) | `help_only=1/0` |
 | CHECKPOINTS | rolling save copies | `autosave=1/0` |
 | POINTS ECONOMY | viewers pay points for commands (on by default) | `points=1/0` |
 | ROCKET LEAGUE | quick-chat plates and verbs | `rl=1/0` |
@@ -139,9 +141,15 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | CHAT EXTRAS > KAHN HECKLES | Shao Kahn taunts Link when he gets hit or dies at a boss (default on; at most 4 a fight) | `kahn=1/0` |
 | CHAT EXTRAS > VS SCREEN | a LINK VS BOSS banner when a boss shows up (default on) | `vs_screen=1/0` |
 | CHAT EXTRAS > DEATH JOKES | the death and game over screens sometimes say something other than RETURN OF GANON (default on) | `death_jokes=1/0` |
+| CHAT EXTRAS > GRAVEYARD | the game over screen counts your deaths: one cross each, a statue per hundred, and Ganon says the number (default on). Off = the old screen | `graveyard=1/0` |
+| CHAT EXTRAS > GRAVES RISE | new crosses come up out of the ground one by one (default on) | `graves_rise=1/0` |
+| CHAT EXTRAS > TTS | chat's `!say <text>` is read out by the Windows voice (off by default) | `tts=1/0` |
+| CHAT EXTRAS > TTS WHO | who may use `!say`: mods, subs and VIPs, or everyone (default everyone) | `tts_who=0/1/2` |
+| CHAT EXTRAS > TTS VOLUME, TTS VOICE | how loud, and which installed Windows voice | `tts_volume=0-100`, `tts_voice=` |
 | CHAT EXTRAS > CAMEO MOBS | guest enemies that match the music: a Medusa Head on Castlevania tracks, a Met on Mega Man tracks (default on). `cameo_met=0` parks just the Met | `cameo=1/0` |
 | CHAT EXTRAS > NAVI VOICE | Navi speaks on her own every 4 to 8 minutes and on about 1 in 150 chat commands: "Hey, listen!", "Look!", "Hello!", or "Watch out!" when chat hurts Link (default on) | `navi_voice=1/0` |
 | CHAT EXTRAS > XMAS MODE | the Christmas bundle, December 1 to January 6: snow, Santa hats, snowball beams, Santa's sleigh, `!present` and `!sleigh` (default on). Santa Moblins only come out of presents (coal). Christmas music in towns and on the overworld is off unless `xmas_music=1`. Config only: `xmas_force=1` any day / `0` never, `santa_sleigh=0` parks the sleigh, `present_coal_1in=N` coal odds (default 4) | `xmas=1/0` |
+| CHAT EXTRAS > XMAS MUSIC | Christmas tracks in towns and on the overworld, from the next screen on (off by default; needs XMAS MODE) | `xmas_music=1/0` |
 | MUSIC TOASTS | NOW PLAYING plate: OFF (default) or 1-30 seconds on screen | `toast_music=0-30` |
 | CHAT TOASTS | plates for what chat did: OFF or 1-30 seconds (default 4) | `toast_chat=0-30` |
 | GAME TOASTS | killed by, crushed, level up, hints: OFF (default) or 1-30 seconds | `toast_game=0-30` |

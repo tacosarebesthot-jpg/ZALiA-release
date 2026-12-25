@@ -1,7 +1,7 @@
 # ZALiA chat commands
 
-<!-- VERSION: 2.1.13 -->
-**Current for ZALiA 2.1.13.** This page is checked against the game code before every
+<!-- VERSION: 2.1.14 -->
+**Current for ZALiA 2.1.14.** This page is checked against the game code before every
 release (`_scripts/check_commands_doc.py`), so if the game has a command, it is on this page.
 `!version` in chat tells you which build the streamer is running.
 
@@ -73,7 +73,8 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 - `!fatality` `!friendship` `!flawless` `!finisher` `!babality` fire the MK2 splash, no gameplay effect (`!babality` = jingle plus baby Link, `!finisher` = random).
 - `!toasty` the MK2 Toasty head pops out of the corner, on its own. 30 points. Refused if the streamer has Toasty off.
 - `!present [coal]` (`!gift`, `!presents`, `!treasurechest`, `!freeshit`, `!magicalsurprise`) Christmas only (Dec 1 to Jan 6, XMAS MODE row): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal: a Santa Moblin. 10 points.
-- `!sleigh` (`!santa` `!hohoho`): Christmas only. Santa's sleigh crosses the sky and drops one present over Link. 60 s cooldown, 10 points.
+- `!say <text>` the Windows voice reads it out on stream. Only when the streamer has TTS on (off by default).
+- `!sleigh` (`!santa` `!hohoho`): Christmas only. Santa's sleigh crosses the sky and drops one present over Link. Called on the overworld, the present lands on the next side-scroll screen. 60 s cooldown, 10 points.
 - `!trickortreat` Halloween week only (Oct 24-31): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. One knock per chatter per 5 min.
 - `!haunt` 20 s of `!dark` plus `!ghost`, three skulls and the Castlevania boss track. Any day; free during Halloween week.
 - `!suggest <idea>` log an idea for the dev. `!points` (`!bal` `!pts`) your balance. `!top` (`!leaderboard`) richest chatters. `!kills` (`!blame`) who has killed the runner most.
@@ -85,6 +86,7 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 
 ## Mods and the broadcaster
 
+- `!shutup` stops the `!say` voice.
 - `!ignore <name>` (`!mute`) that chatter is muted for the whole system: no commands, no votes, no points. Survives a restart. If you ignore yourself, typing `!unignore` brings you back; if someone else ignored you, only a mod can.
 - `!unignore <name>` (`!unmute`) let them play again.
 - Mods skip both cooldowns when the MODS SKIP COOLDOWN row is on.
@@ -96,6 +98,7 @@ Plates only, always free, needs the ROCKET LEAGUE row on:
 
 ## Notes
 
+- With HELPERS ONLY on (a streamer setting), chat can only help: nasty commands are refused and cost nothing.
 - Bosses are never affected by `!freeze` `!smite` `!flashbang` `!ghost`.
 - Effects end on death and on loading a file. The streamer turning TWITCH IRC off ends everything chat started.
 - Runtime effects never write to the save. `!tax` is permanent.

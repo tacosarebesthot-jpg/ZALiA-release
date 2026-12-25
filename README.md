@@ -20,7 +20,7 @@ For the original game and its official builds, go to the upstream repository abo
 
 ## Download
 
-Current build: **v2.1.13** (2026-12-16). Grab it from the [**Releases**](../../releases)
+Current build: **v2.1.14** (2026-12-24). Grab it from the [**Releases**](../../releases)
 page (the zips are attached to the release) and unzip it
 anywhere. Run `ZALiA.exe`. No installer, no dependencies.
 
