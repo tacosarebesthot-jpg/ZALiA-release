@@ -126,6 +126,7 @@ function twitch_irc_load_config() {
 			case "tts_voice":                      global.tts_voice      = max(0, floor(tw_num(_val, 0))); break;
 			case "tts_names":                      global.tts_names      = (tw_num(_val, 0) != 0); break;
 			case "xmas": case "christmas":        global.tw_xmas_on     = (tw_num(_val, 1) != 0); break; // 12-16 XMAS MODE row
+			case "help_only":                      global.tw_help_only   = (tw_num(_val, 0) != 0); break; // 12-24 HELPERS ONLY row
 			case "xmas_music":                     global.tw_xmas_music  = (tw_num(_val, 0) != 0); break; /* 12-18: 1 = Christmas tracks in towns + overworld */
 			case "santa_sleigh": case "sleigh":    global.tw_sleigh_on   = (tw_num(_val, 1) != 0); break; // 12-16: 0 parks Santa's sleigh
 			case "xmas_force":                     global.tw_xmas_force  = tw_num(_val, -1); break;        // 1 on any day, 0 off, else Dec 1 - Jan 6

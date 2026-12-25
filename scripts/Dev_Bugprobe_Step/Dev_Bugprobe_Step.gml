@@ -1556,6 +1556,9 @@ function tws_chatx_tests(_om) {
 	tws_feat("BACK on CHAT EXTRAS returns to TWITCH with the cursor on CHAT EXTRAS", _om.menu_state == _om.menu_state_TWITCH && _om.Twitch_cursor == Twitch.EXTRAS, "menu_state=" + string(_om.menu_state) + " cursor=" + string(_om.Twitch_cursor));
 	with (_om) menu_state = menu_state_CHAT_EXTRAS;
 
+	tws_helpers_only(_om);
+	with (_om) menu_state = menu_state_CHAT_EXTRAS;
+
 	// on/off rows: [row, label, key, getter]
 	var _tog = [
 		[ChatX.HINT,      "FIRST-USE HINT", "first_use_hint", function() { return global.tw_first_use_hint; }],
@@ -1564,6 +1567,7 @@ function tws_chatx_tests(_om) {
 		[ChatX.BOUNTY,    "BOUNTIES",       "bounty",         function() { return global.tw_bounty_on; }],
 		[ChatX.HELPCARD,  "HELP CARD",      "help_card",      function() { return global.tw_help_card; }],
 		[ChatX.XMAS,      "XMAS MODE",      "xmas",           function() { return global.tw_xmas_on; }],
+		[ChatX.XMASMUSIC, "XMAS MUSIC",     "xmas_music",     function() { return global.tw_xmas_music; }],
 		[ChatX.NAVI,      "NAVI VOICE",     "navi_voice",     function() { return global.tw_navi_voice; }],
 		[ChatX.TTS,       "TTS",            "tts",            function() { return global.tts_on; }],
 		[ChatX.PRICES,    "COMMAND PRICES", "cmd_prices",     function() { return global.tw_cmd_prices; }],
@@ -1876,7 +1880,8 @@ function Dev_TwSelftest_Step() {
 		if (global.tws_t == 140) { tws_shot("menu_other_deathcounter"); with (_om) Other_cursor = Other_SKULL_REACTS; } /* 12-23: the row under it */
 		if (global.tws_t == 155) { tws_shot("menu_other_skullreacts");  tws_menus_skull_reacts(_om); with (_om) Other_cursor = Other_RESET; }
 		if (global.tws_t == 170) { tws_shot("menu_other_reset");        with (_om) Other_cursor = Other_BACK; }
-		if (global.tws_t == 200) { tws_shot("menu_other_back");         with (_om) { menu_state = menu_state_TWITCH; Twitch_cursor = Twitch.EFFECTS_HUD; } }
+		if (global.tws_t == 200) { tws_shot("menu_other_back");         with (_om) { menu_state = menu_state_TWITCH; Twitch_cursor = Twitch.HELPONLY; } }
+		if (global.tws_t == 210) { tws_shot("menu_twitch_helpersonly");     with (_om) Twitch_cursor = Twitch.EFFECTS_HUD; }
 		if (global.tws_t == 220) { tws_shot("menu_twitch_effecttimers");    with (_om) Twitch_cursor = Twitch.USER_COOLDOWN; }
 		if (global.tws_t == 240) { tws_shot("menu_twitch_chattercooldown"); with (_om) Twitch_cursor = Twitch.MOD_BYPASS; }
 		// 10-14: CHAT EXTRAS sub-page (the keys that used to be twitch_config.txt-only)
@@ -4387,4 +4392,46 @@ function tws_present_spots() {
 	tws_feat("PRESENT: no floor anywhere: refused, no box", string_pos("no room", _r) > 0 && _n0 == _n1, _r);
 	ds_grid_copy(global.dg_solid, _keep);
 	ds_grid_destroy(_keep);
+}
+
+/// "menus" mode, 12-24: the three rows near the top of the TWITCH page, and what HELPERS ONLY lets through
+function tws_helpers_only(_om) {
+	var _rows = [
+		[Twitch.INFLIVES, "INFINITE LIVES", "inf_lives", function() { return global.tw_inf_lives; }],
+		[Twitch.XMAS,     "XMAS MODE",      "xmas",      function() { return global.tw_xmas_on; }],
+		[Twitch.HELPONLY, "HELPERS ONLY",   "help_only", function() { return global.tw_help_only; }]
+	];
+	for (var _i = 0; _i < array_length(_rows); _i++)
+	{
+		var _r = _rows[_i], _get = _r[3], _v = [_get(), 0, 0], _f = ["", "", ""];
+		for (var _n = 1; _n <= 2; _n++)
+		{
+			with (_om) { menu_state = menu_state_TWITCH; Twitch_cursor = _r[0]; timer = 0; timer2 = 0; a_button_pressed = true; Backout_requested = false; OptionsMenu_Twitch_update(); a_button_pressed = false; }
+			_v[_n] = _get(); _f[_n] = tws_cfg_read(_r[2]);
+		}
+		tws_feat("TWITCH page, " + _r[1] + ": A flips it, the file follows, A again puts it back",
+		         _om.Twitch_dg[#_r[0], 0] == _r[1] && _v[1] != _v[0] && _v[2] == _v[0] && _f[1] == (_v[1] ? "1" : "0") && _f[2] == (_v[2] ? "1" : "0"),
+		         string(_v[0]) + " -> " + string(_v[1]) + " (file " + _f[1] + ") -> " + string(_v[2]) + " (file " + _f[2] + ")");
+	}
+	var _bad = "", _nasty = ["hurt","drain","poison","curse","attrition","tax","dmgup","steal","rob","thief","pickpocket","catslap","rust","adhd","beef","slow","shrink","grow",
+		"flip","confuse","disorient","party","disco","shake","dark","ice","icefloor","moon","root","stasis","deny","ghost","flashbang","spawn","slimed","swarm","ambush","boulder",
+		"flute","prison","flame","heckler","crush","arise","chicken","cucco","cuco","reshuffle","challenge","meth","quantumentangle","trickortreat","haunt","vote","gorilla"];
+	for (var _k = 0; _k < array_length(_nasty); _k++) if (tw_verb_is_friendly(_nasty[_k])) _bad += " " + _nasty[_k];
+	var _all = tw_verb_all(), _left = "";
+	for (var _k = 0; _k < array_length(_all); _k++)
+	{   // every verb of the game must have been sorted, one way or the other
+		var _in = (_all[_k] == "spell") || tw_verb_is_friendly(_all[_k]);
+		for (var _q = 0; _q < array_length(_nasty) && !_in; _q++) if (_nasty[_q] == _all[_k]) _in = true;
+		if (!_in) _left += " " + _all[_k];
+	}
+	tws_feat("HELPERS ONLY: no nasty verb on the friendly list, and every verb of the game is sorted", _bad == "" && _left == "", "wrong:" + _bad + "  not sorted:" + _left);
+	tws_feat("HELPERS ONLY: !spell fire is fine, !spell fairy (chicken) is not", tw_verb_is_friendly("spell", "fire") && !tw_verb_is_friendly("spell", "fairy"), "");
+	var _h0 = global.tw_help_only, _e0 = global.tw_enabled, _p0 = global.tw_points_on;
+	global.tw_enabled = true; global.tw_points_on = false; global.tw_help_only = true;
+	twitch_apply("hurt", "", "tstmenu", 0); var _t1 = global.tw_toast, _k1 = global.tw_apply_ok;
+	twitch_apply("blackout", "", "tstmenu", 0); var _t2 = global.tw_toast;
+	twitch_apply("version", "", "tstmenu", 0); var _t3 = global.tw_toast;
+	global.tw_help_only = _h0; global.tw_enabled = _e0; global.tw_points_on = _p0;
+	tws_feat("HELPERS ONLY: !hurt and !blackout (= dark) are refused and not charged, !version answers",
+	         string_pos("HELPERS ONLY", _t1) > 0 && !_k1 && string_pos("HELPERS ONLY", _t2) > 0 && string_pos(zalia_build_day(), _t3) > 0, _t1 + " | " + _t2 + " | " + _t3);
 }

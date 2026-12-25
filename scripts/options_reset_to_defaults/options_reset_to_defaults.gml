@@ -72,6 +72,8 @@ function options_reset_to_defaults() {
 	global.tts_names               = false;
 	global.tw_cameo_met            = true;
 	global.tw_xmas_on              = true;
+	global.tw_xmas_music           = false;
+	global.tw_help_only            = false;
 	global.tw_sleigh_on            = true;
 	global.tw_xmas_force           = -1;   // audit 12-17 #8: the config-only keys reset too
 	global.tw_present_coal_1in     = 4;

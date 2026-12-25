@@ -172,12 +172,13 @@ STREAMER SWITCHES (Options > Twitch options > Chat extras): file booleans use 0=
               broadcaster always may.
   TTS VOLUME  0-100 in steps of 10 (tts_volume=, default 70).
   TTS VOICE   cycles the voices installed in Windows (tts_voice= index, default 0 = the first).
-  XMAS MODE   on/off (xmas=, default on) active Dec 1 to Jan 6: snow, Santa hats, a snowball sword beam, Christmas
-              music in
-              towns and on the overworld, Santa Moblins, Santa's sleigh now and then (santa_sleigh=0 parks it),
-              and chat !present !sleigh. xmas_force=1 in the config file
-              overrides the dates (-1 = calendar/default; 0 = never). Off hides snow/hats, blocks new holiday
-              beams/mobs/sleighs/!present/!sleigh and holiday music selection; existing objects/current music stay.
+  XMAS MODE   on/off (xmas=, default on; also near the top of the TWITCH page) active Dec 1 to Jan 6: snow, Santa
+              hats, a snowball sword beam, Santa's sleigh now and then (santa_sleigh=0 parks it), and chat !present
+              and !sleigh. Santa Moblins only come out of presents. xmas_force=1 in the config file overrides the
+              dates (-1 = calendar/default; 0 = never).
+  XMAS MUSIC  on/off (xmas_music=, default off) Christmas tracks in towns and on the overworld, from the next screen on.
+  HELPERS ONLY  on the TWITCH page (help_only=, default off): chat can only help. Heals, lives, good spells, presents
+              and music work; everything nasty is refused and costs nothing.
 
 ROCKET LEAGUE QUICK CHAT (plates only, always free; needs the ROCKET LEAGUE row on)
   !niceshot  !whatasave  !calculated  !savage  !closeone  !okay  !faking

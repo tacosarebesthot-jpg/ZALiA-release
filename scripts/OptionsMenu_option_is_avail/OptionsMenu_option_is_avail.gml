@@ -132,6 +132,9 @@ function OptionsMenu_option_is_avail(argument0, argument1) {
 	        case Twitch.CMD_SOUND:      {return true; break;} // 10-09 VOD round
 	        case Twitch.EXTRAS:         {return true; break;} // 10-14 CHAT EXTRAS sub-page
 	        case Twitch.CHAT:           {return true; break;}
+	        case Twitch.INFLIVES:       {return true; break;} // 12-24
+	        case Twitch.XMAS:           {return true; break;}
+	        case Twitch.HELPONLY:       {return true; break;}
 	        case Twitch.COOLDOWN:       {return true; break;}
 	        case Twitch.DURATION:       {return true; break;}
 	        case Twitch.JOKES:          {return true; break;}

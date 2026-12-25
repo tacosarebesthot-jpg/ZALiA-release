@@ -34,7 +34,7 @@ function Surface_Draw_GUI_End() {
 	    var _vt_pf = draw_get_font(); var _vt_ph = draw_get_halign(); var _vt_pc = draw_get_colour();
 	    var _vt_gw = display_get_gui_width();  if (_vt_gw <= 0) _vt_gw = 320;
 	    var _vt_gh = display_get_gui_height(); if (_vt_gh <= 0) _vt_gh = 240;
-	    var _vt    = "V" + ZALIA_VERSION;
+	    var _vt    = "V" + ZALIA_VERSION + "  " + zalia_build_day(); // 12-24: four downloads all said V2.1.13
 	    draw_set_font(-1); draw_set_halign(fa_right);
 	    draw_set_colour(c_black); draw_text(_vt_gw - 7, _vt_gh - 17, _vt);
 	    draw_set_colour(c_white); draw_text(_vt_gw - 8, _vt_gh - 18, _vt);

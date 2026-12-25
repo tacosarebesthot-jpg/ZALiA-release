@@ -852,6 +852,7 @@ function tw_present_drop(_who, _arg = "") {
 	var _x = _spot[0], _y = _spot[1];
 	var _n1 = variable_global_exists("tw_present_coal_1in") ? global.tw_present_coal_1in : 4;
 	var _coal = (string_lower(tw_trim(string(_arg))) == "coal") || (_n1 > 0 && irandom(_n1 - 1) == 0);
+	if (global.tw_help_only) _coal = false; // 12-24 HELPERS ONLY: no Moblin in the box
 	if (g.town_num > 0 || instance_exists(Boss)) _coal = false; // audit #3: no Moblin in a town or a boss room, the box is a real gift there
 	var _id = noone, _what = "";
 	if (_coal)

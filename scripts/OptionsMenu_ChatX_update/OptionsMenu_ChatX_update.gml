@@ -242,6 +242,16 @@ function OptionsMenu_ChatX_update() {
 	    break;}
 
 	    // NAVI VOICE (navi_voice=), 12-18: the rare "hey, listen" on a chat command, on by default.
+	    case ChatX.XMASMUSIC:{ if (timer) break;
+	    if (_InputConfirm_pressed)
+	    {
+	        global.tw_xmas_music = !global.tw_xmas_music;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
 	    case ChatX.NAVI:{ if (timer) break;
 	    if (_InputConfirm_pressed)
 	    {

@@ -114,6 +114,39 @@ function OptionsMenu_Twitch_update() {
 	    // one-step-per-press helper every other value row in this menu system uses, so
 	    // it feels identical to the volume sliders.
 	    // Range 0..60s in 5s steps; 0 = no cooldown at all.
+	    // 12-24: the switches Lane could not find on stream
+	    case Twitch.INFLIVES:{ if (timer) break;
+	    if (_InputConfirm_pressed2)
+	    {
+	        global.tw_inf_lives = !global.tw_inf_lives;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    case Twitch.XMAS:{ if (timer) break;
+	    if (_InputConfirm_pressed2)
+	    {
+	        global.tw_xmas_on = !global.tw_xmas_on;
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // HELPERS ONLY (help_only=): twitch_apply lets only tw_verb_is_friendly() through. Going on also ends what chat is doing now.
+	    case Twitch.HELPONLY:{ if (timer) break;
+	    if (_InputConfirm_pressed2)
+	    {
+	        global.tw_help_only = !global.tw_help_only;
+	        if (global.tw_help_only) tw_effects_clear_all(false);
+	        twitch_config_save();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
 	    case Twitch.COOLDOWN:{
 	    if (_HORIZONTAL != 0)
 	    {

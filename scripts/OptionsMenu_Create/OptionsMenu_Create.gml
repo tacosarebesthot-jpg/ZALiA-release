@@ -870,7 +870,9 @@ function OptionsMenu_Create() {
 	// The oauth token is deliberately NEVER shown -- the owner streams this menu.
 	enum Twitch
 	{
-	    REWARDS, CHAT, COOLDOWN, DURATION, JOKES, AUTOSAVE, POINTS, RL,
+	    REWARDS, CHAT,
+	    INFLIVES, XMAS, HELPONLY, // 12-24: the switches Lane looked for on stream (the first two are on CHAT EXTRAS as well)
+	    COOLDOWN, DURATION, JOKES, AUTOSAVE, POINTS, RL,
 	    TOAST_NP, TOAST_CHAT, TOAST_GAME, SPLASH, JINGLE, BIGTIMER, // v2.1.4 player options
 	    EFFECTS_HUD, USER_COOLDOWN, MOD_BYPASS, // 09-30: effect strip, per-chatter cooldown, mods skip cooldowns
 	    CMD_SOUND, // 10-09 VOD: a cue when a chat command lands (Lane asked; the owner bets he turns it off)
@@ -887,6 +889,12 @@ function OptionsMenu_Create() {
 	Twitch_dg[#_i,0]="TWITCH REWARDS";  Twitch_dg[#_i,1]=_font; Twitch_dg[#_i,2]="CHANNEL-POINT REDEEMS AND DONATIONS. NEEDS THE COMPANION BOT RUNNING OUTSIDE THE GAME.";
 	             _i=Twitch.CHAT;
 	Twitch_dg[#_i,0]="TWITCH IRC";  Twitch_dg[#_i,1]=_font; Twitch_dg[#_i,2]="CONNECTS TO YOUR CHAT SO VIEWERS CAN TYPE !COMMANDS. NO BOT NEEDED - THIS IS THE EASY ONE.";
+	             _i=Twitch.INFLIVES;
+	Twitch_dg[#_i,0]="INFINITE LIVES";  Twitch_dg[#_i,1]=_font; Twitch_dg[#_i,2]="LINK STILL DIES AND RESTARTS THE AREA, BUT THE LIFE COUNT NEVER DROPS: NO GAME OVER, NO XP PENALTY. OFF: NORMAL LIVES.";
+	             _i=Twitch.XMAS;
+	Twitch_dg[#_i,0]="XMAS MODE";  Twitch_dg[#_i,1]=_font; Twitch_dg[#_i,2]="DEC 1 TO JAN 6: SNOW, SANTA HATS, SNOWBALLS, SANTA'S SLEIGH AND !PRESENT. THE MUSIC HAS ITS OWN ROW ON CHAT EXTRAS.";
+	             _i=Twitch.HELPONLY;
+	Twitch_dg[#_i,0]="HELPERS ONLY";  Twitch_dg[#_i,1]=_font; Twitch_dg[#_i,2]="CHAT CAN ONLY HELP: HEALS, LIVES, GOOD SPELLS, PRESENTS, MUSIC. EVERYTHING NASTY IS REFUSED AND COSTS NOTHING.";
 	             _i=Twitch.COOLDOWN;
 	Twitch_dg[#_i,0]="COMMAND COOLDOWN";  Twitch_dg[#_i,1]=_font; Twitch_dg[#_i,2]="SECONDS BETWEEN CHAT COMMANDS. AFFECTS TWITCH IRC ONLY. LEFT/RIGHT TO CHANGE.";
 	             _i=Twitch.DURATION;
@@ -938,7 +946,7 @@ function OptionsMenu_Create() {
 	// twitch_config_save() writes them, so the file and the menu never disagree.
 	enum ChatX
 	{
-	    HINT, ONEUP, SWARM_CAP, TOASTY, ANNOUNCER, BABALITY, BETS, BOUNTY, HELPCARD, PRICES, INFLIVES, CHALLENGE, FASTMUSIC, KAHN, VSSCREEN, DEATHJOKES, CAMEO, XMAS, NAVI,
+	    HINT, ONEUP, SWARM_CAP, TOASTY, ANNOUNCER, BABALITY, BETS, BOUNTY, HELPCARD, PRICES, INFLIVES, CHALLENGE, FASTMUSIC, KAHN, VSSCREEN, DEATHJOKES, CAMEO, XMAS, XMASMUSIC, NAVI,
 	    TTS, TTS_WHO, TTS_VOLUME, TTS_VOICE, // 12-19 TEXT TO SPEECH (scripts/tts)
 	    BACK,
 	    COUNT
@@ -983,6 +991,8 @@ function OptionsMenu_Create() {
 	ChatX_dg[#_i,0]="CAMEO MOBS";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="GUEST ENEMIES THAT MATCH THE MUSIC: A MEDUSA HEAD ON CASTLEVANIA TRACKS, A MET ON MEGA MAN TRACKS. A FEW PER ROOM, NEVER IN TOWNS OR AT BOSSES. OFF = NONE.";
 	             _i=ChatX.XMAS;
 	ChatX_dg[#_i,0]="XMAS MODE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="DEC 1 TO JAN 6: SNOW, SANTA HATS, A SNOWBALL SWORD BEAM, SANTA'S SLEIGH AND CHAT !PRESENT. OFF = NONE OF IT.";
+	             _i=ChatX.XMASMUSIC;
+	ChatX_dg[#_i,0]="XMAS MUSIC";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="CHRISTMAS TRACKS IN TOWNS AND ON THE OVERWORLD, FROM THE NEXT SCREEN ON. NEEDS XMAS MODE. OFF: THE NORMAL MUSIC.";
 	             _i=ChatX.NAVI;
 	ChatX_dg[#_i,0]="NAVI VOICE";  ChatX_dg[#_i,1]=_font; ChatX_dg[#_i,2]="NAVI SAYS HEY LISTEN, LOOK, HELLO OR WATCH OUT ON ABOUT 1 IN 150 CHAT COMMANDS. OFF = SHE KEEPS QUIET.";
 	             _i=ChatX.TTS;

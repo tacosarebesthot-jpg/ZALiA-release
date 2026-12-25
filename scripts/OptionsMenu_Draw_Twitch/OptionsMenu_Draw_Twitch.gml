@@ -90,6 +90,10 @@ function OptionsMenu_Draw_Twitch() {
 	        else _text = _dg_state_text[#0,0];
 	    break;
 
+	    case Twitch.INFLIVES: _text = _dg_state_text[#0, sign(global.tw_inf_lives)];  break; // 12-24
+	    case Twitch.XMAS:     _text = _dg_state_text[#0, sign(global.tw_xmas_on)];    break;
+	    case Twitch.HELPONLY: _text = _dg_state_text[#0, sign(global.tw_help_only)];  break;
+
 	    case Twitch.COOLDOWN:
 	        // stored in frames, shown in seconds
 	        var _cd_f = variable_global_exists("tw_irc_cooldown_frames") ? global.tw_irc_cooldown_frames : 600;

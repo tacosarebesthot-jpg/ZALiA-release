@@ -4429,6 +4429,7 @@ function g_Create() {
 	global.tw_death_jokes         = true;              // DEATH JOKES row: gag lines on the game over screen + some deaths (death_jokes=)
 	global.tw_cameo               = true;              // CAMEO MOBS row: Medusa Heads on Castlevania tracks, Mets on Mega Man tracks (cameo=)
 	// XMAS bundle (12-16): one row + the calendar (tw_xmas). xmas_force= 1 forces it on any day, 0 off, -1 = Dec 1 - Jan 6
+	global.tw_help_only           = false;             // HELPERS ONLY row (help_only=), 12-24: chat can only help
 	global.tw_xmas_on             = true;              // XMAS MODE row (xmas=)
 	global.tw_xmas_force          = -1;                // xmas_force= (config file only)
 	global.tw_present_coal_1in    = 4;                 // !present: 1 in N is coal (a Santa Moblin), present_coal_1in=

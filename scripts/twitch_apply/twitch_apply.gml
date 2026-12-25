@@ -47,6 +47,15 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		case "getfed":      global.tw_toast = _who_s + " -> later. maybe.";               global.tw_toast_timer = 240; return;
 	}
 
+	// ---- HELPERS ONLY (12-24, Lane 10-24 "help mode"): chat can only help. An ALLOW list, the other way round from
+	// VS CHAT below: a new nasty verb must stay out by itself.
+	if (variable_global_exists("tw_help_only") && global.tw_help_only && !tw_verb_is_friendly(_v, _arg))
+	{
+	    global.tw_toast       = _who_s + " -> " + _v + " REFUSED (HELPERS ONLY)";
+	    global.tw_toast_timer = 180;
+	    return;
+	}
+
 	// ---- VS CHAT MODE (2026-07-27) -----------------------------------------
 	// Chat's goal is to kill the runner. Blocks every verb that HELPS -- healing,
 	// mana, extra lives, shields, invulnerability, the summonable allies -- so
@@ -1479,7 +1488,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 			break;
 
 		case "version": case "ver": case "build": // all three are in tw_verb_all + tw_points_cost
-			global.tw_toast       = "ZALiA " + ZALIA_VERSION + " (" + ZALIA_BUILD_DATE + ")";
+			global.tw_toast       = "ZALiA " + ZALIA_VERSION + " (" + zalia_build_day() + ")";
 			global.tw_toast_timer = 240;
 			break;
 
@@ -2292,6 +2301,35 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 		// (about twice a stream). Clip ripped from the owner's OoT ROM 12-18; NAVI VOICE row turns it off.
 		if (irandom(149) == 0) tw_navi_say(tw_navi_pick(global.tw_last_hurt_verb == _v));
 	}
+}
+
+
+/// @description  tw_verb_is_friendly(verb, arg) -- does it help Link, or at least leave him alone? (HELPERS ONLY row)
+/// verb = after tw_alias_verb. Unknown and new verbs are NOT friendly until they are put in here.
+function tw_verb_is_friendly(_v, _arg = "") {
+	static _ok = [
+		"heal","mp","refill","fairy","fary","1up","life","invuln","speed","link","unchicken","undeny",
+		"protect","prtc","shield","reflect","rflc","jump","fire","thunder","thun","enigma","spel","summon","summ",
+		"freeze","stun","smite","clearscreen","present","gift","presents","sleigh","santa","hohoho",
+		"music","np","nowplaying","track","song","z2song","points","pts","bal","top","kills","bet","bounty",
+		"help","version","ver","build","suggest","donothing","rip","blip","coincidence","getfed",
+		"toasty","taunt","heylisten","fatality","friendship","flawless","finisher","babality",
+		"niceshot","whatasave","calculated","savage","closeone","okay","faking","gg","ez","wow","noproblem","thanks"
+	];
+	if (_v == "spell" || _v == "magic")
+	{   // the FAIRY spell can make a chicken of him: every other spell is fine
+		var _a = string_lower(tw_trim(string(_arg)));
+		return _a != "" && _a != "fairy" && _a != "fary" && _a != "cucco" && _a != "cuco" && _a != "chicken" && _a != "random";
+	}
+	for (var _i = 0; _i < array_length(_ok); _i++) if (_ok[_i] == _v) return true;
+	return false;
+}
+
+
+/// @description  zalia_build_day() -- "2026-12-24", the day this build was made. The compiler fills it in.
+function zalia_build_day() {
+	var _d = GM_build_date, _m = date_get_month(_d), _day = date_get_day(_d);
+	return string(date_get_year(_d)) + "-" + (_m < 10 ? "0" : "") + string(_m) + "-" + (_day < 10 ? "0" : "") + string(_day);
 }
 
 
