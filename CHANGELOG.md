@@ -2,6 +2,22 @@
 
 Version shows bottom-right of the title screen and answers `!version` in chat. Playtest zips are named after it. Dates are the day the build went out.
 
+## 2.1.17 — 2026-12-25
+
+**New**
+
+- **Skip the song in the room you're in.** With the jukebox off, Page Down and Page Up change to another song from the same area's own songs. If the area has only one, it says so. With the jukebox on, the keys work as before.
+- **Navi flies across the screen**, past Link, while she talks (side-view screens). Follows the NAVI VOICE row.
+
+**Changed**
+
+- **Snow falls on every outside side-view screen**, not only in towns and on the map. Caves, palaces and houses stay dry. Follows XMAS MODE.
+- **Graves in the rooms** lost their black outline and the black box behind the number.
+
+**Fixed**
+
+- The tracker, jukebox and setup pages could stop loading during a long stream until the game was restarted. Dead connections are now cleared after 15 seconds.
+
 ## 2.1.16 — 2026-12-25
 
 **New**

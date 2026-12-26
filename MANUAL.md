@@ -246,7 +246,8 @@ as an OBS Browser Source at about 460 px wide. Add `?obs=1` to drop the backgrou
 
 **Jukebox** — every track in the game, playable on demand. Play in order, shuffle,
 or repeat one. There are **five playlists**; press **DELETE** in game to cycle
-through them.
+through them. With the jukebox off, **PAGE DOWN** and **PAGE UP** switch to another
+song that belongs to the area you are in.
 
 ### Playing your own music
 
