@@ -152,6 +152,9 @@ function load_game_pref() {
 	_val = _dm_FILE_DATA[?"_DeathCounter_Show"];
 	if(!is_undefined(_val)) global.dbg_death_counter_show = _val;
 
+	_val = _dm_FILE_DATA[?"_RoomName_Show"]; // ROOM NAME (12-26). Not in older files: stays hidden
+	if(!is_undefined(_val)) global.hud_room_name = _val;
+
 	_val = _dm_FILE_DATA[?"_DeathCounter_Reacts"]; // SKULL REACTS (12-23). Not in older files: stays at its default, ON
 	if(!is_undefined(_val)) global.hud_skull_reacts = _val;
 

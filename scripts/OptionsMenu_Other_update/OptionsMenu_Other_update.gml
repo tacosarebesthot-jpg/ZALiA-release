@@ -353,6 +353,19 @@ function OptionsMenu_Other_update() {
 	    break;}
     
 	    // -------------------------------------------------
+	    case Other_ROOM_NAME:{
+	    if (timer) break;
+
+	    if (_InputConfirm_pressed2)
+	    {
+	        global.hud_room_name = !global.hud_room_name;
+	        save_game_pref();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+
+	    // -------------------------------------------------
 	    case Other_DEATH_COUNTER:{
 	    if (timer) break;
 

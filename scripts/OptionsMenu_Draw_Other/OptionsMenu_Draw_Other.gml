@@ -226,6 +226,13 @@ function OptionsMenu_Draw_Other() {
 	        */
 
 	        // --------------------------------------------------------------------
+	        case Other_ROOM_NAME:{
+	        _text = val(dm_options[?_dk+hex_str(global.hud_room_name)+STR_Text],_STR_UNDEFINED);
+	             if (_i==Other_cursor)      _pi = PI_MENU1;
+	        else if(!global.hud_room_name)  _pi = PI_DARK1;
+	        else                            _pi = PI_MENU2;
+	        break;}
+	        // --------------------------------------------------------------------
 	        case Other_DEATH_COUNTER:{
 	        _text = val(dm_options[?_dk+hex_str(global.dbg_death_counter_show)+STR_Text],_STR_UNDEFINED);
 	             if (_i==Other_cursor)               _pi = PI_MENU1;

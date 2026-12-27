@@ -126,7 +126,7 @@ function HUD_Draw() {
 
 	// -------------------------------------------------------------------
 	// MAP-NAME LABEL (relocated here from Surface_Draw_GUI_End on 2026-06-23).
-	// Always-on, ungated (no DEV flag / no key) — a native part of the top status bar.
+	// Only with OTHER -> ROOM NAME on SHOW (12-26, owner; hidden by default).
 	// Drawn with the bar's own sprite-font routine draw_text_() at native (1x) scale and
 	// PI_MENU1 palette, so it matches LIFE/MAGIC/LEVEL/KEYS text exactly.
 	// RIGHT-ALIGNED to the bar's right edge (viewXR() == viewXL()+viewW()) on the top line
@@ -144,7 +144,7 @@ function HUD_Draw() {
 	// safely substitutes a glyph for any unsupported char, so this never throws.
 	// To revert: restore _map_xl = Levels_xl + 2 (and the old top-right block in
 	// Surface_Draw_GUI_End.gml).
-	if (instance_exists(g) && variable_instance_exists(g, "rm_name"))
+	if (global.hud_room_name && instance_exists(g) && variable_instance_exists(g, "rm_name"))
 	{
 	    var _map_label = string(g.rm_name);
 	    if (variable_instance_exists(g, "room_type") && g.room_type == "C"

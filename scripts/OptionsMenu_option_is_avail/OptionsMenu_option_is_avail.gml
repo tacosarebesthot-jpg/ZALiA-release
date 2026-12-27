@@ -296,6 +296,7 @@ function OptionsMenu_option_is_avail(argument0, argument1) {
 	        //case Other_SCENE_COLORS_EDITOR:{return true;  break;}
 	        //case Other_BGR_COLOR_EDITOR:   {return true;  break;}
 	        case Other_DOUBLE_JUMP:        {return f.items&ITM_FTHR; break;}
+	        case Other_ROOM_NAME:          {return true;  break;}
 	        case Other_DEATH_COUNTER:      {return true;  break;}
 	        case Other_SKULL_REACTS:       {return true;  break;}
 	        case Other_RESET:              {return true;  break;}

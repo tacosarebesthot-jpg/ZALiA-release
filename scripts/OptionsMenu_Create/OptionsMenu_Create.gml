@@ -1611,6 +1611,15 @@ function OptionsMenu_Create() {
 	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "TURNING THIS ON GIVES THE PLAYER DOUBLE JUMP.";
 	//                                                                          //
 	_j=0; _k=0;
+	Other_ROOM_NAME = ++_i; // 12-26: the room's code name at the top right (HUD_Draw)
+	_dk2 = _dk0+hex_str(_i);
+	dm_options[?_dk2+STR_Font]                         = FONT2;
+	dm_options[?_dk2+STR_Option+STR_Text]              = "ROOM NAME";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "HIDE";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "SHOW";
+	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "THE NAME OF THE ROOM OR AREA, TOP RIGHT ON THE HUD. HANDY FOR BUG REPORTS.";
+	//                                                                          //
+	_j=0; _k=0;
 	Other_DEATH_COUNTER = ++_i; // 09-30 review: was DEV TOOLS-only and never saved, though the README advertises it
 	_dk2 = _dk0+hex_str(_i);
 	dm_options[?_dk2+STR_Font]                         = FONT2;

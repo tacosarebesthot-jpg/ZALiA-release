@@ -290,6 +290,8 @@ function g_Create() {
 	// readout is moving to the 2nd tracker window). Toggled via Dev Tools (DEATH COUNTER),
 	// gated in scripts/HUD_Draw. Sits beside the other overlay-toggle globals above.
 	global.dbg_death_counter_show = false;
+	// OTHER -> ROOM NAME (12-26): the room's code name ("_WESTA_00") at the top right of the bar. Default OFF; saved in prefs.
+	global.hud_room_name = false;
 	// OTHER -> SKULL REACTS (12-23, default ON): with the death counter on, the bar reacts when the count goes
 	// up -- the palace Bubble stomps the number, Ganon laughs when it passes 10, 50 or a hundred, and the small
 	// skull's eyes are red from 10 deaths on. OFF: plain skull with dark eyes, white number, nothing ever moves.

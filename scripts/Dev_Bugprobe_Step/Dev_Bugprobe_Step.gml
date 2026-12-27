@@ -1888,7 +1888,8 @@ function Dev_TwSelftest_Step() {
 			}
 		}
 		if (global.tws_t == 110) { tws_shot("menu_main");               with (_om) { Other_state = Other_state_MAIN; menu_state = menu_state_OTHER; Other_cursor = Other_DEATH_COUNTER; timer = 0; } }
-		if (global.tws_t == 140) { tws_shot("menu_other_deathcounter"); with (_om) Other_cursor = Other_SKULL_REACTS; } /* 12-23: the row under it */
+		if (global.tws_t == 140) { tws_shot("menu_other_deathcounter"); with (_om) Other_cursor = Other_ROOM_NAME; }
+		if (global.tws_t == 148) { tws_shot("menu_other_roomname"); tws_menus_room_name(_om); with (_om) Other_cursor = Other_SKULL_REACTS; } /* 12-23: the row under it */
 		if (global.tws_t == 155) { tws_shot("menu_other_skullreacts");  tws_menus_skull_reacts(_om); with (_om) Other_cursor = Other_RESET; }
 		if (global.tws_t == 170) { tws_shot("menu_other_reset");        with (_om) Other_cursor = Other_BACK; }
 		if (global.tws_t == 200) { tws_shot("menu_other_back");         with (_om) { menu_state = menu_state_TWITCH; Twitch_cursor = Twitch.HELPONLY; } }
@@ -1910,6 +1911,7 @@ function Dev_TwSelftest_Step() {
 		{
 			tws_feat("the options menu closed again", g.gui_state == g.gui_state_NONE, "gui_state=" + string(g.gui_state));
 			global.dbg_death_counter_show = true;
+			global.hud_room_name = true;
 		}
 		if (global.tws_t == 420)
 		{
@@ -1922,6 +1924,7 @@ function Dev_TwSelftest_Step() {
 			global.tw_points_on            = false;
 			global.tts_on = true; global.tts_who = 0; global.tts_volume = 30; /* 12-19 TTS rows */
 			global.hud_skull_reacts = false; /* 12-23 SKULL REACTS: default ON */
+			/* hud_room_name is still ON here, from the picture just taken */
 			if (instance_exists(Audio)) Audio.snd_vol = 1;
 			var _tn0 = variable_global_exists("tw_toasts") ? array_length(global.tw_toasts) : 0;
 			var _dm0 = global.DisplayMode; // the DISPLAY page is kept (owner 2026-10-01)
@@ -1930,13 +1933,13 @@ function Dev_TwSelftest_Step() {
 			var _tn1 = variable_global_exists("tw_toasts") ? array_length(global.tw_toasts) : 0;
 			var _rok = !g.all_bg_black_only && g.ScreenShake_user_pref && global.tw_effect_secs == 5 && global.tw_user_cooldown_frames == 1800
 			        && global.tw_points_on && !global.dbg_death_counter_show && (!instance_exists(Audio) || Audio.snd_vol == Audio.Volume_DEFAULT)
-			        && !global.tts_on && global.tts_who == 2 && global.tts_volume == 70 && global.hud_skull_reacts;
+			        && !global.tts_on && global.tts_who == 2 && global.tts_volume == 70 && global.hud_skull_reacts && !global.hud_room_name;
 			tws_feat("RESET ALL SETTINGS runs and puts every poked setting back", _rok,
 			         "black_bgr=" + string(g.all_bg_black_only) + " shake=" + string(g.ScreenShake_user_pref) + " effect_secs=" + string(global.tw_effect_secs)
 			         + " chatter_cd=" + string(global.tw_user_cooldown_frames) + " points=" + string(global.tw_points_on)
 			         + " death_counter=" + string(global.dbg_death_counter_show) + " snd_vol=" + (instance_exists(Audio) ? string(Audio.snd_vol) : "-")
 			         + " tts=" + string(global.tts_on) + "/" + string(global.tts_who) + "/" + string(global.tts_volume)
-			         + " skull_reacts=" + string(global.hud_skull_reacts));
+			         + " skull_reacts=" + string(global.hud_skull_reacts) + " room_name=" + string(global.hud_room_name));
 			tws_feat("the SETTINGS RESET notice was queued (it used to be filed under a toast type that is OFF)", _tn1 > _tn0, "toast plates " + string(_tn0) + " -> " + string(_tn1));
 		}
 		if (global.tws_t == 470) tws_shot("reset_toast");
@@ -3834,6 +3837,21 @@ function tws_pref_flag(_key) {
 	return (_v > 0.5) ? 1 : 0;
 }
 
+/// "menus" mode, 12-26: the ROOM NAME row. The start value against the file (no line = hidden), two presses through the
+/// real update function with the file read back, and a saved SHOW brought back by load_game_pref().
+function tws_menus_room_name(_om) {
+	var _v0 = (global.hud_room_name > 0.5), _f0 = tws_pref_flag("_RoomName_Show"), _v = [], _f = [], _ok = false;
+	with (_om) _ok = OptionsMenu_option_is_avail(menu_state_OTHER, Other_ROOM_NAME) && val(dm_options[?"Other" + hex_str(Other_ROOM_NAME) + STR_Option + STR_Text], "") == "ROOM NAME";
+	tws_feat("ROOM NAME row is there, and the name is hidden unless the file says SHOW", _ok && _v0 == (_f0 == 1), "setting " + string(_v0) + ", file " + string(_f0) + " (-1: not in the file)");
+	repeat (2)
+	{
+		with (_om) { Other_cursor = Other_ROOM_NAME; timer = 0; timer2 = 0; a_button_pressed = true; Backout_requested = false; OptionsMenu_Other_update(); a_button_pressed = false; timer = 0; timer2 = 0; }
+		array_push(_v, global.hud_room_name > 0.5); array_push(_f, tws_pref_flag("_RoomName_Show"));
+	}
+	tws_feat("ROOM NAME row: a press flips it and saves it, a second press puts it back", _v[0] != _v0 && _v[1] == _v0 && _f[0] == (_v[0] ? 1 : 0) && _f[1] == (_v[1] ? 1 : 0),
+	         "setting " + string(_v0) + " -> " + string(_v[0]) + " -> " + string(_v[1]) + ", file " + string(_f[0]) + " -> " + string(_f[1]));
+}
+
 /// "menus" mode, 12-23: the SKULL REACTS row. Where it sits and what it says, what the game started with (the
 /// line in UserPreferences.txt, or ON when the file has none yet), then one press and one more through the real
 /// update function, the setting read back from the file after each. (RESET ALL SETTINGS is checked with the other
@@ -3884,10 +3902,13 @@ function tws_menus_skull_reacts(_om) {
 function tws_menus_skull_reacts_load() {
 	var _was = global.hud_skull_reacts;
 	global.hud_skull_reacts = false;
+	var _rn = global.hud_room_name; global.hud_room_name = true;
 	save_game_pref();
 	var _f = tws_pref_flag("_DeathCounter_Reacts");
-	global.hud_skull_reacts = true;
+	global.hud_skull_reacts = true; global.hud_room_name = false;
 	load_game_pref();
+	tws_feat("ROOM NAME: a saved SHOW comes back when the preferences are read", global.hud_room_name > 0.5, "setting " + string(global.hud_room_name));
+	global.hud_room_name = _rn;
 	var _l = (global.hud_skull_reacts > 0.5);
 	global.hud_skull_reacts = _was;
 	save_game_pref();
