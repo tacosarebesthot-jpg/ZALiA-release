@@ -2,6 +2,14 @@
 
 Version shows bottom-right of the title screen and answers `!version` in chat. Playtest zips are named after it. Dates are the day the build went out.
 
+## 2.1.18 — 2026-12-26
+
+**Changed**
+
+- **The room name in the top right corner is gone.** It was there for troubleshooting. To get it back: press O, then OTHER > ROOM NAME > SHOW.
+
+Everything else is the same as 2.1.17.
+
 ## 2.1.17 — 2026-12-25
 
 **New**
