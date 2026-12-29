@@ -311,6 +311,228 @@ switch (_path)
         zweb_send(_sock, "200 OK", "application/json", _ts == "" ? "{}" : _ts);
     break;
 
+    // ---- DEV: WHICH RANDOMIZER CHECKS ARE OPEN NOW ------------------------
+    // /rando/open            every location with open/taken flags
+    // /rando/open?why=1      + what each locked one still needs (slower, may hitch)
+    // /rando/open?loc=_WestA_2901   one location, with what it needs
+    // Uses the randomizer's own Rando_is_qual_location() against the LIVE
+    // inventory, on a throwaway Rando instance. Writes nothing to f or g.
+    case "/rando/open":
+        if (!dev_avail()) { zweb_send(_sock, "403 Forbidden", "text/plain", "dev only"); break; }
+        if (!instance_exists(f) || !instance_exists(g)) { zweb_send(_sock, "503 Service Unavailable", "text/plain", "game not ready"); break; }
+
+        var _why_all = zweb_qs_has(_query, "why") && zweb_qs(_query, "why") != "0";
+        var _one     = zweb_qs_has(_query, "loc") ? zweb_qs(_query, "loc") : "";
+        var _json    = "";
+
+        with (instance_create(0, 0, Rando))
+        {
+            var _i, _j, _n, _name, _bit;
+            var _set = global.dm_save_file_settings;
+
+            /* everything Rando_init_location_data() / Rando_is_qual_location() read */
+            DEBUG = false;
+            QUEST_NUM = f.quest_num;
+            INCLUDE_BOTTLE_LOCATION = false;
+            ItemLocations_DARKROOM_DIFFICULTY = val(_set[?dk_DarkRoom+STR_Difficulty]);
+            ItemLocations_WILL_RANDOMIZE      = val(_set[?STR_Randomize+STR_Item+STR_Locations]);
+            ItemLocations_INCLUDE_PBAG        = val(_set[?STR_Randomize+STR_PBAG+STR_Locations]);
+            KeyLocations_WILL_RANDOMIZE       = val(_set[?STR_Randomize+STR_Key+STR_Locations]);
+            DungeonLocations_WILL_RANDOMIZE   = val(_set[?STR_Randomize+STR_Dungeon+STR_Locations]);
+            DungeonBoss_WILL_RANDOMIZE        = val(_set[?STR_Randomize+STR_Dungeon+STR_Boss]);
+            TownLocations_WILL_RANDOMIZE      = val(_set[?STR_Randomize+STR_Town+STR_Locations]);
+            FallingKey_RM_NAME = "";
+            FallingKey_ITEM_ID = "";
+            required_spell = 0;
+
+            LocCatID_West01 = "_West01"; LocCatID_West02 = "_West02"; LocCatID_Nabo01 = "_Nabo01";
+            LocCatID_Daru01 = "_Daru01"; LocCatID_Kasu01 = "_Kasu01"; LocCatID_DMtn01 = "_DMtn01";
+            LocCatID_Maze01 = "_Maze01"; LocCatID_NIsl01 = "_NIsl01"; LocCatID_VOD01  = "_VOD01";
+            LocCatID_Sari01 = "_Sari01"; LocCatID_RMtn01 = "_RMtn01"; LocCatID_SCon01 = "_SCon01";
+            LocCatID_DragMr = "_Drag01"; LocCatID_Dngn01 = "_Dngn01"; LocCatID_Town01 = "_Town01";
+
+            dl_location_NUMS      = ds_list_create();
+            dl_item_location_NUMS = ds_list_create();
+            dl_pbag_location_NUMS = ds_list_create();
+            dl_key_location_NUMS  = ds_list_create();
+            dl_spell_location_NUMS= ds_list_create();
+            dl_SAFE_LOCATION_NUMS = ds_list_create();
+            dl_ITEMS  = ds_list_create();
+            dl_PBAGS  = ds_list_create();
+            dl_KEYS   = ds_list_create();
+            dl_items_placed  = ds_list_create();
+            dl_spells_placed = ds_list_create();
+            dl_skills_placed = ds_list_create();
+            dl_keys_placed   = ds_list_create();
+
+            /* a COPY: the init writes counts into dm_save_data */
+            dm_save_data = ds_map_create();
+            ds_map_copy(dm_save_data, f.dm_rando);
+
+            Rando_init_location_data();
+
+            /* ---- live inventory -> the evaluator's "placed" lists ---- */
+            var _missing = [];  /* [label, list, [ids]] */
+            var _items = [STR_CANDLE, STR_GLOVE, STR_RAFT, STR_BOOTS, STR_FLUTE, STR_CROSS, STR_HAMMER,
+                          STR_BRACELET, STR_RFAIRY, STR_MASK, STR_BOOK, STR_MEAT, STR_SHIELD, STR_RING,
+                          STR_PENDANT, STR_SWORD, STR_NOTE, STR_MIRROR, STR_TROPHY, STR_FLOWER, STR_CHILD,
+                          STR_BOTTLE, STR_ALLKEY, STR_MAP1, STR_MAP2];
+            for (_i = 0; _i < array_length(_items); _i++)
+            {
+                _name = _items[_i];
+                if (f.items & val(g.dm_ITEM[?_name+STR_Bit])) ds_list_add(dl_items_placed, _name);
+                else array_push(_missing, [_name, dl_items_placed, [_name]]);
+            }
+
+            var _spells = [STR_PROTECT, STR_JUMP, STR_HEAL, STR_FAIRY, STR_FIRE, STR_REFLECT, STR_ENIGMA, STR_THUNDER, STR_SUMMON];
+            var _sbits  = [SPL_PRTC,    SPL_JUMP, SPL_LIFE, SPL_FARY,  SPL_FIRE, SPL_RFLC,    SPL_SPEL,   SPL_THUN,    SPL_SUMM];
+            for (_i = 0; _i < array_length(_spells); _i++)
+            {
+                if (f.spells & _sbits[_i]) ds_list_add(dl_spells_placed, _spells[_i]);
+                else if (_spells[_i] != STR_SUMMON || QUEST_NUM == 2) array_push(_missing, [_spells[_i], dl_spells_placed, [_spells[_i]]]);
+            }
+
+            if (f.skills & SKILL_THD) ds_list_add(dl_skills_placed, STR_STABDOWN);
+            else array_push(_missing, [STR_STABDOWN, dl_skills_placed, [STR_STABDOWN]]);
+            if (f.skills & SKILL_THU) ds_list_add(dl_skills_placed, STR_STABUP);
+            else array_push(_missing, [STR_STABUP, dl_skills_placed, [STR_STABUP]]);
+
+            /* keys count as held once picked up, even if already used on a door */
+            for (_i = 1; _i <= 7; _i++)
+            {
+                var _need_keys = [];
+                _n = val(g.dm_spawn[?STR_Dungeon+hex_str(_i)+STR_Key+STR_Count]);
+                for (_j = 1; _j <= _n; _j++)
+                {
+                    _name = STR_KEY+hex_str(_i)+hex_str(_j);
+                    if (val(f.dm_keys[?_name+STR_Acquired])) ds_list_add(dl_keys_placed, _name);
+                    else array_push(_need_keys, _name);
+                }
+                if (array_length(_need_keys)) array_push(_missing, ["_KEYS_P"+string(_i), dl_keys_placed, _need_keys]);
+            }
+
+            /* ---- evaluate ---- */
+            var _out = [];
+            var _M = array_length(_missing);
+            var _count = ds_list_size(dl_location_NUMS);
+            for (_i = 0; _i < _count; _i++)
+            {
+                var _loc_num  = dl_location_NUMS[|_i];
+                var _hx       = hex_str(_loc_num);
+                var _rm       = dm_LOCATIONS[?_hx+STR_Rm+STR_Name];
+                var _desc     = dm_LOCATIONS[?_hx+STR_Description];
+                var _is_spell = ds_list_find_index(dl_spell_location_NUMS, _loc_num) != -1;
+                var _loc_id   = _is_spell ? _rm+STR_Spell : dm_LOCATIONS[?_hx+STR_Location+STR_ID];
+                if (_one != "" && _one != _loc_id) continue;
+
+                var _open = bool(Rando_is_qual_location(_loc_id));
+
+                /* "taken" only. Never report WHICH item is there: that is the spoiler. */
+                var _taken = false;
+                if (_is_spell)
+                {
+                    var _town  = string_delete(_desc, 1, string_length(STR_Spell+STR_Location));
+                    var _spell = val(f.dm_rando[?_town+STR_Spell], "");
+                    for (_j = 0; _j < array_length(_spells); _j++)
+                    {
+                        if (_spells[_j] == _spell) _taken = (f.spells & _sbits[_j]) != 0;
+                    }
+                }
+                else
+                {
+                    var _item_id = val(f.dm_rando[?STR_Location+_hx+STR_Item+STR_ID+STR_Randomized],
+                                       val(dm_LOCATIONS[?_hx+STR_Item+STR_ID], ""));
+                    if (is_string(_item_id) && _item_id != "") _taken = bool(item_acquired(_item_id));
+                }
+
+                var _e = { num: _loc_num, loc: _loc_id, scene: _rm, desc: _desc, spell: bool(_is_spell), open: _open, taken: bool(_taken) };
+
+                /* why locked: add everything missing, then drop what is not needed.
+                   Gives ONE minimal set; other routes may exist (see any_one_of). */
+                if (!_open && (_why_all || _one != ""))
+                {
+                    var _k, _m, _list, _ids, _p;
+                    var _any = [];
+                    var _used = array_create(_M, false);
+
+                    for (_k = 0; _k < _M; _k++)
+                    {
+                        _m = _missing[_k]; _list = _m[1]; _ids = _m[2];
+                        for (_j = 0; _j < array_length(_ids); _j++) ds_list_add(_list, _ids[_j]);
+                        if (Rando_is_qual_location(_loc_id)) array_push(_any, _m[0]);
+                        for (_j = 0; _j < array_length(_ids); _j++) { _p = ds_list_find_index(_list, _ids[_j]); ds_list_delete(_list, _p); }
+                    }
+
+                    for (_k = 0; _k < _M; _k++)
+                    {
+                        _m = _missing[_k]; _list = _m[1]; _ids = _m[2];
+                        for (_j = 0; _j < array_length(_ids); _j++) ds_list_add(_list, _ids[_j]);
+                        _used[_k] = true;
+                    }
+
+                    if (Rando_is_qual_location(_loc_id))
+                    {
+                        var _needs = [];
+                        /* last first: keys, then skills, spells, and rarest items */
+                        for (_k = _M-1; _k >= 0; _k--)
+                        {
+                            _m = _missing[_k]; _list = _m[1]; _ids = _m[2];
+                            for (_j = 0; _j < array_length(_ids); _j++) { _p = ds_list_find_index(_list, _ids[_j]); ds_list_delete(_list, _p); }
+                            _used[_k] = false;
+                            if (!Rando_is_qual_location(_loc_id))
+                            {
+                                for (_j = 0; _j < array_length(_ids); _j++) ds_list_add(_list, _ids[_j]);
+                                _used[_k] = true;
+                                array_insert(_needs, 0, _m[0]);
+                            }
+                        }
+                        _e.needs = _needs;
+                        _e.any_one_of = _any;
+                    }
+                    else
+                    {
+                        _e.needs = undefined; /* stays shut even with everything: no rule for it */
+                    }
+
+                    /* restore the lists to the live inventory */
+                    for (_k = 0; _k < _M; _k++)
+                    {
+                        if (!_used[_k]) continue;
+                        _m = _missing[_k]; _list = _m[1]; _ids = _m[2];
+                        for (_j = 0; _j < array_length(_ids); _j++) { _p = ds_list_find_index(_list, _ids[_j]); ds_list_delete(_list, _p); }
+                    }
+                }
+
+                array_push(_out, _e);
+            }
+
+            var _have = [];
+            for (_i = 0; _i < ds_list_size(dl_items_placed);  _i++) array_push(_have, dl_items_placed[|_i]);
+            for (_i = 0; _i < ds_list_size(dl_spells_placed); _i++) array_push(_have, dl_spells_placed[|_i]);
+            for (_i = 0; _i < ds_list_size(dl_skills_placed); _i++) array_push(_have, dl_skills_placed[|_i]);
+            for (_i = 0; _i < ds_list_size(dl_keys_placed);   _i++) array_push(_have, dl_keys_placed[|_i]);
+
+            _json = json_stringify({
+                rando: bool(val(f.dm_rando[?STR_Total+STR_Location+STR_Count]) > 0),
+                quest: QUEST_NUM,
+                file_num: f.file_num,
+                have: _have,
+                locations: _out
+            });
+
+            ds_list_destroy(dl_location_NUMS);       ds_list_destroy(dl_item_location_NUMS);
+            ds_list_destroy(dl_pbag_location_NUMS);  ds_list_destroy(dl_key_location_NUMS);
+            ds_list_destroy(dl_spell_location_NUMS); ds_list_destroy(dl_SAFE_LOCATION_NUMS);
+            ds_list_destroy(dl_ITEMS); ds_list_destroy(dl_PBAGS); ds_list_destroy(dl_KEYS);
+            ds_list_destroy(dl_items_placed);  ds_list_destroy(dl_spells_placed);
+            ds_list_destroy(dl_skills_placed); ds_list_destroy(dl_keys_placed);
+            ds_map_destroy(dm_save_data);
+            instance_destroy(); /* Destroy event frees dm_LOCATIONS */
+        }
+
+        zweb_send(_sock, "200 OK", "application/json", _json);
+    break;
+
     // ---- DEV: WARP TO A SCENE ---------------------------------------------
     // /warp?rm=_WestA_5A00   (AREA + room hex + exit hex -- the same goto-name
     // the sweep tool uses). Replicates sweep_warp_to() verbatim rather than
