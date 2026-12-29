@@ -1043,10 +1043,14 @@ function tw_cameo_tick() {
 	tw_cameo_spawn(_set);
 }
 
-/// @description  tw_cameo_spawn(set) -- one cameo now. Returns the instance or noone.
-function tw_cameo_spawn(_set) {
+/// @description  tw_cameo_spawn(set, allow_new) -- one cameo now. Returns the instance or noone.
+/// 12-29 owner (12-18 VOD): "the Mega Man guys' spawning is poor": a Met popping up in front of Link out of thin
+/// air. Better: it REPLACES a mob that is already in the room where that mob works. The Met is an Octorok in all
+/// but looks (ground, shoots at Link), so the Met now takes over an Octorok the room already has; a room without
+/// an Octorok gets no Met. allow_new=true keeps the old create-one path for the self-test.
+function tw_cameo_spawn(_set, _allow_new = false) {
 	if (!instance_exists(global.pc)) return noone;
-	var _id = noone, _kind = "";
+	var _id = noone, _kind = "", _took = false;
 	if (_set == "cv")
 	{
 		// created outside the view: Ra_update re-parks it at the screen edge ahead of Link and sends it across
@@ -1055,8 +1059,20 @@ function tw_cameo_spawn(_set) {
 	}
 	else if (_set == "mm")
 	{
-		var _face = (global.pc.xScale < 0) ? -1 : 1;
-		_id = GameObject_create(clamp(global.pc.xl + 72 * _face, 16, g.rm_w - 32), global.pc.yt, Octorok01, 1);
+		var _best = noone, _bd = 1000000;
+		with (Octorok01)
+		{
+			if (variable_instance_exists(id, "tw_cameo")) continue;
+			if (variable_instance_exists(id, "is_dead") && is_dead) continue;
+			var _d = abs(x - global.pc.x);
+			if (_d < _bd) { _bd = _d; _best = id; }
+		}
+		if (_best != noone) { _id = _best; _took = true; }
+		else if (_allow_new)
+		{
+			var _face = (global.pc.xScale < 0) ? -1 : 1;
+			_id = GameObject_create(clamp(global.pc.xl + 72 * _face, 16, g.rm_w - 32), global.pc.yt, Octorok01, 1);
+		}
 		_kind = "met";
 	}
 	else if (_set == "santa")
@@ -1067,7 +1083,7 @@ function tw_cameo_spawn(_set) {
 	}
 	if (_id == noone || !instance_exists(_id)) return noone;
 	_id.tw_cameo   = _kind;
-	_id.tw_spawned = true;            // same tag as a chat spawn
+	if (!_took) _id.tw_spawned = true; /* same tag as a chat spawn; a taken-over room mob keeps its own tag */
 	_id.scr_draw   = tw_cameo_draw;
 	global.tw_cameo_room_n++;
 	return _id;

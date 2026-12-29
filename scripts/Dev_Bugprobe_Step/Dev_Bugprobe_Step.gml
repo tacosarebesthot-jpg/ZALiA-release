@@ -1852,7 +1852,9 @@ function Dev_TwSelftest_Step() {
 		global.tw_effect_secs = 2; // short effects: each verb expires quickly, one at a time
 		tws_log("== ZALiA twitch selftest v" + ZALIA_VERSION + " (" + ZALIA_BUILD_DATE + ") -- ISOLATED, per zone ==");
 		tws_log("tier: dev_avail=" + string(dev_avail()) + " tester=" + string(global.dev_unlock_tester) + " hotkeys=" + string(dev_hotkeys_avail()));
+		global.tw_xmas_force = tw_num(tw_config_get("xmas_force", "-1"), -1); /* no boot load of the config in a test: xmas_force=0 in the file = no Christmas dressing */
 		if (global.tw_selftest_mode == "menus") tws_go("menus");
+		else if (global.tw_selftest_mode == "shots") { global.tws_es = 0; global.tws_et = 0; tws_go("shots"); } /* 12-29: GitHub page pictures */
 		else if (global.tw_selftest_mode == "hud")   { global.tws_es = 0; global.tws_et = 0; tws_go("hud"); } /* 12-23: the bar's death counter */
 		else if (global.tw_selftest_mode == "yard")  { global.tws_es = 0; global.tws_et = 0; tws_go("yard"); } /* 12-24: the game over screen */
 		else if (global.tw_selftest_mode == "ending") { global.tws_es = 0; global.tws_et = 0; tws_go("ending"); } /* 12-25 */
@@ -2025,7 +2027,7 @@ function Dev_TwSelftest_Step() {
 			if (global.tws_t == 1480)
 			{
 				tw_toast_push("SHOW 4 OF 5: CAMEO MOBS", "MEDUSA HEAD (CASTLEVANIA) + MET (MEGA MAN)", "info", "game");
-				var _m1 = tw_cameo_spawn("cv"), _m2 = tw_cameo_spawn("mm");
+				var _m1 = tw_cameo_spawn("cv"), _m2 = tw_cameo_spawn("mm", true); /* 12-29: live Mets only take over a room Octorok; the test may have none */
 				tws_log((instance_exists(_m1) && instance_exists(_m2) ? "PASS" : "FAIL") + "  [show]  cameos spawned  ->  medusa=" + string(_m1) + " met=" + string(_m2));
 			}
 			if (global.tws_t == 1780) { tw_cameo_spawn("cv"); tw_cameo_spawn("mm"); } // a second pass as the first Medusa leaves
@@ -2346,7 +2348,7 @@ function Dev_TwSelftest_Step() {
 			global.tw_np_last = _np0; global.tw_xmas_force = _xs0;
 			tws_feat("CAMEO MOBS: Castlevania / Mega Man / other tracks pick cv / mm / nothing", _c1 == "cv" && _c2 == "mm" && _c3 == "", _c1 + " " + _c2 + " '" + _c3 + "'");
 			tws_feat("CAMEO MOBS: cameo_met=0 parks the Met (a Mega Man track picks nothing); default is on (owner 12-16)", _c2off == "" && _met0, "'" + _c2off + "' default=" + string(_met0));
-			var _m1 = tw_cameo_spawn("cv"), _m2 = tw_cameo_spawn("mm");
+			var _m1 = tw_cameo_spawn("cv"), _m2 = tw_cameo_spawn("mm", true); /* 12-29: live Mets only take over a room Octorok; the test may have none */
 			tws_feat("CAMEO MOBS: a Medusa Head is a Ra and a Met is an Octorok, both with the cameo draw",
 			         instance_exists(_m1) && _m1.object_index == Ra__A && _m1.tw_cameo == "medusa" && instance_exists(_m2) && _m2.object_index == Octorok01 && _m2.tw_cameo == "met"
 			         && asset_get_index("spr_cameo_medusa1") >= 0 && asset_get_index("spr_cameo_met3") >= 0, "m1=" + string(_m1) + " m2=" + string(_m2));
@@ -3205,6 +3207,15 @@ function Dev_TwSelftest_Step() {
 		}
 		if (global.tws_t == 70) tws_shot("hud_deathcounter_after_restart");
 		if (global.tws_t >= 80) { tws_finish("edge2 only"); exit; }
+		break;
+
+	case "shots":
+		/* Flag text "shots" (12-29, _scripts/shots_github/take_shots.py): 30 quiet seconds for /warp + /dev/shot, then the title with its logo. */
+		global.tws_prog = 0;
+		global.tws_et++;
+		if (global.tws_et == 1) { global.tws_zone_label = "shots"; tws_log("IDLE window open"); }
+		if (global.tws_et == 1800) goto_title_rm();
+		if (global.tws_et == 3300) { tws_shot("title"); tws_finish("shots"); }
 		break;
 
 	case "zone_start":

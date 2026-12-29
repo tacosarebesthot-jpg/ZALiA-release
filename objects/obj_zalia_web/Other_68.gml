@@ -593,6 +593,37 @@ switch (_path)
         zweb_send(_sock, "200 OK", "text/plain", "warping to " + _rmn);
     break;
 
+    case "/dev/shot":
+        // Saves the current frame as shots/<name>.png (_scripts/shots_github/take_shots.py).
+        if (!dev_avail()) { zweb_send(_sock, "403 Forbidden", "text/plain", "dev only"); break; }
+
+        var _shn = zweb_qs(_query, "name");
+        var _shok = (_shn != "" && string_length(_shn) <= 64);
+        for (var _si = 1; _shok && _si <= string_length(_shn); _si++)
+            _shok = string_pos(string_char_at(_shn, _si), "abcdefghijklmnopqrstuvwxyz0123456789_-") > 0;
+        if (!_shok)
+        {
+            zweb_send(_sock, "400 Bad Request", "text/plain", "usage: /dev/shot?name=a-z0-9_-");
+            break;
+        }
+
+        var _shf = "shots/" + _shn + ".png";
+        var _shdone = false;
+        try
+        {
+            directory_create(working_directory + "shots/");
+            if (file_exists(working_directory + _shf)) file_delete(working_directory + _shf);
+            screen_save(working_directory + _shf);
+            _shdone = file_exists(working_directory + _shf);
+        }
+        catch (_she)
+        {
+            show_debug_message("[ZWEB] /dev/shot: " + string(_she));
+        }
+        if (_shdone) zweb_send(_sock, "200 OK", "text/plain", game_save_id + _shf);
+        else         zweb_send(_sock, "500 Internal Server Error", "text/plain", "screen_save wrote nothing");
+    break;
+
     // ---- TWITCH SETUP -----------------------------------------------------
     case "/twitch":
         var _th = zweb_read_file(web_root + "twitch.html");
