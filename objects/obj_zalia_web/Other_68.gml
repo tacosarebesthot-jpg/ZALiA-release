@@ -512,10 +512,20 @@ switch (_path)
             for (_i = 0; _i < ds_list_size(dl_skills_placed); _i++) array_push(_have, dl_skills_placed[|_i]);
             for (_i = 0; _i < ds_list_size(dl_keys_placed);   _i++) array_push(_have, dl_keys_placed[|_i]);
 
+            /* 12-30 where Link is, for the map helper: overworld grid row/col while on the map (pcrc = row<<8 | col),
+               the scene name otherwise; the helper puts the scene at its own tiles */
+            var _ow_row = -1, _ow_col = -1, _on_ow = false;
+            if (g.room_type == "C" && instance_exists(global.OVERWORLD))
+            {
+                _on_ow  = true;
+                _ow_row = global.OVERWORLD.pcrc >> 8;
+                _ow_col = global.OVERWORLD.pcrc & $FF;
+            }
             _json = json_stringify({
                 rando: bool(val(f.dm_rando[?STR_Total+STR_Location+STR_Count]) > 0),
                 quest: QUEST_NUM,
                 file_num: f.file_num,
+                where: { on_ow: _on_ow, row: _ow_row, col: _ow_col, scene: string(g.rm_name), area: string(g.area_name), town: g.town_num },
                 have: _have,
                 locations: _out
             });
