@@ -82,6 +82,16 @@ function get_audio_theme_track_random() {
 	            }
 	            break;}//case dk_RandomCustom
 	        }//switch(audio_set)
+
+	        // 12-30: a title-screen theme loops its one pick for as long as the screen is up, so a one-shot cue
+	        // (MM4 Title 6 s, Castlevania2 GameStart 16 s) was the same sound over and over. Random picks skip them.
+	        if (_THEME==STR_Title || _THEME==dk_FileSelect || _THEME==dk_ContinueSave)
+	        {
+	            for (_i=ds_list_size(_dl_SOUNDS)-1; _i>=0; _i--)
+	            {
+	                if (ds_list_size(_dl_SOUNDS)>1 && audio_sound_length(_dl_SOUNDS[|_i])<20) ds_list_delete(_dl_SOUNDS,_i);
+	            }
+	        }
         
         
         
