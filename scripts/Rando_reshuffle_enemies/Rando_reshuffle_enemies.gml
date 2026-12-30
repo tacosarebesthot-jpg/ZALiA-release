@@ -63,7 +63,9 @@ function Rando_reshuffle_enemies() {
 	// 2. shuffle the assigned side of each class and write the pairs back
 	var _seed  = val(f.dm_rando[?STR_Rando+STR_Seed]);
 	var _count = val(f.dm_rando[?STR_Randomize+STR_Enemy+"_Reshuffle"+STR_Count]) + 1;
-	var _rng = random_get_seed(); // put the stream back afterwards: mark replays snapshot it
+	// 12-30: no "put the stream back" any more. random_get_seed() gives back the seed that was SET last, not
+	// where the generator is, so random_set_seed() with it wound the game's generator back to the start of its
+	// sequence after every reshuffle (mark_rng_selftest logs roundtrip=FAIL). It now runs on from the new seed.
 	random_set_seed(_seed + _count * 7919 + current_time mod 100000); // different every time, never the seed's own roll
 	var _changed = 0;
 	for (var _c = 1; _c <= 3; _c++)
@@ -88,7 +90,6 @@ function Rando_reshuffle_enemies() {
 			_changed++;
 		}
 	}
-	random_set_seed(_rng);
 	if (_changed == 0) return "nothing to reshuffle";
 	f.dm_rando[?STR_Randomize+STR_Enemy+"_Reshuffle"+STR_Count] = _count;
 

@@ -954,10 +954,12 @@ function tw_present_drop(_who, _arg = "") {
 	if (is_undefined(_spot)) return "no room for a present here";
 	var _x = _spot[0], _y = _spot[1];
 	var _n1 = variable_global_exists("tw_present_coal_1in") ? global.tw_present_coal_1in : 4;
-	var _coal = (string_lower(tw_trim(string(_arg))) == "coal") || (_n1 > 0 && irandom(_n1 - 1) == 0);
+	var _s0 = variable_global_exists("tw_roll_s") ? global.tw_roll_s : 0; /* 12-30, for the log: Santa's generator before this present */
+	var _cr = (_n1 > 0) ? tw_roll(_n1) : -1; /* 12-30: Santa's own generator (tw_roll), no longer the game's irandom() */
+	var _coal = (string_lower(tw_trim(string(_arg))) == "coal") || (_cr == 0);
 	if (global.tw_help_only) _coal = false; // 12-24 HELPERS ONLY: no Moblin in the box
 	if (g.town_num > 0 || instance_exists(Boss)) _coal = false; // audit #3: no Moblin in a town or a boss room, the box is a real gift there
-	var _id = noone, _what = "";
+	var _id = noone, _what = "", _r = -1;
 	if (_coal)
 	{
 		_id = GameObject_create(_x, _y, MoblA, 1); _what = tw_pick_main(["COAL! a Santa Moblin", "COAL. naughty."]);
@@ -965,18 +967,50 @@ function tw_present_drop(_who, _arg = "") {
 	}
 	else
 	{
-		var _r = irandom(99);
-		if (_r < 40)      { _id = GameObject_create(_x, _y, ItmF0, 6 + irandom(4)); _what = tw_pick_main(["a P-bag", "a P-bag. no socks"]); }
+		_r = tw_roll(100);
+		if (_r < 40)      { _id = GameObject_create(_x, _y, ItmF0, 6 + tw_roll(5)); _what = tw_pick_main(["a P-bag", "a P-bag. no socks"]); }
 		else if (_r < 70) { _id = GameObject_create(_x, _y, ItmE0, 1); _what = tw_pick_main(["a magic jar", "a magic jar. regifted."]); }
 		else if (_r < 90) { _id = GameObject_create(_x, _y, ReFaA, 1); _what = tw_pick_main(["a fairy", "a fairy. batteries not included."]); }
 		else              { _id = GameObject_create(_x, _y, ItmG0, 1); _what = tw_pick_main(["an extra life", "an extra life. do not return it.", "an extra life. he needed it."]); }
 	}
+	if (dev_avail()) tw_present_log(_who, _s0, _cr, _coal, _r, _what, (_id != noone && instance_exists(_id))); /* 12-30: dev tools only, never for players */
 	if (_id == noone || !instance_exists(_id)) return "no room for a present here";
 	_id.tw_present      = 75;
 	_id.tw_present_prev = variable_instance_exists(_id, "scr_draw") ? _id.scr_draw : undefined;
 	_id.scr_draw        = tw_present_draw;
 	tw_xmas_bells();
 	return "PRESENT! " + _what;
+}
+
+/// @description  tw_roll(n) -- a whole number 0..n-1 for Santa's presents, from a generator of its own.
+/// 12-30 (owner: nine presents in one palace, nine red jars): the game's generator starts from the same seed at
+/// every launch and every file start, and thunderbolt_draw / Rando_reshuffle_enemies used to wind it back to
+/// that start, so a present could come out the same time after time (the self-test logged the same present 47
+/// runs in a row). This one starts from the clock at the first present and nothing else reads or sets it.
+function tw_roll(_n) {
+	if (!variable_global_exists("tw_roll_s") || global.tw_roll_s < 1)
+	{
+		global.tw_roll_s = 1 + ((get_timer() + current_time * 7919 + round(date_current_datetime() * 86400)) mod 2147483646);
+		repeat (4) global.tw_roll_s = (global.tw_roll_s * 16807) mod 2147483647;
+	}
+	global.tw_roll_s = (global.tw_roll_s * 16807) mod 2147483647;
+	if (_n <= 1) return 0;
+	return global.tw_roll_s mod _n;
+}
+
+/// @description  tw_present_log(who, seed before, coal roll, coal, table roll, what, made) -- one line per present
+/// in santa_log.txt (save folder) and in the debug output. Called only with the dev tools unlocked (dev_avail).
+function tw_present_log(_who, _s0, _cr, _coal, _r, _what, _ok) {
+	var _line = date_datetime_string(date_current_datetime()) + " | " + string(_who)
+		+ " | room=" + string(g.rm_name) + " palace=" + string(g.dungeon_num)
+		+ " | santa seed before=" + string(_s0) + " after=" + string(variable_global_exists("tw_roll_s") ? global.tw_roll_s : 0)
+		+ " | game seed=" + string(random_get_seed())
+		+ " | coal roll=" + string(_cr) + " coal=" + string(_coal)
+		+ " | table roll=" + string(_r)
+		+ " | " + (_ok ? "DROPPED: " : "NOT MADE: ") + string(_what);
+	show_debug_message("[SANTA] " + _line);
+	var _f = file_text_open_append(working_directory + "santa_log.txt");
+	if (_f >= 0) { file_text_write_string(_f, _line); file_text_writeln(_f); file_text_close(_f); }
 }
 
 /// @description  tw_present_draw() -- scr_draw of a present: the box for 75 frames (wobbles before it opens), then
