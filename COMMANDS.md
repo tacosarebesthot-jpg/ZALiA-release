@@ -8,18 +8,35 @@ release (`_scripts/check_commands_doc.py`), so if the game has a command, it is 
 Type `!verb [arg]` in the streamer's Twitch chat. Aliases are in (brackets). A typo gets a
 "did you mean" hint. Timed effects last the streamer's EFFECT LENGTH setting (5-60 s,
 default 5) unless noted; most timed verbs take a number of seconds, capped at 60.
-A shared cooldown throttles all of chat and each chatter also has their own (30 s default).
+A shared cooldown (10 s default) throttles all of chat and each chatter also has their own (30 s default).
 When the POINTS ECONOMY is on most verbs cost points and `!points` shows your balance.
-Free for everyone: `!help` `!points` `!top` `!kills` `!song` `!version` `!suggest` `!link`
-`!vote`, the joke plates and the Rocket League plates. `!help` puts a cheat sheet on stream;
-`!help hurt` (or `chaos`, `mobs`, `fun`, `rl`, `mods`) shows one page.
+Free for everyone: `!help` `!points` `!top` `!kills` `!np` `!version` `!suggest` `!link`
+`!vote` `!say`, the joke plates and the Rocket League plates. `!help hurt` (or `chaos`, `mobs`, `fun`,
+`rl`, `mods`) shows one page; plain `!help` draws the full card only if the streamer has HELP CARD on.
 
 **StreamElements grabs some of these on Lane's channel** (!bet !points !top !commands). Every verb also works
 with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) and the game answers.
 
+## Prices (when POINTS ECONOMY and COMMAND PRICES are on)
+
+| Points | Commands |
+|---|---|
+| 5 | `!flame` `!taunt` `!heylisten` `!disco` `!shake` `!music` |
+| 10 | `!hurt` `!drain` `!flip` `!moon` `!shrink` `!grow` `!quantumentangle` `!present` `!sleigh` `!song` and anything not listed |
+| 15 | `!mp` `!jump` `!life` `!fire` `!thunder` `!enigma` `!summon` `!spell` `!catslap` `!slow` `!spawn` `!adhd` `!confuse` `!dark` `!ice` `!party` `!speed` |
+| 20 | `!heal` `!protect` `!reflect` `!arise` `!curse` `!root` `!boulder` `!rust` `!stasis` `!trickortreat`, the MK2 splash words |
+| 25 | `!freeze` `!swarm` `!slimed` `!deny` `!undeny` `!disorient` `!ghost` `!crush` |
+| 30 | `!invuln` `!poison` `!steal` `!tax` `!dmgup` `!attrition` `!toasty` `!haunt` (free in Halloween week) |
+| 35 | `!ambush` |
+| 40 | `!refill` `!flute` `!beef` `!meth` |
+| 50 | `!prison` `!challenge` `!reshuffle` |
+| 60 | `!1up` `!smite` `!flashbang` |
+
+You earn 1 point per message (up to 6 a minute) and 5 every 5 minutes while chatting.
+
 ## Help the runner
 
-- `!heal [n]` full HP, or n quarter-boxes. `!mp [n]` full MP, or n points. `!refill` (`!fairy` `!fary`) both.
+- `!heal [n]` full HP, or n quarter-boxes. `!mp [n]` full MP, or n points. `!refill` (`!restore` `!fairy` `!fary`) both.
 - `!1up` +1 life. `!invuln [s]` invincible. `!link` (`!unchicken`) end a chat chicken early.
 - `!protect` `!reflect` `!jump` `!life` `!fire` `!thunder` `!enigma` `!summon` cast that spell for real, and like a real cast it lasts until the screen changes. Also `!spell <name>`.
 
@@ -73,20 +90,20 @@ with a `z2` prefix, so type `!z2bet`, `!z2points`, `!z2top` (or `!z2anything`) a
 - `!fatality` `!friendship` `!flawless` `!finisher` `!babality` fire the MK2 splash, no gameplay effect (`!babality` = jingle plus baby Link, `!finisher` = random).
 - `!toasty` the MK2 Toasty head pops out of the corner, on its own. 30 points. Refused if the streamer has Toasty off.
 - `!present [coal]` (`!gift`, `!presents`, `!treasurechest`, `!freeshit`, `!magicalsurprise`) Christmas only (Dec 1 to Jan 6, XMAS MODE row): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal: a Santa Moblin. 10 points.
-- `!say <text>` the Windows voice reads it out on stream. Only when the streamer has TTS on (off by default).
+- `!say <text>` the Windows voice reads it out on stream. Only when the streamer has TTS on (off by default). Free; 200 characters, once per 30 s per chatter, 8 s between any two.
 - `!sleigh` (`!santa` `!hohoho`): Christmas only. Santa's sleigh crosses the sky and drops one present over Link. Called on the overworld, the present lands on the next side-scroll screen. 60 s cooldown, 10 points.
-- `!trickortreat` Halloween week only (Oct 24-31): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. One knock per chatter per 5 min.
+- `!trickortreat` Halloween week only (Oct 24 to Nov 1): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. One knock per chatter per 5 min.
 - `!haunt` 20 s of `!dark` plus `!ghost`, three skulls and the Castlevania boss track. Any day; free during Halloween week.
 - `!suggest <idea>` log an idea for the dev. `!points` (`!bal` `!pts`) your balance. `!top` (`!leaderboard`) richest chatters. `!kills` (`!blame`) who has killed the runner most.
 - `!vote <x> <y> [s]` (`!poll`) chat picks between two effects, 20 s default (10-60). While it runs type `x` or `y` (or 1 / 2). Free to start, free to vote, free for the winner. A tie fires both. Example: `!vote dark flip 30`.
 - `!bet <win|flawless|death> <n>` wager on the boss on screen. Pays 2x / 5x / 3x. Needs POINTS on and the CHAT BETS row. Example: `!bet flawless 50`.
 - `!bounty <enemy> <n>` (5-100) 2x back when the runner next kills that enemy. Any `!spawn` name. Needs POINTS on and the BOUNTIES row (off by default).
-- `!help` (`!cmds`) cheat sheet on stream. `!version` (`!ver` `!build`) build info.
+- `!help` (`!cmds`) command help. `!version` (`!ver` `!build`) build info.
 - `!donothing` `!rip` `!blip` `!coincidence` `!getfed` just toasts.
 
 ## Mods and the broadcaster
 
-- `!shutup` stops the `!say` voice.
+- `!shutup` (`!ttsstop`) stops the `!say` voice.
 - `!ignore <name>` (`!mute`) that chatter is muted for the whole system: no commands, no votes, no points. Survives a restart. If you ignore yourself, typing `!unignore` brings you back; if someone else ignored you, only a mod can.
 - `!unignore <name>` (`!unmute`) let them play again.
 - Mods skip both cooldowns when the MODS SKIP COOLDOWN row is on.

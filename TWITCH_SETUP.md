@@ -100,7 +100,7 @@ crosses the wire in the clear. Opt-in; the default is the plain IRC port.
 |---|---|
 | Never reaches `connected` | token expired, or wrong scopes — reconnect |
 | CONNECT WITH TWITCH does nothing | no App ID — see above |
-| Connects, commands do nothing | joined the wrong channel, or CHAT EFFECTS is off |
+| Connects, commands do nothing | joined the wrong channel, or CHAT COMMANDS is off |
 | Nothing at all | the config was not saved |
 
 Tokens expire. If it worked last month and not today, click CONNECT WITH TWITCH
@@ -110,13 +110,19 @@ again before debugging anything else.
 
 ## In-game options
 
+![TWITCH OPTIONS](docs/twitch-options.png) ![CHAT EXTRAS](docs/twitch-options-extras.png)
+
 Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%LOCALAPPDATA%\ZALiA\twitch_config.txt`.
 
 | Row | What it does | Key |
 |---|---|---|
+| TWITCH REWARDS | master switch for chat commands (and an outside bot's redeems); connecting chat turns it on | |
+| TWITCH IRC | connects to chat; off ends everything chat started | |
 | CHAT JOKES | NORMAL / CLEAN / DIRTY town text | `jokes=0/1/2` |
 | INFINITE LIVES, XMAS MODE | the same switches as on the CHAT EXTRAS page, up front | |
 | HELPERS ONLY | chat can only help: heals, lives, good spells, presents, music. Everything nasty is refused and costs nothing (off by default) | `help_only=1/0` |
+| COMMAND COOLDOWN | shared cooldown for all of chat, 0 to 60 s (default 10) | |
+| EFFECT LENGTH | how long timed effects last, 5 to 60 s (default 5) | |
 | CHECKPOINTS | rolling save copies | `autosave=1/0` |
 | POINTS ECONOMY | viewers pay points for commands (on by default) | `points=1/0` |
 | ROCKET LEAGUE | quick-chat plates and verbs | `rl=1/0` |
@@ -161,6 +167,8 @@ Press **O** in game and pick **TWITCH OPTIONS**. Everything here is saved to `%L
 | MK2 SPLASH | arcade FLAWLESS / FATALITY animation on a hitless boss | `splash=1/0` |
 | ZELDA 1 JINGLE | Zelda 1 treasure fanfare on main items | `loz_jingle=1/0` |
 | BIG TIMER | larger run timer in the top bar | `bigtimer=1/0` |
+| COMMANDS | a short list of chat verbs to read | |
+| OPEN SETUP PAGE | opens the Twitch setup page in your browser | |
 | COMPANION PAGES | opens the jukebox, tracker and Twitch setup pages | |
 
 The MK2 FLAWLESS / FATALITY lines and the easter eggs always show, whatever the toast settings.
@@ -173,7 +181,7 @@ A few more keys have no menu row and live only in `twitch_config.txt` (one per l
 | `first_use_hint=1/0` | 0 | the first time a verb lands in a session, its `!help` line is toasted so you know what just hit you |
 | `oneup_nudge=` | 0 | minutes on your last life before a toast reminds chat that `!1up` exists; 0 turns it off |
 | `swarm_cap=` | 14 | live enemies on screen at which `!swarm` is refused (mods skip cooldowns, so this is the real limit) |
-| `toasty_1in=` | 10 | the MK2 Toasty pops 1 time in N after a flawless finisher; 0 = never (an old `toasty=0` line also turns it off) |
+| `toasty_1in=` | 10 | the MK2 Toasty pops on 1 downthrust kill in N; 0 = never (an old `toasty=0` line also turns it off) |
 | `announcer=1/0` | 1 | the MK2 announcer: FIGHT! on a boss, FINISH HIM when a hitless boss is on its last bar, EXCELLENT for a clean `!swarm` wipe |
 | `halloween=` | (calendar) | `1` forces Halloween week on (title line, Vampire Killer, purple Link, dimmer dark rooms, `!trickortreat`, free `!haunt`, Castlevania shuffle), `0` forces it off; anything else = Oct 24 to Nov 1 |
 | `babality=` | 15 | percent chance a flawless ends in a Babality when Link is not shrunk; shrunk is always |
@@ -238,7 +246,7 @@ without one it runs for the duration you set. Typos auto-correct where it matter
 | `!root` | no walking, no jumping — swinging still works |
 | `!spawn <enemy> <n>` | drop a named enemy next to you, up to 6. Since 2.1.10 the whole roster: daira, moblin, grunt, goriya, zora, stalfos, stalfoon, bat, atta, myu, bot, aneru, aruroda, bagin, blooby, boon, bubble, capper, deeler, doomknocker, fokka, fokkeru, gellzem, geru, rockgeru, girubokku, guma, ironknuckle, lowder, magnot, mago, mau, megmat, moby, octorok, ra, tektite, wizard, wosu, eyenocc. Add a colour word for the version: `!spawn blue goriya 2` (blue/strong = the hard one, red/orange = the weak one, `v2` = version 2). `!spawn random` rolls enemy and version |
 | `!swarm <n>` | a pack of random enemies around you |
-| `!beef <secs>` | beefed-up mobs: every non-boss enemy on screen (and any new one) gets double HP, double damage and a 1.5x sprite for the effect length. 40 points |
+| `!beef <secs>` | beefed-up mobs: every enemy on screen, bosses included (and any new one), gets double HP, double damage and a 1.5x sprite for the effect length. 40 points |
 | `!slimed <rank> <secs>` | slime rain (asm0deus's idea, 10-24): Bots drop from the top of the screen for `<secs>` seconds, rank 1-3 sets how fast (bare `!slimed` = rank 1 for the effect length). Respects the SWARM CAP |
 | `!rust` | your sword hits two attack levels lower for the effect length (the HUD level does not change) |
 | `!adhd <secs>` | can't stop moving: Link keeps walking the last direction you walked whenever you let go |
@@ -254,7 +262,7 @@ without one it runs for the duration you set. Typos auto-correct where it matter
 | `!challenge` | inside a palace only: screen stays flipped until you leave, life capped at 4 hearts, no helpful commands. A death does not end it; leaving the palace or a game over does |
 | `!crush` | drops a palace block from above you. Falling blocks kill whatever they land on now, you included |
 | `!prison` `!jail` | the room's exits lock: 3 waves of 3 random enemies, harder each wave (last wave fast music). Clear them to walk free. Not in boss rooms; dying or falling down a pit ends it. One per 10 minutes for the whole chat. 50 points |
-| `!ambush [1-6] [secs]` `!hunt` | overworld only: big encounter blobs appear around you and hunt you (default 3 for 20 s, max 60 s); touching one starts the fight. Add `weak` for small ones. 25 points |
+| `!ambush [1-6] [secs]` `!hunt` | overworld only: big encounter blobs appear around you and hunt you (default 3 for 20 s, max 60 s); touching one starts the fight. Add `weak` for small ones. Drops a 3-boulder wall in front of you too. 35 points |
 | `!boulder [1-5]` `!rocks` | overworld only: a wall of boulders right in front of you (default 3). The hammer breaks them; they all vanish when you leave the overworld. Without the hammer it only drops if you can still walk out. 20 points |
 | `!flute` `!warp` | warps you to a random town you have already been in (either continent). Typed off the overworld, it waits until you are back on the map. One per 10 minutes for the whole chat. 40 points |
 
@@ -267,7 +275,7 @@ without one it runs for the duration you set. Typos auto-correct where it matter
 | `!ghost <secs>` | every non-boss enemy on screen turns nearly invisible |
 | `!flashbang` `!flash` | one white flash, plus the smite hit on every non-boss enemy on screen |
 | `!flip` | mirrors the screen |
-| `!dark` | kills the lights — you will need the candle (it actually works now) |
+| `!dark` | darkens the room (rooms with a dark version only; elsewhere it waits for the next one). The candle does not help |
 | `!ice` | the floor is ice; momentum is a lifestyle |
 | `!moon` | quarter gravity. big floaty jumps |
 | `!disco` | colour-cycling overlay |
@@ -277,17 +285,25 @@ without one it runs for the duration you set. Typos auto-correct where it matter
 | `!shake` | screen shake |
 | `!spell <name>` | cast a named spell (`!fire` `!thunder` `!enigma` work too) |
 | `!music` | reshuffle the soundtrack mid-run |
-| `!np` `!nowplaying` `!track` | shows the current track's name (it also pops up on every new track). `!song` was dropped in 2.1.10: Streamlabs song requests own that word on Lane's channel |
+| `!song` `!np` `!nowplaying` `!track` | shows the current track's name (it also pops up on every new track). With prices on, `!song` costs 10 points; the others are free |
 | `!meth` | moon + jump + speed at once |
 | `!quantumentangle` | something small and random happens. or doesn't |
-| `!help` `!cmds` | a one-screen card of all of this on stream. `!help hurt`, `chaos`, `mobs`, `fun`, `rl` or `mods` shows one page with what each verb does |
+| `!help` `!cmds` | `!help <verb>` or `!help hurt` (`chaos`, `mobs`, `fun`, `rl`, `mods`) answers; plain `!help` draws the full card only with HELP CARD on |
 | `!niceshot` `!whatasave` `!calculated` `!savage` `!closeone` `!okay` `!faking` `!gg` `!ez` `!wow` `!noproblem` `!thanks` `!mybad` `!sorry` `!omg` `!holycow` `!sick` `!needboost` `!igotit` `!taketheshot` `!thisisrl` | Rocket League quick-chat plates, free. Three of the same inside six seconds: chat disabled for 4 seconds |
 | `!points` | your balance, when the points economy is on (see below) |
-| `!top` | the three richest chatters, when the points economy is on |
+| `!top` | the two richest chatters, when the points economy is on |
 | `!kills` `!blame` | who has killed the runner most |
 | `!vote <x> <y> [secs]` | chat picks between two effects (`!vote dark flip 30`). Type `x` or `y`, or `1` / `2`, to vote; one ballot each, last one counts; the winner fires when the clock runs out, a tie fires both. Free to start, free to vote, and the winner is free |
 | `!suggest <idea>` | your idea goes in a file gainey reads |
 | typos | a near-miss command (like `!stasus` or `!refil`) gets a "did you mean ?stasis" toast; pure nonsense stays silent |
+| `!reshuffle` | re-rolls the enemy randomizer mid-run (rando saves) |
+| `!taunt` `!heylisten` | Shao Kahn taunts, or Navi speaks |
+| `!present [coal]` `!sleigh` | Christmas only: a present drops, or Santa's sleigh flies over and drops one |
+| `!toasty` | the Toasty head pops out |
+| `!fatality` `!friendship` `!flawless` `!finisher` `!babality` | MK2 splash |
+| `!say <text>` | read out by the Windows voice, when TTS is on |
+| `!version` | which build is running |
+| `!donothing` `!rip` `!blip` `!coincidence` `!getfed` | just toasts |
 
 ### Mods and the broadcaster
 
@@ -295,6 +311,7 @@ without one it runs for the duration you set. Typos auto-correct where it matter
 |---|---|
 | `!ignore <name>` `!mute <name>` | mutes that chatter for the whole system: no commands, no votes, no points, no joke pools. Survives a restart (`ignored.txt` in `%LOCALAPPDATA%\ZALiA\`) |
 | `!unignore <name>` `!unmute <name>` | lets them play again |
+| `!shutup` `!ttsstop` | stops the `!say` voice |
 
 Mods and the broadcaster also skip both cooldowns while MODS SKIP COOLDOWN is on. The
 broadcaster can never be ignored.

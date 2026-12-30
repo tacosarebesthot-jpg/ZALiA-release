@@ -33,17 +33,18 @@ never to the game folder, so you can move or replace the game without losing a f
 
 ## Controls
 
-Keyboard and gamepad are both supported. Everything below can be rebound in
-**OPTIONS → CONTROLS**, and gamepads get a calibration wizard.
+Keyboard and gamepad are both supported. Everything below can be rebound under
+**OPTIONS → EDIT CONTROLS** (press **O** for options), and gamepads get a calibration wizard.
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
-| Move / climb / enter | Arrow keys | D-pad or stick |
-| Attack | X | X |
-| Jump | Z | A |
-| Cast selected spell | C | B |
+| Move / climb / enter | W A S D or arrows | D-pad or stick |
+| Attack | Ctrl | X |
+| Jump | Space | A |
+| Cast selected spell | T | Select / Back |
+| Next / previous spell | Q / E | RB / LB |
 | Pause / inventory | Enter | Start |
-| Select spell | Shift | Select |
+| Tracker window | Insert | |
 
 **Down + Attack** while airborne is the **downward stab**. **Up + Attack** is the
 **upward stab**. Both are techniques you learn, not items you find — and both are
@@ -58,8 +59,8 @@ sand may drop you into a side-view encounter. Roads are safe.
 
 **Side view.** Towns, caves, palaces and encounters. This is where you fight.
 
-**LIFE** and **MAGIC** meters sit at the top left. Below them, your levels:
-**ATTACK**, **MAGIC**, **LIFE**. Collect enough experience and you choose which to
+**MAGIC** and **LIFE** meters sit side by side in the bar along the top. To their
+right are your levels, **ATTACK**, **MAGIC**, **LIFE**, with your experience under them. Collect enough experience and you choose which to
 raise. Choose carefully — the cost of the next level rises with every point spent.
 
 ---
@@ -94,7 +95,7 @@ something for the town first.
 | **SPELL** | reveals what is hidden |
 | **THUNDER** | strikes every enemy on screen |
 
-Press **Select** to change the active spell, **B** or **C** to cast.
+Pick a spell with **Q / E** (**LB / RB**), cast it with **T** (**Select**).
 
 ### PROTECT and the RING stack
 
@@ -238,11 +239,13 @@ you always know which place you are standing in.
 
 The game runs a small server on `127.0.0.1:8777` and serves three pages of its own.
 It is **loopback only** — not reachable from your network, and nothing leaves your
-machine. Open them from **OPTIONS → COMPANION PAGES**.
+machine. Open them from **OPTIONS → TWITCH OPTIONS → COMPANION PAGES**.
 
 **Tracker** — every item, spell, container, key and crystal you hold, plus your
 hints, live. Five themes. Built to be read at a glance across a room, so it works
 as an OBS Browser Source at about 460 px wide. Add `?obs=1` to drop the background.
+For a stream layout, `/tracker?strips=1` (or `?strips=2`) draws see-through strips;
+use a 1920 x 1080 Browser Source.
 
 **Jukebox** — every track in the game, playable on demand. Play in order, shuffle,
 or repeat one. There are **five playlists**; press **DELETE** in game to cycle
@@ -294,10 +297,10 @@ Viewers who type something and see it happen four frames later stay.
 
 **Help you**
 
-`!heal` restore life · `!mp` restore magic · `!1up` an extra life ·
+`!heal` restore life · `!mp` restore magic · `!fairy` both · `!1up` an extra life ·
 `!invuln` brief invulnerability · `!protect` `!shield` `!reflect` grant a spell
-effect · `!fairy` `!cucco` `!arise` summon help · `!freeze` freeze every
-non-boss enemy on screen · `!smite` kill every non-boss enemy on screen
+effect · `!freeze` freeze every non-boss enemy on screen · `!smite` kill every
+non-boss enemy on screen
 
 **Hurt you**
 
@@ -310,20 +313,19 @@ enemies around you
 
 `!confuse` swaps left and right · `!flip` mirrors the screen · `!dark` kills the
 lights · `!disco` colour-cycling overlay · `!party` disco and flip together ·
-`!shrink` `!grow` resize Link · `!speed` make him too fast to control ·
+`!cucco` `!arise` turn Link into a chicken · `!shrink` `!grow` resize Link ·
+`!speed` make him too fast to control ·
 `!flame` `!heckler` spawns a jumping flame tagged with the viewer's name ·
 `!music` reshuffle the soundtrack mid-run · `!np` what is playing · `!stasis`
 freeze Link in place · `!disorient` confuse, plus up and down · `!tax` `!dmgup`
-`!attrition` `!challenge` `!meth` and more — `!help` in chat shows the full card,
-and [TWITCH_SETUP.md](TWITCH_SETUP.md) lists every command.
+`!attrition` `!challenge` `!meth` and more — [COMMANDS.md](COMMANDS.md) lists every command.
 
 ### VS CHAT mode
 
 Turn this on and it stops being a favour economy. **Chat's goal is to kill you.**
 
-Every helpful command is blocked — no healing, no magic, no extra lives, no
-shields, no invulnerability, no summons. Anyone who tries gets told it was blocked.
-Only the things that hurt you still work.
+Healing, magic, extra lives, shields, invulnerability and presents are blocked, and
+anyone who tries is told so. `!freeze`, `!smite` and `!speed` still work.
 
 The game keeps score. Every death is a point **to chat**, shown on the stream
 tracker as their running total. It does not reset when you do.
@@ -331,17 +333,42 @@ tracker as their running total. It does not reset when you do.
 It is deliberately a *block* list rather than an allow list, so any hostile
 command added later works in VS mode the day it ships.
 
+### What the game remembers
+
+![Graveyard](docs/graveyard.png) ![Nemesis and room grave](docs/room-grave-nemesis.png)
+
+- **Graveyard:** the game over screen raises one cross per death, and a statue per hundred.
+- **Room graves:** a cross stands where Link died, with the count, for the whole save file.
+- **Nemesis:** an enemy type that kills Link 3 times gets a name, more health and harder hits. Beat it for bonus XP.
+- **Chat mood:** a face in the bottom left. Nice chat sometimes drops magic or a fairy; mean chat sends an enemy.
+- **Run card:** two panels after the ending, your numbers and then your chat's.
+
+All five are on CHAT EXTRAS. **HELPERS ONLY** (TWITCH OPTIONS) lets chat only help.
+`!say` (TTS, off by default) reads chat aloud.
+
 ---
 
 ## Options
 
+![Death counter in the top bar](docs/death-counter.png)
+
 **DISPLAY** — smooth, sharp, pixel-perfect, crisp-fill, CRT, or scanlines.
 Fullscreen and window scale.
 
-**AUDIO** — separate music and sound volume, and several music sets including a
-mix of NES arrangements. Set music to RANDOM for a different soundtrack each time.
+**SOUND / MUSIC / AUDIO SET** — separate sound and music volume, and several music sets
+including a mix of NES arrangements. Set the audio set to RANDOM for a different
+soundtrack each time.
 
-**CONTROLS** — rebind everything. Calibrate a gamepad.
+**EDIT CONTROLS** — rebind everything. Calibrate a gamepad.
+
+**PLAYER SKIN** — cosmetic only.
+
+**RANDO OPTIONS** — randomizer settings: item marks, hints, enemy and graphics shuffles.
+
+**TWITCH OPTIONS** — everything chat, plus the companion pages.
+
+**OTHER** — HUD, quest timer, death counter and its skull reactions, room name, reset
+all settings, and more.
 
 ---
 

@@ -11,11 +11,12 @@ upstream is his, and only what is genuinely new here is claimed below.
 
 | | Upstream (HoverBat) | This port | New |
 |---|---|---|---|
-| Scripts | 1,901 | 2,025 | **124** |
-| Objects | 313 | 317 | **4** |
-| Sounds | 498 | 592 | **94** |
+| Scripts | 1,901 | 2,030 | **132** |
+| Objects | 313 | 318 | **5** |
+| Sounds | 498 | 894 | **396** |
 
-**Nothing was removed.** All 1,901 of his scripts are still here.
+**Only old copies were removed.** Three of his `_Old1` scripts (old versions of the Ache,
+Bot and Elevator updates) are gone; the other 1,898 are still here.
 
 ---
 
@@ -40,7 +41,7 @@ If you enjoy ZALiA, that is HoverBat's game you are enjoying.
 `obj_twitch_irc`, `obj_twitch_fairy`, `OptionsMenu_Twitch_*`
 
 Over a hundred chat commands, plus **VS CHAT mode** where chat's goal is to kill the
-runner and every helpful command is blocked, with a death scoreboard.
+runner and healing, lives and shields are blocked, with a death scoreboard.
 See **[TWITCH_SETUP.md](TWITCH_SETUP.md)**.
 
 ### The web companion server
@@ -75,7 +76,7 @@ Display filters (smooth / sharp / pixel-perfect / crisp-fill / CRT / scanlines),
 fullscreen and window scale, colour options, and the menus behind them.
 
 ### Music
-**94 new sound assets** — an NES-mix soundtrack, a RANDOM mode that scores every
+**Hundreds of new sounds** — an NES-mix soundtrack, a RANDOM mode that scores every
 run differently, and a **TUNNELS** zone split out so the fast-travel basements no
 longer share the town theme. Imported loops are cut on the measured loop point of
 the recording, so they repeat without a seam.
@@ -101,12 +102,28 @@ that walk every room in the game looking for crashes.
 lightning. `mob_teleport_ground_y` — the fix for a mid-air teleport that could make
 a run unwinnable. `walktune_panel` / `walktune_save`, `Overworld_refresh_edge`.
 
+### Deaths that stick
+`twitch_runlife`, `obj_tw_grave`
+
+A graveyard on the game over screen (one cross per death, a statue per hundred), a
+cross in every room where Link has died, a nemesis enemy that gets a name after
+killing him three times, a chat mood face, and two summary panels after the ending.
+A skull death counter for the top bar (OTHER > DEATH COUNTER).
+
+### Running a stream
+`tts`, the points economy, `!vote`, `!bet`, `!bounty`, HELPERS ONLY, chat text to
+speech (`!say`), and see-through tracker strips for stream layouts (`?strips=2`).
+
+### Seasons and extras
+Christmas (snow, Santa's sleigh, presents), Halloween week, Mortal Kombat II splashes
+and Toasty, Rocket League quick chat, Navi, song skip with the jukebox off.
+
 ---
 
 ## The port itself
 
 Most of the effort, and the least visible. GameMaker removed a large part of the
-1.4 API, so a chunk of those 124 scripts are **reimplementations of functions that
+1.4 API, so a chunk of those new scripts are **reimplementations of functions that
 no longer exist**:
 
 `tile_add`, `tile_delete`, `tile_layer_*`, `tile_get_*`, `tile_set_*`,

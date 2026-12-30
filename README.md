@@ -53,6 +53,12 @@ in-game hints) is **HoverBat's**, and so is everything else in the game itself. 
 | **Display options** | smooth / sharp / pixel-perfect / crisp-fill / CRT / scanlines, fullscreen, window scale |
 | **Controllers** | full gamepad support, calibration wizard, rebindable controls |
 | **Quality of life** | low-HP beep, death counter, hint-NPC map markers, boulder compass labels |
+| **Graveyard and grudges** | the game over screen counts your deaths as crosses, a cross stands in each room where Link died, and an enemy that keeps killing him gets a name and hits harder |
+| **Chat mood and run card** | a face shows whether chat is being nice or mean; after the ending, two panels sum up your run and your chat |
+| **Chat voice** | `!say` has the Windows voice read chat out (off by default) |
+| **Helpers only** | one switch and chat can only help |
+| **Stream strips** | see-through 1920 x 1080 tracker overlay (`/tracker?strips=1` or `?strips=2`) |
+| **Small touches** | skip to another song from the same area (Page Up / Down), Navi flies past while she talks |
 
 ---
 
@@ -64,6 +70,12 @@ in-game hints) is **HoverBat's**, and so is everything else in the game itself. 
 | A town in Western Hyrule | The Great Palace |
 | ![Palace](docs/palace.png) | ![Randomizer settings](docs/rando-settings.png) |
 | A palace with randomized dungeon tilesets (HoverBat's randomizer) | Per-seed randomizer settings, shown at file select |
+| ![Graveyard](docs/graveyard.png) | ![Nemesis](docs/room-grave-nemesis.png) |
+| Game over: one cross per death, a statue per hundred | A room grave, and a Moblin that earned a name |
+| ![Run card](docs/run-card.png) | ![Chat mood](docs/chat-mood.png) |
+| After the ending: what chat did to you | Chat mood, bottom left, and its reward |
+| ![Stream strips](docs/strips.png) | ![Twitch options](docs/twitch-options.png) |
+| Tracker strips over the game (`?strips=2`) | TWITCH OPTIONS with HELPERS ONLY |
 
 ---
 
@@ -80,6 +92,7 @@ Open them from **OPTIONS → TWITCH OPTIONS → COMPANION PAGES**, or point a br
 | Tracker | `http://127.0.0.1:8777/tracker` |
 | Jukebox | `http://127.0.0.1:8777/jukebox` |
 | Twitch setup | `http://127.0.0.1:8777/twitch` |
+| Stream overlay strips | `http://127.0.0.1:8777/tracker?strips=1` (`?strips=2` for the new icons and animations), Browser Source at 1920 x 1080 |
 
 ### Using the tracker in OBS
 
