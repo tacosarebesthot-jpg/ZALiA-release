@@ -7,7 +7,7 @@ function PaletteEditor_Step_1() {
 	// immediately after ctrl+P stopped working. Also forces the overlay OFF rather
 	// than merely refusing to toggle it -- otherwise an overlay left on during a dev
 	// session stays burned on screen with its only off-switch now unreachable.
-	var _PAL_DEV = dev_avail();
+	var _PAL_DEV = dev_hotkeys_avail(); /* P and CTRL+SHIFT+P: not on the tester tier */
 	if (!_PAL_DEV) PalView_enabled = false;
 
 	if (state==state_EDIT1A

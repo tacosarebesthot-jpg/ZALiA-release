@@ -116,7 +116,9 @@ function konami_check() {
 	// The buffer is therefore trimmed to the LONGEST target, and each target is tested
 	// against the buffer's TAIL rather than the whole thing.
 	var _k_target = global.konami_target;
-	var _d_target = variable_global_exists("devcode_target") ? global.devcode_target : [];
+	/* The dev code only counts where dev_unlock.txt exists. Without the file it does nothing. */
+	dev_avail(); /* reads the file once */
+	var _d_target = (global.dev_unlock_file && variable_global_exists("devcode_target")) ? global.devcode_target : [];
 	var _klen     = array_length(_k_target);
 	var _dlen     = array_length(_d_target);
 	var _maxlen   = max(_klen, _dlen);

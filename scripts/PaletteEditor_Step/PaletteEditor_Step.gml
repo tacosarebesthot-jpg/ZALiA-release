@@ -40,7 +40,7 @@ function PaletteEditor_Step() {
 	// Gates OPENING only. Once the editor is open every other key here still works,
 	// including cancel -- otherwise revoking dev access mid-session would trap someone
 	// inside the very tool this is meant to keep them out of.
-	var _EDIT_ALLOWED = dev_avail();
+	var _EDIT_ALLOWED = dev_hotkeys_avail(); /* keyboard shortcut: not on the tester tier */
 
 	// 10-24 VOD 2:29:08 (Lane, on a PS4 pad, mid-palace): "What did I push? ... It's a palette."
 	// The trigger+bumper+Y chords opened the editor on the dev-unlocked playtest build the moment

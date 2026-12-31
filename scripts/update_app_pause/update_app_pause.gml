@@ -48,7 +48,8 @@ function update_app_pause() {
 	    &&  GP_Shoulder2L_held      // TL held
 	    &&  GP_Shoulder2R_held      // TR held
 	    &&  GP_Shoulder1R_held      // BR held
-	    &&  GP_Shoulder1L_pressed ) // BL pressed
+	    &&  GP_Shoulder1L_pressed   // BL pressed
+	    &&  dev_hotkeys_avail() )   /* developer pause: not for players */
 	    {
 	        g.app_paused = true;
 	    }

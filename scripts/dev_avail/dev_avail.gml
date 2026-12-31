@@ -40,6 +40,7 @@ function dev_avail() {
     }
     if (!variable_global_exists("dev_unlock_tester")) global.dev_unlock_tester = false;
     if (!variable_global_exists("dev_code_unlocked")) global.dev_code_unlocked = false;
+    if (!variable_global_exists("dev_unlock_file")) global.dev_unlock_file = false; /* dev_unlock.txt found */
 
     if (!variable_global_exists("dev_unlock_checked"))
     {
@@ -50,6 +51,7 @@ function dev_avail() {
         if (file_exists(working_directory + "dev_unlock.txt"))
         {
             global.dev_unlocked = true;
+            global.dev_unlock_file = true;
             // TESTER tier: the -Tester playtest package writes a dev_unlock.txt whose
             // text says "playtest" (stage_release.ps1 -- that word is load-bearing).
             // Testers keep the menus, warping, item granting and keys 3/4, but NOT the
