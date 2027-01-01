@@ -71,6 +71,7 @@ function OptionsMenu_Twitch_update() {
 	    {
 	        if (!variable_global_exists("tw_enabled")) global.tw_enabled = false;
 	        global.tw_enabled = !global.tw_enabled;
+	        tw_chat_switch_save(global.tw_enabled); // remembered over reconnect and restart
 	        // OFF is the panic button: a 60 s !deny all / !dark / !dmgup must not keep running
 	        // after the streamer kills chat (twitch_tick keeps draining timers regardless).
 	        if (!global.tw_enabled) tw_effects_clear_all(false);

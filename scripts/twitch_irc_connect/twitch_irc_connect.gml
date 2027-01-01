@@ -130,7 +130,7 @@ function twitch_irc_login() {
 
 	// Master gate ON so accepted chat verbs actually fire through twitch_apply()
 	// (the IRC path needs the shared master gate up; confirmed again on welcome 001).
-	global.tw_enabled = true;
+	global.tw_enabled = tw_chat_on_at_connect(); /* the player's own OFF stays */
 
 	// IRC login handshake: capabilities, password (OAuth), nick, then join the channel.
 	// twitch.tv/tags prefixes every PRIVMSG with "@badges=...;mod=1;..." so the handler can

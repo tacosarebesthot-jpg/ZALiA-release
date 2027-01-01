@@ -74,7 +74,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 	    if (_v == "spell" || _v == "magic")
 	    {
 	        var _ga = string_lower(tw_trim(string(_arg)));
-	        if (_ga == "life" || _ga == "protect" || _ga == "shield" || _ga == "reflect" || _ga == "jump" || _ga == "fairy" || _ga == "fary") _gate_v = _ga;
+	        if (tw_spell_bit(_ga) & (SPL_PRTC | SPL_JUMP | SPL_LIFE | SPL_FARY | SPL_RFLC | SPL_CUCO)) _gate_v = "heal"; // every spelling of a helping spell
 	    }
 	    switch (_gate_v)
 	    {
@@ -1907,7 +1907,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					break;
 				}
 				global.tw_tot_last[$ _tk] = current_time;
-				if (irandom(1) == 0)
+				if (irandom(1) == 0 && !_no_reprieve) // VS CHAT / NO MERCY: the trick only
 				{
 					adjust_stat(9999, 9999);
 					global.tw_toast       = _who_s + " -> " + tw_pick_main(["TREAT! full hearts and magic", "TREAT! all full. no rocks."]);

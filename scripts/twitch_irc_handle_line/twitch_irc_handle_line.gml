@@ -89,7 +89,7 @@ function twitch_irc_handle_line(_line) {
 		// each frame in twitch_irc_step(); the Surface_Draw_GUI_End status block
 		// hides "connected" once this reaches <= 0.
 		global.tw_irc_status_timer = 240;
-		global.tw_enabled    = true;
+		global.tw_enabled    = tw_chat_on_at_connect(); /* the player's own OFF stays */
 		if (variable_global_exists("tw_irc_reconnect_n") && global.tw_irc_reconnect_n > 0)
 		{
 			global.tw_toast       = "CHAT LINK BACK";
