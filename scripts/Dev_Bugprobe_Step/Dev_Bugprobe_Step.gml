@@ -1863,6 +1863,7 @@ function Dev_TwSelftest_Step() {
 		else if (global.tw_selftest_mode == "soak")  { global.tws_es = 0; global.tws_et = 0; tws_go("soak"); } /* 12-25 */
 		else if (global.tw_selftest_mode == "life")  { global.tws_es = 0; global.tws_et = 0; tws_go("life"); } /* 12-25 */
 		else if (global.tw_selftest_mode == "push")  { global.tws_es = 0; global.tws_et = 0; tws_go("push"); }
+		else if (global.tw_selftest_mode == "rooms") { global.tws_es = 0; global.tws_et = 0; tws_go("rooms"); }
 		else if (global.tw_selftest_mode == "edge")  { global.tws_es = 0; global.tws_et = 0; tws_go("edge"); }
 		else if (global.tw_selftest_mode == "edge2") tws_go("edge2");
 		else if (global.tw_selftest_mode == "show")  { global.tws_show_stage = 0; tws_go("show"); } // 12-16: watch the MK round
@@ -1966,6 +1967,10 @@ function Dev_TwSelftest_Step() {
 
 	case "soak":
 		tws_soak_step(); /* 12-25: random chat on top of itself, with real deaths */
+		break;
+
+	case "rooms":
+		tws_rooms_step();
 		break;
 
 	case "push":
@@ -5223,4 +5228,115 @@ function tws_music_jukebox_step() {
 		for (var _j = 0; _j < _i; _j++) if (global.tws_music_jbl[_i] == global.tws_music_jbl[_j]) { _dupe++; break; }
 	if (tws_music_on()) tws_feat("jukebox shuffle: " + string(array_length(global.tws_music_jbl)) + " tracks in a row, none twice", _dupe == 0, global.tws_music_jb);
 	tws_finish("music");
+}
+
+/* "rooms" mode: real room changes with the track logged, town and house / overworld / side view / palace / boss room, then
+   the same town and overworld with Christmas forced on, the boss set pick, and two pictures of the MUSIC ORDER row. */
+function tws_rooms_route() {
+	return ["_TownA_01", "_TownA_41", "_TownA_01", "OW", "OW>_WestA", "OW", "OW>_PalcA", "_PalcA_0D", "OW",
+	        "xmas", "OW>_TownA", "_TownA_41", "OW", "OW>_TownA"];
+}
+
+/// from the overworld: stand on the first map entrance that leads into a room of this kind, as walking onto it does
+function tws_rooms_enter(_prefix) {
+	if (room != rmC_Overworld_A) return false;
+	with (global.OVERWORLD)
+	{
+		var _k = ds_map_find_first(dm);
+		while (!is_undefined(_k))
+		{
+			var _p = string_pos(STR_Exit, _k), _v = dm[? _k];
+			if (_p > 3 && _p + string_length(STR_Exit) - 1 == string_length(_k) && is_string(_v) && string_pos(_prefix, _v) == 1)
+			{
+				exit_owrc = str_hex(string_copy(_k, 1, _p - 3));
+				pc_dir    = str_hex(string_copy(_k, _p - 2, 2));
+				enc_reen  = undefined;
+				tws_log("   [rooms] map entrance " + _k + " -> " + _v);
+				return true;
+			}
+			_k = ds_map_find_next(dm, _k);
+		}
+	}
+	return false;
+}
+
+function tws_rooms_menu() {
+	with (global.OPTIONS_MENU)
+	{
+		anim_frame = 0; MainOption = 0; draw_rows_count = 0;
+		gui_state_backup = g.gui_state; g.gui_state = g.gui_state_OPTIONS;
+		menu_state = menu_state_MAIN; InputConfigState = InputConfigState_MAIN; InputConfigOption = InputConfigOption_RIGHT;
+		timer = 0; sub_state = sub_state_OPENING1;
+	}
+}
+
+function tws_rooms_step() {
+	var _t = ++global.tws_et;
+	var _r = tws_rooms_route();
+	if (global.tws_es == 0)
+	{
+		if (!tws_live() || _t < 30) { if (_t > 900) { tws_log("FAIL  [rooms]  no live screen at the start"); tws_finish("rooms"); } exit; }
+		global.tws_zone_label = "rooms";
+		global.tw_xmas_force = 0;
+		global.tw_xmas_music = true;
+		tws_feat("MUSIC ORDER is FRESH after loading the seeded prefs", tws_music_on(), "setting " + string(global.music_order_fresh) + ", prefs line now " + string(tws_pref_flag("_MusicOrder_Fresh")) + ", audio set " + string(Audio.audio_set));
+		global.tws_ri = 0; global.tws_rsent = false;
+		tws_stage(1);
+		exit;
+	}
+	if (global.tws_es == 1)
+	{
+		if (global.tws_ri >= array_length(_r)) { tws_stage(2); exit; }
+		var _goto = _r[global.tws_ri];
+		if (_goto == "xmas") { global.tw_xmas_force = 1; tws_log("---- rooms: Christmas forced on"); global.tws_ri++; exit; }
+		if (!global.tws_rsent)
+		{
+			var _sent = (string_pos("OW>", _goto) == 1) ? tws_rooms_enter(string_delete(_goto, 1, 3)) : tws_warp(_goto);
+			if (!_sent) { tws_log("FAIL  [rooms]  no room " + _goto); global.tws_ri++; exit; }
+			global.tws_rsent = true; global.tws_et = 0;
+			exit;
+		}
+		if (_t < 90) exit;
+		var _there = (_goto == "OW") ? (room == rmC_Overworld_A)   /* g.rm_name keeps the last room's name on the map */
+		           : (room != rmC_Overworld_A && ((string_pos("OW>", _goto) == 1) ? string_pos(string_delete(_goto, 1, 3), g.rm_name) == 1 : g.rm_name == _goto));
+		var _s = Audio.mus_rm_body;
+		var _ok = _there && !is_undefined(_s) && _s && audio_exists(_s);
+		if (!_ok && _t < 900) exit;
+		var _theme = string(Audio.rm_music_theme);
+		var _how = _theme + " -> " + tws_music_name(_s);
+		var _place = (room == rmC_Overworld_A) ? "the overworld" : g.rm_name;
+		if (global.tw_xmas_force == 1)
+		{
+			var _x = ds_list_find_index(global.dl_Xmas_MUSIC, _s) >= 0;
+			tws_feat("XMAS room change " + _goto + " (now " + _place + ")", _ok && _x && ds_map_exists(Audio.dm, "XMAS" + _theme), _how + ", in the Christmas list " + string(_x));
+		}
+		else tws_feat("room change " + _goto + " (now " + _place + ")", _ok, _how);
+		if (_goto == "_PalcA_0D")
+		{
+			var _set = get_audio_set_by_theme(STR_Boss+"01");
+			var _trk = get_audio_theme_track(STR_Boss+"01");
+			tws_feat("boss set pick and boss track pick", !is_undefined(_set) && _trk && audio_exists(_trk), "set " + string(_set) + ", track " + tws_music_name(_trk));
+		}
+		global.tws_ri++; global.tws_rsent = false;
+		exit;
+	}
+	if (global.tws_es == 2)
+	{
+		global.tw_xmas_force = 0;
+		if (!tws_warp("_TownA_01")) { tws_finish("rooms"); exit; }
+		tws_stage(3);
+		exit;
+	}
+	if (global.tws_es == 3)
+	{
+		if (_t < 120 || !tws_live()) { if (_t > 900) { tws_log("FAIL  [rooms]  no live screen for the menu picture"); tws_finish("rooms"); } exit; }
+		tws_rooms_menu();
+		tws_stage(4);
+		exit;
+	}
+	var _om = global.OPTIONS_MENU;
+	if (_t == 80) with (_om) { Other_state = Other_state_MAIN; menu_state = menu_state_OTHER; Other_cursor = Other_MUSIC_ORDER; timer = 0; }
+	if (_t == 120) { tws_shot("musicorder_fresh"); global.music_order_fresh = false; }
+	if (_t == 140) { tws_shot("musicorder_same"); global.music_order_fresh = true; }
+	if (_t == 150) tws_finish("rooms");
 }
