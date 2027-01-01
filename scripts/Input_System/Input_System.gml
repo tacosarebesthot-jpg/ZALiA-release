@@ -1,9 +1,10 @@
 /// @description  Input_System()
-function Input_System() {
+function Input_System(_fake = undefined) { // _fake: the self-test's event
 
 
-	var _TYPE = async_load[?"event_type"];
-	var _SLOT = async_load[?"pad_index"];
+	var _al = is_undefined(_fake) ? async_load : _fake;
+	var _TYPE = _al[?"event_type"];
+	var _SLOT = _al[?"pad_index"];
 	if(!is_undefined(_TYPE) 
 	&& !is_undefined(_SLOT) )
 	{

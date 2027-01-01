@@ -2,7 +2,12 @@
 // Runs inside "full" (all groups but "quit") between the feature checks and the zones.
 // Alone: flag text "fix" (all but quit) or "fix_spawn", "fix_sweep", "fix_menu", "fix_chat",
 // "fix_halloween", "fix_pad", "fix_nm", "fix_quit".
+function tws_hook(_n) {
+	return variable_global_exists(_n) && variable_global_get(_n);
+}
+
 function tws_fixsmall() {
+	global.tws_esc = false; global.tws_combo = false; // one frame each, see tws_hook
 	var _m = global.tw_selftest_mode;
 	if (!variable_global_exists("tws_fx"))
 	{
@@ -242,16 +247,12 @@ function tws_fx_sweep(_s) {
 }
 
 // ---- 5: Esc, then NO, from talk, pause and level-up --------------------------------------------
-function tws_fx_key(_k, _t, _at) {
-	if (_t == _at)     keyboard_key_press(_k);
-	if (_t == _at + 3) keyboard_key_release(_k);
-}
 
 function tws_fx_menu(_s) {
 	static _kinds = ["talk", "pause", "levelup"];
 	if (_s.step < 2)
 	{
-		if (!tws_fx_room(_s, "_TownA_6A")) return false;
+		if (!tws_fx_room(_s, "_TownA_01")) return false;
 		tws_log("---- fix 5: quit menu, then NO");
 		_s.k = 0; global.tws_death_stage = 9; // harness hands off the level-up menu
 		_s.xp = f.xp;
@@ -267,7 +268,7 @@ function tws_fx_menu(_s) {
 			if (_kind == "talk")
 			{
 				var _npc = noone;
-				with (all) { if (_npc == noone && is_ancestor(object_index, NPC) && variable_instance_exists(id, "talked_to_count")) _npc = id; }
+				with (NPC) { if (_npc == noone) _npc = id; }
 				if (_npc == noone) { tws_log("FAIL  [fix]  no townsperson in this room"); _s.k++; tws_fx_step(_s, 3); return false; }
 				tws_log("   talking to " + object_get_name(_npc.object_index));
 				with (_npc) NPC_activate_dialogue();
@@ -280,9 +281,8 @@ function tws_fx_menu(_s) {
 	}
 	if (_s.step == 4) // Esc, Esc (= NO)
 	{
-		tws_fx_key(vk_escape, _s.t, 1);
+		if (_s.t == 1 || _s.t == 50) global.tws_esc = true;
 		if (_s.t == 45) { _s.mid = g.gui_state; tws_shot("quit_over_" + _kind); }
-		tws_fx_key(vk_escape, _s.t, 50);
 		if (_s.t == 110)
 		{
 			tws_feat("quit menu over " + _kind + ", NO: back where it was", _s.was != g.gui_state_NONE && _s.mid == g.gui_state_QUIT_APP && g.gui_state == _s.was,
@@ -298,11 +298,10 @@ function tws_fx_menu(_s) {
 		if (_s.t mod 40 == 1)
 		{
 			_s.n++;
-			if (_kind == "talk") keyboard_key_press(Input.Key_attack);
+			if (_kind == "talk") global.tws_attack = true;
 			else global.dev_inject_pause = true;
 		}
-		if (_s.t mod 40 == 5 && _kind == "talk") keyboard_key_release(Input.Key_attack);
-		if (_s.t > 900) { keyboard_key_release(Input.Key_attack); tws_fx_step(_s, 6); }
+		if (_s.t > 900) tws_fx_step(_s, 6);
 		return false;
 	}
 	if (_s.step == 6) // walk and pause again
@@ -320,7 +319,7 @@ function tws_fx_menu(_s) {
 		}
 		return false;
 	}
-	if (_s.step == 7) { tws_warp("_TownA_6A"); tws_fx_step(_s, 8); return false; }
+	if (_s.step == 7) { tws_warp("_TownA_01"); tws_fx_step(_s, 8); return false; }
 	if (_s.t > 60 && tws_live()) tws_fx_step(_s, 3);
 	return false;
 }
@@ -493,12 +492,10 @@ function tws_fx_halloween(_s) {
 
 // ---- 9: controller loss and a second controller -------------------------------------------------
 function tws_fx_pad_event(_type, _slot) {
-	with (Input)
-	{
-		var _map = ds_map_create();
-		_map[? "event_type"] = _type; _map[? "pad_index"] = _slot;
-		event_perform_async(ev_async_system_event, _map);
-	}
+	var _map = ds_map_create();
+	_map[? "event_type"] = _type; _map[? "pad_index"] = _slot;
+	with (Input) Input_System(_map);
+	ds_map_destroy(_map);
 }
 
 function tws_fx_pad(_s) {
@@ -548,9 +545,7 @@ function tws_fx_nm(_s) {
 
 // ---- 10 and "YES unchanged": runs alone, it ends the game --------------------------------------
 function tws_fx_combo(_held) {
-	Input.GP_Other5_held = _held; Input.GP_Other6_held = _held; Input.GP_Magic_held = _held;
-	update_QuitAppMenu();
-	Input.GP_Other5_held = false; Input.GP_Other6_held = false; Input.GP_Magic_held = false;
+	global.tws_combo = _held;
 }
 
 function tws_fx_quit(_s) {
@@ -563,9 +558,8 @@ function tws_fx_quit(_s) {
 	}
 	if (_s.step == 3) // quit menu in play, choose YES -> continue/save screen
 	{
-		tws_fx_key(vk_escape, _s.t, 1);
-		if (_s.t == 45) keyboard_key_press(Input.Key_magic); // cursor NO -> YES
-		if (_s.t == 48) keyboard_key_release(Input.Key_magic);
+		if (_s.t == 1) global.tws_esc = true;
+		if (_s.t == 45) global.tws_magic = true; // cursor NO -> YES
 		if (_s.t == 60) global.dev_inject_pause = true;
 		if (_s.t == 200)
 		{
@@ -584,10 +578,10 @@ function tws_fx_quit(_s) {
 	}
 	if (_s.step == 5)
 	{
-		tws_fx_key(vk_escape, _s.t, 1);
+		if (_s.t == 1) global.tws_esc = true;
 		if (_s.t == 30) { tws_shot("title_press_again"); tws_feat("first Esc on the title screen does not quit", true, "still running, " + room_get_name(room)); }
 		if (_s.t == 260) tws_shot("title_after_3s");
-		tws_fx_key(vk_escape, _s.t, 270); // more than 3 s later: counts as a first press again
+		if (_s.t == 270) global.tws_esc = true; // more than 3 s later: counts as a first press again
 		if (_s.t == 300) { tws_feat("after about 3 s the next Esc is a first press again", true, "still running"); }
 		if (_s.t == 520) { tws_fx_step(_s, 6); }
 		return false;

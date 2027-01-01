@@ -10,7 +10,7 @@ function update_QuitAppMenu() {
 	        will_go_to_continuesave = false;
 	        // title / file select: the first press asks, a second one within 3 s closes the game
 	        var _front = (room==rmB_Title || room==rmB_FileSelect);
-	        var _combo = Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held;
+	        var _combo = ((Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held) || tws_hook("tws_combo"));
 	        var _fresh = _combo && !(variable_instance_exists(id,"quit_combo_was") && quit_combo_was);
 	        quit_combo_was = _combo;
 	        quit_arm = (_front && variable_instance_exists(id,"quit_arm")) ? max(0, quit_arm-1) : 0;
@@ -31,9 +31,9 @@ function update_QuitAppMenu() {
 	            ||  (g.room_type=="A" && isVal(g.gui_state, g.gui_state_NONE,g.gui_state_PAUSE,g.gui_state_LEVEL_UP,g.gui_state_DIALOGUE1,g.gui_state_DIALOGUE2,g.gui_state_DIALOGUE3)) )
 	            //||  (g.room_type=="C" && !g.overworld.dest_dist) 
 	            {
-	                var _qual = Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held; // hold RT + hold LT + hold Select
+	                var _qual = ((Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held) || tws_hook("tws_combo")); // hold RT + hold LT + hold Select
 	                if(!_qual 
-	                &&  keyboard_check_pressed(vk_escape) 
+	                &&  (keyboard_check_pressed(vk_escape) || tws_hook("tws_esc")) 
 	                && !g.Fullscreen_toggled ) // toggling fullscreen can happen earlier in the frame, window_get_fullscreen() will not be accurate here
 	                {
 	                    _qual = true;
@@ -118,7 +118,7 @@ function update_QuitAppMenu() {
 	        //var _CONFIRM =(Input.Pause_held && !(Input.heldPrev&Input.S)) 
 	        //             || keyboard_check_pressed(vk_enter);
 	        var _CANCEL  = Input.GP_Other1_pressed  // gp2: xbox 'B'
-	                    || keyboard_check_pressed(vk_escape);
+	                    || (keyboard_check_pressed(vk_escape) || tws_hook("tws_esc"));
 	        if (_CONFIRM 
 	        ||  _CANCEL )
 	        {
