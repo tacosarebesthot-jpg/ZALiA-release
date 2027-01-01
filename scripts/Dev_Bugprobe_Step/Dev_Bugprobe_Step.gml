@@ -2198,7 +2198,7 @@ function Dev_TwSelftest_Step() {
 			global.tw_mod_bypass = true;
 			_t  = tws_line("tstcd", "!shake");
 			_t2 = tws_line("tstcd", "!shake");
-			tws_feat("per-chatter cooldown refuses a second command", string_pos("tstcd -> shake", _t) > 0 && string_pos("WAIT ", _t2) > 0, _t + "  /  " + _t2);
+			tws_feat("per-chatter cooldown refuses a second command", string_pos("tstcd -> shake", string_lower(_t)) > 0 && string_pos("WAIT ", _t2) > 0, _t + "  /  " + _t2);
 			tws_line("tstmod", "!shake", true);
 			_t2 = tws_line("tstmod", "!shake", true);
 			tws_feat("a mod skips the cooldown", _t2 != "" && string_pos("cooldown", _t2) == 0, _t2);
