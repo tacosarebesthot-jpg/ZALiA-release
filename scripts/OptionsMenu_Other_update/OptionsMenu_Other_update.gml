@@ -379,6 +379,18 @@ function OptionsMenu_Other_update() {
 	    break;}
 
 	    // -------------------------------------------------
+	    case Other_MUSIC_ORDER:{
+	    if (timer) break;
+
+	    if (_InputConfirm_pressed2)
+	    {
+	        global.music_order_fresh = !global.music_order_fresh;
+	        save_game_pref();
+	        aud_play_sound(_SOUND2);
+	        timer = DURATION1;
+	    }
+	    break;}
+	    // -------------------------------------------------------------------------
 	    case Other_SKULL_REACTS:{
 	    if (timer) break;
 

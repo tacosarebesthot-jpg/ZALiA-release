@@ -250,7 +250,8 @@ function g_Step() {
 	    // Built-in web companion. Started here, not in g_Create, because its very
 	    // first request is /list -- which needs Audio.dm populated, same reason
 	    // this one-shot exists at all.
-	    if (!instance_exists(obj_zalia_web)) instance_create_depth(0, 0, 0, obj_zalia_web);
+	    if (!instance_exists(obj_zalia_web) && !(global.tw_selftest && string_pos("music", global.tw_selftest_mode) == 1)) /* the test keeps port 8777 free */
+	        instance_create_depth(0, 0, 0, obj_zalia_web);
 
 	    // DEV: unattended zone-assignment test. Same flag shape as _sweep_*.flag.
 	    // Runs here because this is the first point where Audio.dm is real; it

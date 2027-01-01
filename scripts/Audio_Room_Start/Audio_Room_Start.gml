@@ -142,7 +142,12 @@ function Audio_Room_Start() {
 	{
 	    var _dl = ds_list_create();
 	    ds_list_copy(_dl,global.dl_Halloween_TOWN_MUSIC);
-	    ds_list_shuffle(_dl);
+	    if (tw_music_on())
+	    {   /* 2027-01-01: MUSIC ORDER: FRESH shuffles with its own dice */
+	        for(_i=ds_list_size(_dl)-1; _i>0; _i--)
+	        {   var _j = tw_music_roll(_i+1), _t = _dl[|_i];  _dl[|_i] = _dl[|_j];  _dl[|_j] = _t;  }
+	    }
+	    else ds_list_shuffle(_dl);
 	    var _SIZE = ds_list_size(_dl);
     
 	    for(_i=ds_list_size(_dl_halloween_music_towns)-1; _i>=0; _i--)
@@ -218,7 +223,16 @@ function Audio_Room_Start() {
 	&& (_ROOM_C || (_ROOM_A && (val(g.dm_rm[?_dest_scene+STR_Town+STR_Outside]) || val(g.dm_rm[?_dest_scene+STR_Town+STR_House])))))
 	{
 	    var _xk = "XMAS" + string(rm_music_theme);
-	    if (!ds_map_exists(dm, _xk)) dm[?_xk] = global.dl_Xmas_MUSIC[| irandom(ds_list_size(global.dl_Xmas_MUSIC) - 1)];
+	    if (!ds_map_exists(dm, _xk))
+	    {   /* 2027-01-01: MUSIC ORDER: FRESH = from a bag, so places get different songs until all have had one */
+	        if (tw_music_on())
+	        {
+	            var _xc = [];
+	            for (var _xi = 0; _xi < ds_list_size(global.dl_Xmas_MUSIC); _xi++) array_push(_xc, global.dl_Xmas_MUSIC[| _xi]);
+	            dm[?_xk] = tw_music_pick("XMAS", _xc, []);
+	        }
+	        else dm[?_xk] = global.dl_Xmas_MUSIC[| irandom(ds_list_size(global.dl_Xmas_MUSIC) - 1)];
+	    }
 	    mus_rm_body = dm[?_xk];
 	}
 	else if (variable_global_exists("dl_Xmas_MUSIC") && ds_exists(global.dl_Xmas_MUSIC, ds_type_list) && ds_list_find_index(global.dl_Xmas_MUSIC, mus_rm_body) >= 0)

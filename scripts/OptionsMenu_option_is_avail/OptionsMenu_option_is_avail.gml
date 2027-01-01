@@ -299,6 +299,7 @@ function OptionsMenu_option_is_avail(argument0, argument1) {
 	        case Other_ROOM_NAME:          {return true;  break;}
 	        case Other_DEATH_COUNTER:      {return true;  break;}
 	        case Other_SKULL_REACTS:       {return true;  break;}
+	        case Other_MUSIC_ORDER:        {return true;  break;}
 	        case Other_RESET:              {return true;  break;}
 	        case Other_GEE:                {return true;  break;}
 	        case Other_BACK:               {return true;  break;}

@@ -529,9 +529,18 @@ function Surface_Draw_GUI_End() {
 	                // Pick from the OTHER count-1 tracks and skip over the current index.
 	                // A plain irandom(count-1) would repeat the track you just heard about
 	                // one time in N, which does not read as "shuffle" -- it reads as broken.
-	                var _r = irandom(global.jukebox_count - 2);
-	                if (_r >= global.jukebox_idx) _r++;
-	                global.jukebox_idx = _r;
+	                if (tw_music_on()) /* 2027-01-01: every track once before a repeat, own dice */
+	                {
+	                    var _all = array_create(global.jukebox_count);
+	                    for (var _a = 0; _a < global.jukebox_count; _a++) _all[_a] = _a;
+	                    global.jukebox_idx = tw_music_pick("JUKEBOX", _all, [], global.jukebox_idx);
+	                }
+	                else
+	                {
+	                    var _r = irandom(global.jukebox_count - 2);
+	                    if (_r >= global.jukebox_idx) _r++;
+	                    global.jukebox_idx = _r;
+	                }
 	            }
 	            else
 	            {

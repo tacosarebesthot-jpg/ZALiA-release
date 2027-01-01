@@ -20,13 +20,14 @@ function get_audio_set_by_theme() {
 	        var _TRACK_COUNT = val(dm[?_THEME+STR_Track+STR_Count]);
 	        //sdm("_TRACK_COUNT "+string(_TRACK_COUNT));
         
+	        var _fresh = tw_music_on(); /* 2027-01-01: MUSIC ORDER: FRESH rolls its own dice */
 	        if (_TRACK_COUNT>1)
 	        {
 	            switch(audio_set)
 	            {
 	                // ---------------------------------------------------------------
 	                default:{
-	                var _NUM = irandom(_TRACK_COUNT-1)+1;
+	                var _NUM = (_fresh ? tw_music_roll(_TRACK_COUNT) : irandom(_TRACK_COUNT-1))+1;
 	                _return_set = val(dm[?_THEME+STR_Track+hex_str(_NUM)+STR_Set], _return_set);
 	                break;}//default
                 
@@ -49,7 +50,8 @@ function get_audio_set_by_theme() {
 	                        }
 	                    }
                     
-	                    if (ds_list_size(   _dl_sets))
+	                    if (ds_list_size(   _dl_sets) && _fresh) _return_set = _dl_sets[|tw_music_roll(ds_list_size(_dl_sets))];
+	                    else if (ds_list_size(_dl_sets))
 	                    {
 	                        ds_list_shuffle(_dl_sets);
 	                        _return_set =   _dl_sets[|0];
@@ -59,7 +61,7 @@ function get_audio_set_by_theme() {
 	                }
 	                else
 	                {
-	                    var _NUM = irandom(_TRACK_COUNT-1)+1;
+	                    var _NUM = (_fresh ? tw_music_roll(_TRACK_COUNT) : irandom(_TRACK_COUNT-1))+1;
 	                    _return_set = val(dm[?_THEME+_DK1+hex_str(_NUM)+STR_Set], _return_set);
 	                }
 	                break;}//case dk_RandomCustom

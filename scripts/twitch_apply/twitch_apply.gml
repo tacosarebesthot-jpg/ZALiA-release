@@ -433,7 +433,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					case "evilsanta": case "anticlaus": case "antiklaus": case "darksanta": _q = "xmasdazeanticlaus"; break;
 					case "metalxmas": case "xmasmetal": case "metalchristmas": case "christmasmetal":
 						if (variable_global_exists("tw_metal_xmas") && array_length(global.tw_metal_xmas) > 0)
-							_q = tw_slug(string_delete(global.tw_metal_xmas[irandom(array_length(global.tw_metal_xmas) - 1)], 1, 4));
+							_q = tw_slug(string_delete(tw_music_on() ? tw_music_pick("CHAT_METAL", global.tw_metal_xmas, []) : global.tw_metal_xmas[irandom(array_length(global.tw_metal_xmas) - 1)], 1, 4)); /* 2027-01-01 MUSIC ORDER */
 						break;
 				}
 				var _hit   = -1;
@@ -465,12 +465,20 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					var _cv = [];
 					for (var _ci = 0; _ci < array_length(_names); _ci++)
 					{   if (string_pos("castlevania", tw_slug(_names[_ci])) > 0) array_push(_cv, _ci);  }
-					if (array_length(_cv) > 0) _hit = _cv[irandom(array_length(_cv) - 1)];
+					if (array_length(_cv) > 0) _hit = tw_music_on() ? tw_music_pick("CHAT_CV", _cv, []) : _cv[irandom(array_length(_cv) - 1)]; /* 2027-01-01 MUSIC ORDER */
 					else if (_spooky) _q = ""; // no Castlevania tracks in this build: fall through to a plain shuffle
 				}
 				if (_hit < 0 && array_length(_names) > 0
 				&& (_q == "" || _q == "random" || _q == "shuffle"))
-				{   _hit = irandom(array_length(_names) - 1);  }
+				{
+					if (tw_music_on()) /* 2027-01-01 MUSIC ORDER: every song once before a repeat */
+					{
+						var _every = array_create(array_length(_names));
+						for (var _mi = 0; _mi < array_length(_names); _mi++) _every[_mi] = _mi;
+						_hit = tw_music_pick("CHAT", _every, []);
+					}
+					else _hit = irandom(array_length(_names) - 1);
+				}
 
 				if (_hit >= 0)
 				{

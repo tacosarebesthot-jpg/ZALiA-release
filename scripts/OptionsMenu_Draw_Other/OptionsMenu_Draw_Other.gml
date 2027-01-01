@@ -240,6 +240,13 @@ function OptionsMenu_Draw_Other() {
 	        else                                    _pi = PI_MENU2;
 	        break;}
 	        // --------------------------------------------------------------------
+	        case Other_MUSIC_ORDER:{
+	        _text = val(dm_options[?_dk+hex_str(global.music_order_fresh)+STR_Text],_STR_UNDEFINED);
+	             if (_i==Other_cursor)         _pi = PI_MENU1;
+	        else if(!global.music_order_fresh) _pi = PI_DARK1;
+	        else                               _pi = PI_MENU2;
+	        break;}
+	        // --------------------------------------------------------------------
 	        case Other_SKULL_REACTS:{
 	        _text = val(dm_options[?_dk+hex_str(global.hud_skull_reacts)+STR_Text],_STR_UNDEFINED);
 	             if (_i==Other_cursor)         _pi = PI_MENU1;

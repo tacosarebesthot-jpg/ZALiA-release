@@ -38,6 +38,7 @@ function options_reset_to_defaults() {
 	global.dbg_death_counter_show = false;
 	global.hud_room_name          = false; // ROOM NAME (12-26)
 	global.hud_skull_reacts       = true;  // SKULL REACTS (12-23)
+	global.music_order_fresh = true; // MUSIC ORDER: FRESH (2027-01-01)
 	global.LowHPBeep_disabled     = false;
 
 	// TWITCH OPTIONS page (the login lines in twitch_config.txt are kept by twitch_config_save)

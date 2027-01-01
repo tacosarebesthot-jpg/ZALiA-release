@@ -1638,6 +1638,15 @@ function OptionsMenu_Create() {
 	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "A BUBBLE STOMPS THE DEATH COUNT WHEN IT GOES UP. GANON LAUGHS AT 10, 50, 100.";
 	//                                                                          //
 	_j=0; _k=0;
+	Other_MUSIC_ORDER = ++_i; // 2027-01-01: RANDOM music sets: FRESH = a new song order every start, SAME = as before
+	_dk2 = _dk0+hex_str(_i);
+	dm_options[?_dk2+STR_Font]                         = FONT2;
+	dm_options[?_dk2+STR_Option+STR_Text]              = "MUSIC ORDER";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "SAME";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "FRESH";
+	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "RANDOM MUSIC SETS. FRESH: A NEW SONG ORDER EVERY START. SAME: THE SAME ORDER EVERY TIME.";
+	//                                                                          //
+	_j=0; _k=0;
 	Other_RESET = ++_i; // 09-30 review: nothing but controls had a way back to defaults
 	_dk2 = _dk0+hex_str(_i);
 	dm_options[?_dk2+STR_Font]                         = FONT2;

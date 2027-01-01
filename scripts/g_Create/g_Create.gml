@@ -297,6 +297,7 @@ function g_Create() {
 	// skull's eyes are red from 10 deaths on. OFF: plain skull with dark eyes, white number, nothing ever moves.
 	// Saved in prefs next to the counter's own switch; see HUD_deaths_update() in scripts/HUD_Step.
 	global.hud_skull_reacts = true;
+	global.music_order_fresh = true; // MUSIC ORDER: FRESH (2027-01-01), false = SAME
 	// The number the bar last settled on, so a count that went up can be told from one already shown.
 	// -1 = not known: the next bar takes the count over without a show (game start; file_load sets it again).
 	global.hud_deaths_shown = -1;

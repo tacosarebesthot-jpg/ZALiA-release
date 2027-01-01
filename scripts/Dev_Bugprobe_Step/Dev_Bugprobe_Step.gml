@@ -1847,6 +1847,7 @@ function Dev_TwSelftest_Step() {
 	{
 	case "boot":
 		if (global.tw_selftest_mode == "hud" && global.hud_deaths_shown < 0) global.tws_hud_load_reset = true; /* file_load forgot the number left behind above */
+		if (string_pos("music", global.tw_selftest_mode) == 1) tws_music_watch(); /* 2027-01-01 */
 		if (!tws_live()) { global.tws_t = 0; exit; }
 		if (global.tws_t < 90) exit;
 		global.tw_effect_secs = 2; // short effects: each verb expires quickly, one at a time
@@ -1854,6 +1855,7 @@ function Dev_TwSelftest_Step() {
 		tws_log("tier: dev_avail=" + string(dev_avail()) + " tester=" + string(global.dev_unlock_tester) + " hotkeys=" + string(dev_hotkeys_avail()));
 		global.tw_xmas_force = tw_num(tw_config_get("xmas_force", "-1"), -1); /* no boot load of the config in a test: xmas_force=0 in the file = no Christmas dressing */
 		if (global.tw_selftest_mode == "menus") tws_go("menus");
+		else if (string_pos("music", global.tw_selftest_mode) == 1) tws_go("music"); /* 2027-01-01: MUSIC ORDER */
 		else if (global.tw_selftest_mode == "shots") { global.tws_es = 0; global.tws_et = 0; tws_go("shots"); } /* 12-29: GitHub page pictures */
 		else if (global.tw_selftest_mode == "hud")   { global.tws_es = 0; global.tws_et = 0; tws_go("hud"); } /* 12-23: the bar's death counter */
 		else if (global.tw_selftest_mode == "yard")  { global.tws_es = 0; global.tws_et = 0; tws_go("yard"); } /* 12-24: the game over screen */
@@ -1866,6 +1868,10 @@ function Dev_TwSelftest_Step() {
 		else if (global.tw_selftest_mode == "show")  { global.tws_show_stage = 0; tws_go("show"); } // 12-16: watch the MK round
 		else if (global.tw_selftest_mode == "toasty") { global.tws_show_stage = 0; tws_go("show"); } // 12-16: just Toasty, three times
 		else tws_go((global.tw_selftest_mode == "feat" || global.tw_selftest_mode == "") ? "feat" : "zone_start");
+		break;
+
+	case "music":
+		tws_music_step();
 		break;
 
 	case "menus":
@@ -5006,4 +5012,215 @@ function tws_push_step() {
 	with (PushA) if (state == state_NORMAL && ds_list_find_index(g.dl_solid_inst, id) >= 0) _live++;
 	tws_feat("PUSH BLOCK: Link stood 150 frames beside a push block with ROOM GRAVES on, no crash", _live > 0 && global.tw_graves, string(_live) + " push block(s) in the solid list, room " + g.rm_name);
 	tws_finish("push");
+}
+
+/* ---- flag text "music" / "musicflip" (2027-01-01): MUSIC ORDER. Picks are logged as "PICK <theme>: names", the
+   checks as PASS / FAIL. Reads the switch as the game loaded it; "musicflip" presses the options row once. ---- */
+function tws_music_on() { return variable_global_exists("music_order_fresh") && global.music_order_fresh > 0.5; }
+
+function tws_music_name(_s) {
+	if (is_undefined(_s) || !audio_exists(_s)) return string(_s);
+	return string_replace(string_replace(audio_get_name(_s), "mus_", ""), "_Body", "");
+}
+
+/// called while the autopilot rides title -> file select -> save 1
+function tws_music_watch() {
+	if (!instance_exists(Audio) || !variable_instance_exists(Audio, "mus_rm_body")) return;
+	var _now = room_get_name(room) + " " + tws_music_name(Audio.mus_rm_body);
+	if (!variable_global_exists("tws_music_seen")) global.tws_music_seen = "";
+	if (_now == global.tws_music_seen || !Audio.mus_rm_body) return;
+	global.tws_music_seen = _now;
+	tws_log("PICK start " + string(Audio.rm_music_theme) + ": " + _now);
+}
+
+function tws_music_picks(_theme, _n) {
+	var _line = "";
+	repeat (_n) _line += tws_music_name(get_audio_theme_track(_theme)) + " | ";
+	tws_log("PICK " + _theme + " (" + string(val(Audio.dm[?_theme+STR_Track+STR_Count])) + " entries): " + _line);
+}
+
+/// 600 picks from one theme, checked against the bag's own count: nothing twice inside a bag or twice in a row,
+/// every common song once in every full bag
+function tws_music_bag_check(_theme) {
+	var _key = _theme + "|" + Audio.audio_set, _common = [], _rare = 0;
+	var _n = val(Audio.dm[?_theme+STR_Track+STR_Count]);
+	for (var _i = 1; _i <= _n; _i++)
+	{
+		var _s = Audio.dm[?_theme+STR_Track+hex_str(_i)+STR_Body];
+		if (is_undefined(_s) || val(Audio.dm[?audio_get_name(_s)+STR_Rando+STR_Value+"02"])) continue;
+		if (val(Audio.dm[?audio_get_name(_s)+STR_Rando+STR_Value+"01"])) { _rare++; continue; }
+		if (_theme == STR_Title && audio_sound_length(_s) < 20) continue; /* title screens leave short clips out */
+		if (!array_contains(_common, _s)) array_push(_common, _s);
+	}
+	get_audio_theme_track(_theme);
+	var _b = global.tw_music_bags[? _key];
+	var _bag = _b.bags, _got = [], _full = -1, _dupe = 0, _twice = 0, _short = 0, _fulls = 0, _last = undefined;
+	repeat (600)
+	{
+		var _p = get_audio_theme_track(_theme);
+		if (_p == _last) _twice++;
+		_last = _p;
+		if (_b.bags != _bag)
+		{
+			if (_full >= 0)
+			{
+				_fulls++;
+				for (var _c = 0; _c < array_length(_common); _c++) if (!array_contains(_got, _common[_c])) { _short++; break; }
+			}
+			_full = 0; _bag = _b.bags; _got = [];
+		}
+		if (array_contains(_got, _p)) _dupe++;
+		array_push(_got, _p);
+	}
+	tws_feat("bag " + _theme + ": 600 picks, no song twice in a bag or in a row, full bags hold every common song",
+	         _fulls > 1 && _dupe == 0 && _twice == 0 && _short == 0,
+	         "common " + string(array_length(_common)) + ", rare entries " + string(_rare) + ", full bags " + string(_fulls)
+	         + ", repeats in a bag " + string(_dupe) + ", twice in a row " + string(_twice) + ", bags missing one " + string(_short));
+}
+
+/// RANDOM-CUSTOM: a song switched off mid-bag is not picked, switched on again it does not repeat inside the bag
+function tws_music_custom_check(_theme) {
+	var _was = Audio.audio_set;
+	Audio.audio_set = dk_RandomCustom;
+	var _first = get_audio_theme_track(_theme), _key = _theme + "|" + Audio.audio_set;
+	var _b = global.tw_music_bags[? _key];
+	var _n = val(Audio.dm[?_theme+STR_Unique+STR_Track+STR_Count+STR_Music]), _off = [], _offdk = [];
+	for (var _i = 1; _i <= _n; _i++)
+	{   // switch off every song still waiting in the bag but one
+		var _s = val(Audio.dm[?_theme+STR_Unique+STR_Track+STR_Music+hex_str(_i)+STR_Body]);
+		var _dk = _theme+hex_str(_i)+STR_Qualified;
+		if (_s && val(Audio.dm_random_custom[?_dk]) && array_contains(_b.todo, _s) && array_length(_off) < array_length(_b.todo) - 1)
+		{ Audio.dm_random_custom[?_dk] = false; array_push(_off, _s); array_push(_offdk, _dk); }
+	}
+	var _second = get_audio_theme_track(_theme), _bad = array_contains(_off, _second) ? 1 : 0, _bag = _b.bags, _got = [_first, _second];
+	for (var _i = 0; _i < array_length(_offdk); _i++) Audio.dm_random_custom[?_offdk[_i]] = true;
+	var _dupe = 0, _back = 0;
+	repeat (100)
+	{
+		var _p = get_audio_theme_track(_theme);
+		if (_b.bags != _bag) break;
+		if (array_contains(_got, _p)) _dupe++;
+		if (array_contains(_off, _p)) _back++;
+		array_push(_got, _p);
+	}
+	tws_feat("custom set " + _theme + ": songs switched off are passed over, back on they play once in the same bag",
+	         array_length(_off) > 0 && _bad == 0 && _dupe == 0 && _back == array_length(_off),
+	         "pool " + string(_n) + ", switched off " + string(array_length(_off)) + ", picked while off " + string(_bad) + ", came back " + string(_back) + ", repeats " + string(_dupe));
+	Audio.audio_set = _was;
+}
+
+function tws_music_dice_check() {
+	var _og0 = ds_list_write(g.dl_RandomOG);
+	random_set_seed(12345);
+	var _a = irandom(999999);
+	random_set_seed(12345);
+	var _s0 = random_get_seed();
+	var _themes = [STR_Rauru, STR_Overworld+STR_Standard, STR_Dungeon+hex_str(1), STR_Boss+"01", STR_Title];
+	repeat (10) for (var _i = 0; _i < array_length(_themes); _i++)
+	{
+		get_audio_theme_track(_themes[_i]);
+		get_audio_set_by_theme(_themes[_i]);
+	}
+	var _s1 = random_get_seed();
+	var _b = irandom(999999);
+	var _on = tws_music_on();
+	tws_feat(_on ? "FRESH: 50 track picks and 50 set picks take nothing from the shared dice" : "SAME: the picks draw on the shared dice, as before",
+	         _on ? (_a == _b && _s0 == _s1) : (_a != _b),
+	         "random_get_seed " + string(_s0) + " -> " + string(_s1) + ", next irandom without picks " + string(_a) + ", after picks " + string(_b));
+	tws_feat("the OG dice (g.dl_RandomOG) are as before the picks", ds_list_write(g.dl_RandomOG) == _og0, "ds_list_write compared");
+}
+
+/// one randomizer file for save 1 with a fixed seed; the runner compares the written files between the runs
+function tws_music_rando() {
+	var _m = ds_map_create();
+	_m[?STR_Randomize+STR_Item+STR_Locations]  = 1;
+	_m[?STR_Randomize+STR_PBAG+STR_Locations]  = 1;
+	_m[?STR_Randomize+STR_Key+STR_Locations]   = 1;
+	_m[?STR_Randomize+STR_Skill+STR_Locations] = 1;
+	_m[?STR_Randomize+STR_Spell+STR_Locations] = 1;
+	_m[?STR_Randomize+STR_Spell+STR_Cost]      = 1;
+	_m[?STR_Randomize+STR_Level+STR_Cost]      = 1;
+	var _json = json_encode(_m);
+	ds_map_destroy(_m);
+	repeat (1 + (get_timer() mod 97)) irandom(9); // the shared dice stand somewhere else in every run; the seed must settle it
+	with (instance_create(0,0,Rando)) { Rando_randomize_file(1, 1, 424242, _json); instance_destroy(); } /* as FileSelect_register_file does */
+	tws_log("   rando: seed 424242 written for save 1");
+}
+
+function tws_music_step() {
+	if (global.tws_t < 30) return;
+	if (global.tws_t > 30) { tws_music_jukebox_step(); return; }
+	var _towns = STR_Rauru, _ow = STR_Overworld+STR_Standard, _pal = STR_Dungeon+hex_str(1);
+	tws_log("---- music: MUSIC ORDER " + (tws_music_on() ? "FRESH" : "SAME") + ", prefs line " + string(tws_pref_flag("_MusicOrder_Fresh")) + ", set loaded " + string(Audio.audio_set));
+	if (global.tw_selftest_mode == "musicflip")
+	{
+		var _om = global.OPTIONS_MENU, _v0 = tws_music_on(), _name = "", _s0 = "", _s1 = "", _avail = false;
+		with (_om)
+		{
+			var _dk = "Other" + hex_str(Other_MUSIC_ORDER);
+			_name  = string(val(dm_options[?_dk + STR_Option + STR_Text], ""));
+			_s0    = string(val(dm_options[?_dk + STR_State + hex_str(0) + STR_Text], ""));
+			_s1    = string(val(dm_options[?_dk + STR_State + hex_str(1) + STR_Text], ""));
+			_avail = OptionsMenu_option_is_avail(menu_state_OTHER, Other_MUSIC_ORDER);
+			anim_frame = 0; MainOption = 0; draw_rows_count = 0; gui_state_backup = g.gui_state; g.gui_state = g.gui_state_OPTIONS;
+			menu_state = menu_state_OTHER; Other_state = Other_state_MAIN; Other_cursor = Other_MUSIC_ORDER; timer = 0; timer2 = 0;
+			a_button_pressed = true; Backout_requested = false; OptionsMenu_Other_update(); a_button_pressed = false;
+		}
+		var _f = tws_pref_flag("_MusicOrder_Fresh");
+		tws_feat("MUSIC ORDER row: SAME / FRESH, a press flips it and saves it",
+		         _name == "MUSIC ORDER" && _s0 == "SAME" && _s1 == "FRESH" && _avail && tws_music_on() != _v0 && _f == (tws_music_on() ? 1 : 0),
+		         "row '" + _name + "' " + _s0 + " / " + _s1 + ", setting " + string(_v0) + " -> " + string(tws_music_on()) + ", prefs line " + string(_f));
+		tws_finish("music");
+		return;
+	}
+	var _set = Audio.audio_set;
+	Audio.audio_set = STR_Random+"1";
+	tws_music_picks(_towns, 14);
+	tws_music_picks(_ow, 14);
+	tws_music_picks(_pal, 14);
+	if (tws_music_on())
+	{
+		tws_music_bag_check(_towns);
+		tws_music_bag_check(_ow);
+		tws_music_bag_check(_pal);
+		tws_music_bag_check(STR_Title);
+		var _short = 0;
+		repeat (60) { var _p = get_audio_theme_track(STR_Title); if (audio_sound_length(_p) < 20) _short++; }
+		tws_feat("title picks leave the short clips out", _short == 0, "short picks in 60: " + string(_short));
+		tws_music_custom_check(_ow);
+	}
+	tws_music_dice_check();
+	Audio.audio_set = _set;
+	tws_music_rando();
+	var _line = "";
+	repeat (6) { tws_say("music random"); _line += string(global.jukebox_idx) + " "; }
+	tws_log("PICK chat !music random (track numbers): " + _line);
+	_line = "";
+	repeat (6) { tws_say("music metalxmas"); _line += string(global.jukebox_idx) + " "; }
+	tws_log("PICK chat !music metalxmas (track numbers): " + _line);
+	global.tws_music_jb = "";
+	global.tws_music_jbl = [];
+	global.tw_active = []; /* the chat requests above would hold and replay their own track */
+	global.jukebox_on = true;
+	global.jukebox_mode = JB_SHUFFLE;
+	global.tw_music_hold = false;
+	global.jukebox_hold_asset = -1;
+	global.jukebox_idx = 0;
+	jukebox_play();
+}
+
+/// the jukebox on SHUFFLE: its track is stopped every frame, so the game's own auto-advance picks the next one
+function tws_music_jukebox_step() {
+	if (global.tws_t > 31)
+	{
+		global.tws_music_jb += string(global.jukebox_idx) + " ";
+		array_push(global.tws_music_jbl, global.jukebox_idx);
+	}
+	if (global.tws_t < 43) { audio_stop_sound(global.jukebox_inst); return; }
+	tws_log("PICK jukebox shuffle (track numbers of " + string(global.jukebox_count) + "): " + global.tws_music_jb);
+	var _dupe = 0;
+	for (var _i = 0; _i < array_length(global.tws_music_jbl); _i++)
+		for (var _j = 0; _j < _i; _j++) if (global.tws_music_jbl[_i] == global.tws_music_jbl[_j]) { _dupe++; break; }
+	if (tws_music_on()) tws_feat("jukebox shuffle: " + string(array_length(global.tws_music_jbl)) + " tracks in a row, none twice", _dupe == 0, global.tws_music_jb);
+	tws_finish("music");
 }

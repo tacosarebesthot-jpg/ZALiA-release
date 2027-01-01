@@ -31,6 +31,7 @@ function save_game_pref() {
 	_dm_save_data[?"_DeathCounter_Show"]                    = global.dbg_death_counter_show; // OTHER -> DEATH COUNTER (09-30)
 	_dm_save_data[?"_RoomName_Show"]                        = global.hud_room_name;          // OTHER -> ROOM NAME (12-26)
 	_dm_save_data[?"_DeathCounter_Reacts"]                  = global.hud_skull_reacts;       // OTHER -> SKULL REACTS (12-23)
+	_dm_save_data[?"_MusicOrder_Fresh"]                     = global.music_order_fresh;       // OTHER -> MUSIC ORDER (2027-01-01)
 	_dm_save_data[?STR_Frenzy+STR_Stab]                     = g.mod_StabFrenzy;
 	_dm_save_data[?STR_Cucco+STR_Spell+"02"+STR_Preference] = g.CuccoSpell2_Option;
 	_dm_save_data[?STR_Overworld+STR_Mark+STR_Hidden+STR_Exit] = g.HiddenExitIndicator_enabled;
