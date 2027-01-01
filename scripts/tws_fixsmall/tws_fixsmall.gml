@@ -452,6 +452,7 @@ function tws_fx_halloween(_s) {
 		while (_p < 4 && !((tws_fx_hw_mode() == 2) || (tws_fx_hw_mode() < 0 && !global.Halloween1_enabled && _p > 0))) { tws_fx_hw_press(); _p++; }
 		tws_feat("HALLOWEEN row OFF: neither the big event nor the small things", !global.Halloween1_enabled && !tw_halloween(),
 		         "big " + string(global.Halloween1_enabled) + ", small " + string(tw_halloween()));
+		if (variable_global_exists("halloween_mode")) variable_global_set("halloween_mode", 0);
 		load_game_pref();
 		tws_feat("OFF is still OFF after a restart", tws_fx_hw_mode() == 2 && !global.Halloween1_enabled, "mode " + string(tws_fx_hw_mode()));
 		global.tw_halloween_force = -1;

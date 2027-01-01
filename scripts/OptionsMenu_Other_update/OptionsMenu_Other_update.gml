@@ -255,7 +255,8 @@ function OptionsMenu_Other_update() {
 
 	    if (_InputConfirm_pressed2)
 	    {
-	        global.Halloween1_enabled = !global.Halloween1_enabled;
+	        global.halloween_mode = (global.halloween_mode + 1) mod 3; // AUTO, ON, OFF
+	        halloween_refresh();
 	        save_game_pref();
 	        aud_play_sound(_SOUND2);
 	        timer = DURATION1;

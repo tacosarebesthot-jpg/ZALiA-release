@@ -1551,10 +1551,11 @@ function OptionsMenu_Create() {
 	Other_HALLOWEEN1 = ++_i;
 	_dk2 = _dk0+hex_str(_i);
 	dm_options[?_dk2+STR_Font]                         = FONT2;
-	dm_options[?_dk2+STR_Option+STR_Text]              = "IT'S HALLOWEEN?";
-	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "NO";
-	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "YES";
-	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "THIS MAY BE SLIGHTLY SPOOKY";
+	dm_options[?_dk2+STR_Option+STR_Text]              = "HALLOWEEN";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "AUTO";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "ON";
+	dm_options[?_dk2+STR_State+hex_str(_j++)+STR_Text] = "OFF";
+	dm_options[?_dk2+STR_Description+hex_str(_k++)]    = "AUTO: LATE OCTOBER ONLY";
 	// CHRISTMAS: no content yet — uncomment when assets are ready
 	/*
 	//                                                                          //

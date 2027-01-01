@@ -26,6 +26,9 @@ function g_Room_Start() {
 	var _spawn_datakey,_spawn_datakey1,_spawn_datakey2;
 
 
+	halloween_refresh(); // before anything below asks for Halloween1_enabled
+
+
 	if (room==rmB_FileSelect && !instance_exists(FileSelect)) instance_create(0,0, FileSelect); // testing creating FileSelect here instead of placing object in rmB_FileSelect asset
 
 

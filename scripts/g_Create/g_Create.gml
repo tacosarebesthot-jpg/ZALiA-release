@@ -719,7 +719,8 @@ function g_Create() {
 	dg_YxY_=ds_grid_create($80,$4);
 
 
-	global.Halloween1_enabled = current_month==10 && current_day==31;
+	global.halloween_mode     = 0; // HALLOWEEN row: 0 AUTO, 1 ON, 2 OFF
+	halloween_refresh();
 	global.Christmas_enabled  = current_month==12 && (current_day==24 || current_day==25);
 	global.LowHPBeep_disabled = false;
 	//global.Halloween1_enabled = current_month==10 && current_day==16; // testing

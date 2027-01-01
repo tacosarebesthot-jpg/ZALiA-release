@@ -711,13 +711,30 @@ function tw_toast_draw() {
 /// whatever twitch_config.txt says: halloween=1 forces it on (testing / a late party), halloween=0 off,
 /// anything else = the calendar.
 function tw_halloween() {
+	// the HALLOWEEN row comes first: ON always, OFF never; AUTO = the chat settings file, then the date
+	if (variable_global_exists("halloween_mode") && global.halloween_mode == 1) return true;
+	if (variable_global_exists("halloween_mode") && global.halloween_mode == 2) return false;
 	if (variable_global_exists("tw_halloween_force"))
 	{
 		if (global.tw_halloween_force == 1) return true;
 		if (global.tw_halloween_force == 0) return false;
 	}
-	var _m = current_month, _d = current_day;
+	var _t = halloween_date(), _m = _t[0], _d = _t[1];
 	return (_m == 10 && _d >= 24) || (_m == 11 && _d == 1);
+}
+
+/// @description  halloween_date() -- [month, day]; the self-test may stand in another day (global.tws_date)
+function halloween_date() {
+	if (variable_global_exists("tws_date") && is_array(global.tws_date)) return global.tws_date;
+	return [current_month, current_day];
+}
+
+/// @description  halloween_refresh() -- the big event, from the HALLOWEEN row (0 AUTO, 1 ON, 2 OFF).
+/// AUTO = October 31. Worked out again at every room start, so a game left running over midnight follows.
+function halloween_refresh() {
+	if (!variable_global_exists("halloween_mode")) global.halloween_mode = 0;
+	var _t = halloween_date();
+	global.Halloween1_enabled = (global.halloween_mode == 1) || (global.halloween_mode == 0 && _t[0] == 10 && _t[1] == 31);
 }
 
 function tw_help_show(_cat = "") {
