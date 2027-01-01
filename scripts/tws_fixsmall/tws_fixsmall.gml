@@ -89,7 +89,7 @@ function tws_fx_spawn(_s) {
 		for (var _r = 0; _r < array_length(_tb); _r++)
 		{
 			var _n = 0;
-			for (var _v = 1; _v <= 64; _v++)
+			for (var _v = 1; _v <= _tb[_r][1]; _v++)
 			{
 				if (!tws_fx_has(_tb[_r][0], _v)) continue;
 				_n++;

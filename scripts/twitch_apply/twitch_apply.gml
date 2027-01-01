@@ -867,7 +867,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					break;
 				}
 				var _obj  = _row[0];
-				var _vers = tw_spawn_vers(_obj);
+				var _vers = tw_spawn_vers(_obj, _row[1]);
 				var _nver = array_length(_vers);
 				var _vnum = 1; // 1st, 2nd... of the versions the data has
 				if (_sp_rand)            _vnum = 1 + irandom(max(0, _nver - 1));
@@ -2612,14 +2612,13 @@ function tw_spawn_table() {
 	];
 	return _t;
 }
-/// @description  tw_spawn_vers(obj) -- the versions of obj that really have data in dm_go_prop, ascending.
-/// "v2" in chat means the 2nd of this list. BubbA's $10 (dormant, cannot be killed) is not offered.
-function tw_spawn_vers(_obj) {
+/// @description  tw_spawn_vers(obj, max) -- of the table row's versions 1..max, those with data in dm_go_prop.
+/// "v2" in chat means the 2nd of this list.
+function tw_spawn_vers(_obj, _max) {
 	var _list = [];
 	var _name = object_get_name(_obj);
-	for (var _v = 1; _v <= $FF; _v++)
+	for (var _v = 1; _v <= _max; _v++)
 	{
-		if (_obj == BubbA && (_v & $10)) continue;
 		if (!is_undefined(g.dm_go_prop[? _name + hex_str(_v) + STR_HP])) array_push(_list, _v);
 	}
 	if (array_length(_list) == 0) array_push(_list, 1);
@@ -2952,8 +2951,8 @@ function tw_prison_step() {
 		var _tries = 0;
 		// waves 2 and 3 only draw mobs that HAVE a stronger version, or "harder" was often the same
 		// one-version mob (zones selftest 11-09: half of wave 3 was v1)
-		while ((_row[0] == ZoraA || (_p.wave >= 2 && array_length(tw_spawn_vers(_row[0])) < 2)) && _tries < 30) { _row = tw_spawn_table_random(); _tries++; } // Zora wants water
-		var _vl  = tw_spawn_vers(_row[0]);
+		while ((_row[0] == ZoraA || (_p.wave >= 2 && array_length(tw_spawn_vers(_row[0], _row[1])) < 2)) && _tries < 30) { _row = tw_spawn_table_random(); _tries++; } // Zora wants water
+		var _vl  = tw_spawn_vers(_row[0], _row[1]);
 		var _nv  = array_length(_vl);
 		var _ver = _vl[(_p.wave <= 1) ? 0 : ((_p.wave >= TW_PRISON_WAVES) ? _nv - 1 : floor((_nv - 1) / 2))];
 		var _ox  = (((_k & 1) == 0) ? 1 : -1) * _face * (32 + 16 * _k);
