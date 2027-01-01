@@ -8,6 +8,12 @@ function update_QuitAppMenu() {
 	    {   // ---------------------------------------------------------------------------------------------
 	        case sub_state_IDLE_CLOSED:{ // ---------------------------------------------------------------------------------------------
 	        will_go_to_continuesave = false;
+	        // title / file select: the first press asks, a second one within 3 s closes the game
+	        var _front = (room==rmB_Title || room==rmB_FileSelect);
+	        var _combo = Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held;
+	        var _fresh = _combo && !(variable_instance_exists(id,"quit_combo_was") && quit_combo_was);
+	        quit_combo_was = _combo;
+	        quit_arm = (_front && variable_instance_exists(id,"quit_arm")) ? max(0, quit_arm-1) : 0;
 	        if (timer){timer--; break;}
         
 	        /*
@@ -31,6 +37,7 @@ function update_QuitAppMenu() {
 	                && !g.Fullscreen_toggled ) // toggling fullscreen can happen earlier in the frame, window_get_fullscreen() will not be accurate here
 	                {
 	                    _qual = true;
+	                    _fresh = true;
 	                    //with(PaletteEditor) _qual = state!=state_EDIT1A && state!=state_EDIT1B && state!=state_BGR_COLOR; // exiting these Dev_PalettePicker states gets priority
 	                }
                 
@@ -39,10 +46,17 @@ function update_QuitAppMenu() {
 	                    if (room==rmB_Title
 	                    ||  room==rmB_FileSelect )
 	                    {
-	                        //sdm("update_QuitAppMenu() -> case sub_state_IDLE_CLOSED -> game_end()");
-	                        dev_bugprobe_quit_sink_log("update_QuitAppMenu_IDLE_CLOSED_game_end");
-	                        game_end(); // Quit app
-	                        return true;
+	                        if (_fresh) // a held combination counts once
+	                        {
+	                            if (quit_arm > 0)
+	                            {
+	                                //sdm("update_QuitAppMenu() -> case sub_state_IDLE_CLOSED -> game_end()");
+	                                dev_bugprobe_quit_sink_log("update_QuitAppMenu_IDLE_CLOSED_game_end");
+	                                game_end(); // Quit app
+	                                return true;
+	                            }
+	                            quit_arm = 180;
+	                        }
 	                    }
 	                    else
 	                    {
