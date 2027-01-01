@@ -28,6 +28,9 @@ function Bot_init2() {
 	GROUND_Y = get_ground_y(x,spawn_yt, 1, GROUND_Y, TID_SOLID1|TID_ONEWY1);
 
 
+	Cover_state = 0; // Bot_draw_cover() reads it for ver 3, whose own set-up is commented out below
+
+
 	switch(ver)
 	{   // ----------------------------------------------------
 	    case 1:{ // Bot
