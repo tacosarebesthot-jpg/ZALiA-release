@@ -1360,6 +1360,7 @@
     {"id":{"name":"Bot_draw","path":"scripts/Bot_draw/Bot_draw.yy",},},
     {"id":{"name":"Bot_draw_cover","path":"scripts/Bot_draw_cover/Bot_draw_cover.yy",},},
     {"id":{"name":"Bot_end","path":"scripts/Bot_end/Bot_end.yy",},},
+    {"id":{"name":"tws_fixsmall","path":"scripts/tws_fixsmall/tws_fixsmall.yy",},},
     {"id":{"name":"Bot_init2","path":"scripts/Bot_init2/Bot_init2.yy",},},
     {"id":{"name":"Bot_udp","path":"scripts/Bot_udp/Bot_udp.yy",},},
     {"id":{"name":"Bot_update","path":"scripts/Bot_update/Bot_update.yy",},},

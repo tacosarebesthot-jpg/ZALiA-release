@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"tws_fixsmall",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"tws_fixsmall",
+  "parent":{
+    "name":"Dev_RmWarping",
+    "path":"folders/Scripts/dev/Dev_RmWarping.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
