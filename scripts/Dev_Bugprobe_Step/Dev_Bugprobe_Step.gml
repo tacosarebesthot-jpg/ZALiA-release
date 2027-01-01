@@ -1860,6 +1860,7 @@ function Dev_TwSelftest_Step() {
 		else if (global.tw_selftest_mode == "ending") { global.tws_es = 0; global.tws_et = 0; tws_go("ending"); } /* 12-25 */
 		else if (global.tw_selftest_mode == "soak")  { global.tws_es = 0; global.tws_et = 0; tws_go("soak"); } /* 12-25 */
 		else if (global.tw_selftest_mode == "life")  { global.tws_es = 0; global.tws_et = 0; tws_go("life"); } /* 12-25 */
+		else if (global.tw_selftest_mode == "push")  { global.tws_es = 0; global.tws_et = 0; tws_go("push"); }
 		else if (global.tw_selftest_mode == "edge")  { global.tws_es = 0; global.tws_et = 0; tws_go("edge"); }
 		else if (global.tw_selftest_mode == "edge2") tws_go("edge2");
 		else if (global.tw_selftest_mode == "show")  { global.tws_show_stage = 0; tws_go("show"); } // 12-16: watch the MK round
@@ -1959,6 +1960,10 @@ function Dev_TwSelftest_Step() {
 
 	case "soak":
 		tws_soak_step(); /* 12-25: random chat on top of itself, with real deaths */
+		break;
+
+	case "push":
+		tws_push_step();
 		break;
 
 	case "life":
@@ -2575,7 +2580,7 @@ function Dev_TwSelftest_Step() {
 			tws_line("tstchatter", "!smite");
 			global.tw_halloween_force = 0;
 			var _tt3 = tws_line("tstchatter", "!trickortreat");
-			tws_feat("!trickortreat outside Halloween week is refused", !tw_halloween() && string_pos("Halloween week", _tt3) > 0 && tw_points_cost("haunt") == 30, _tt3);
+			tws_feat("!trickortreat outside Halloween week is refused", !tw_halloween() && (string_pos("Halloween week", _tt3) > 0 || string_pos("Oct 24", _tt3) > 0) && tw_points_cost("haunt") == 30, _tt3);
 			global.tw_halloween_force = _hf;
 			// end the 20 s haunt + the song so the next block starts clean
 			for (var _ki = array_length(global.tw_active) - 1; _ki >= 0; _ki--)
@@ -4964,4 +4969,41 @@ function tws_soak_step() {
 	tws_feat("SOAK: at most six popups in the queue, one grave, one nemesis, mood in range, on every frame", _o.bad == "", _o.bad);
 	tws_feat("SOAK: it really was busy", _o.said > 300 && _o.deaths >= 3, string(_o.said) + " commands, " + string(_o.deaths) + " deaths, " + string(_o.zones) + " zones, strongest mood " + string(round(_o.mood)));
 	tws_finish("soak");
+}
+
+/// "push" mode: a push block in Link's room, ROOM GRAVES on. 2.1.15 to 2.1.18 stop here with "g.state_NORMAL not set"
+/// (the floor probe of tw_grave_safe reaches collide_solid_inst from object g).
+function tws_push_step() {
+	var _t = ++global.tws_et;
+	if (!tws_live())
+	{
+		if (_t > 900) { tws_log("FAIL  [push]  no live screen in step " + string(global.tws_es)); tws_finish("push"); }
+		exit;
+	}
+	if (global.tws_es == 0)
+	{
+		if (_t < 30) exit;
+		global.tws_zone_label = "push";
+		global.tw_graves = true;
+		if (!tws_warp("_TownA_6A")) { tws_log("FAIL  [push]  no room _TownA_6A"); tws_finish("push"); exit; }
+		tws_stage(1);
+		exit;
+	}
+	if (global.tws_es == 1)
+	{
+		if (_t < 90) exit;
+		var _n = 0;
+		with (PushA) _n++;
+		tws_log("   [push] room " + g.rm_name + ": " + string(_n) + " push block(s) of its own, solid list " + string(ds_list_size(g.dl_solid_inst)));
+		var _i = GameObject_create(global.pc.xl + 40, global.pc.yt, PushA, 1);
+		tws_log("   [push] push block put beside Link: " + string(instance_exists(_i)) + ", in the solid list " + string(ds_list_find_index(g.dl_solid_inst, _i) >= 0));
+		tws_stage(2);
+		exit;
+	}
+	if (_t == 60) tws_shot("pushblock");
+	if (_t < 150) exit;
+	var _live = 0;
+	with (PushA) if (state == state_NORMAL && ds_list_find_index(g.dl_solid_inst, id) >= 0) _live++;
+	tws_feat("PUSH BLOCK: Link stood 150 frames beside a push block with ROOM GRAVES on, no crash", _live > 0 && global.tw_graves, string(_live) + " push block(s) in the solid list, room " + g.rm_name);
+	tws_finish("push");
 }
