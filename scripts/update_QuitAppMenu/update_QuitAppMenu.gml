@@ -242,8 +242,8 @@ function update_QuitAppMenu() {
 	        anim_frame    = 0;
 	        cnt_draw_rows = 0;
 	        cursor_option = 0;
-	        g.gui_state   = g.gui_state_NONE;
-	        //g.gui_state   = gui_state_backup;
+	        // NO: back to where the menu came from. Not OPTIONS (FORCE GAMEOVER opens this menu and closes itself).
+	        g.gui_state   = isVal(gui_state_backup, g.gui_state_PAUSE,g.gui_state_LEVEL_UP,g.gui_state_DIALOGUE1,g.gui_state_DIALOGUE2,g.gui_state_DIALOGUE3) ? gui_state_backup : g.gui_state_NONE;
         
 	        if (will_go_to_continuesave) room_goto_(rmB_ContinueSave);
 	        will_go_to_continuesave = false;
