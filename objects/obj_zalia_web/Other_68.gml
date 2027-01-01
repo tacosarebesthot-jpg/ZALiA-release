@@ -746,6 +746,7 @@ switch (_path)
             var _rw = zweb_qs(_query, _en_key);
             global.tw_enabled = (_rw == "1" || _rw == "true");
             _sm[? "rewards"]  = global.tw_enabled ? "1" : "0"; // stored key unchanged
+            _sm[? "chat_commands"] = _sm[? "rewards"]; global.tw_chat_off = !global.tw_enabled; // the player's own OFF stays
         }
 
         zweb_twitch_cfg_write(_sm);
