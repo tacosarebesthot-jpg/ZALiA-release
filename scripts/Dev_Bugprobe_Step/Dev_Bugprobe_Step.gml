@@ -3888,7 +3888,7 @@ function tws_menus_skull_reacts(_om) {
 	var _place = false, _avail = false, _name = "", _s0 = "", _s1 = "", _help = "", _dchelp = "";
 	with (_om)
 	{
-		_place = (Other_SKULL_REACTS == Other_DEATH_COUNTER + 1 && Other_RESET == Other_SKULL_REACTS + 1);
+		_place = (Other_SKULL_REACTS == Other_DEATH_COUNTER + 1 && Other_MUSIC_ORDER == Other_SKULL_REACTS + 1 && Other_RESET == Other_MUSIC_ORDER + 1);
 		_avail = OptionsMenu_option_is_avail(menu_state_OTHER, Other_SKULL_REACTS);
 		var _dk = "Other" + hex_str(Other_SKULL_REACTS);
 		_name   = string(val(dm_options[?_dk + STR_Option + STR_Text], ""));
@@ -3899,7 +3899,7 @@ function tws_menus_skull_reacts(_om) {
 	}
 	tws_feat("SKULL REACTS row: on the OTHER page right under DEATH COUNTER, OFF / ON, with its help line",
 	         _place && _avail && _name == "SKULL REACTS" && _s0 == "OFF" && _s1 == "ON" && string_pos("BUBBLE", _help) > 0 && string_pos("GANON", _help) > 0,
-	         "row '" + _name + "' " + _s0 + " / " + _s1 + (_place ? "" : "  NOT between DEATH COUNTER and RESET") + (_avail ? "" : "  NOT available") + "  help: " + _help);
+	         "row '" + _name + "' " + _s0 + " / " + _s1 + (_place ? "" : "  NOT between DEATH COUNTER and MUSIC ORDER, RESET") + (_avail ? "" : "  NOT available") + "  help: " + _help);
 	tws_feat("DEATH COUNTER help line no longer says D:N, NEXT TO LIVES", string_pos("D:N", _dchelp) == 0 && string_pos("NEXT TO LIVES", _dchelp) == 0 && string_pos("SKULL", _dchelp) > 0, _dchelp);
 
 	var _v0 = (global.hud_skull_reacts > 0.5);
