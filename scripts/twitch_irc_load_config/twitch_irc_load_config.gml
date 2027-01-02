@@ -181,10 +181,9 @@ function twitch_irc_load_config() {
 
 
 /// @description  tw_chat_on_at_connect() -- a (re)connect turns chat commands on, unless the player switched
-/// them off himself (chat_commands=0). VS CHAT, turned on since, still wants them.
+/// them off himself (chat_commands=0).
 function tw_chat_on_at_connect() {
-	return !(variable_global_exists("tw_chat_off") && global.tw_chat_off)
-	    || (variable_global_exists("tw_vs_mode") && global.tw_vs_mode);
+	return !(variable_global_exists("tw_chat_off") && global.tw_chat_off);
 }
 
 /// @description  tw_chat_switch_save(on) -- the player's CHAT COMMANDS switch, into twitch_config.txt; every

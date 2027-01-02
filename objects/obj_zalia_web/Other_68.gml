@@ -762,7 +762,7 @@ switch (_path)
         if (_want != "")
         {
             global.tw_vs_mode = (_want == "1" || _want == "true");
-            if (global.tw_vs_mode) global.tw_enabled = true;
+            if (global.tw_vs_mode) { global.tw_enabled = true; if (variable_global_exists("tw_chat_off") && global.tw_chat_off) tw_chat_switch_save(true); } /* VS ON asks for chat */
             global.tw_toast       = global.tw_vs_mode ? "VS CHAT MODE ON" : "VS CHAT MODE OFF";
             global.tw_toast_timer = 180;
         }
