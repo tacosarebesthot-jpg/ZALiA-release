@@ -83,6 +83,7 @@ function OptionsMenu_InputConfig_update() {
 	                    }
 	                    else
 	                    {   Calib_active      = true;
+	                        Calib_slot        = Input.gamepad_slot; // one pad from start to end
 	                        Calib_step        = 0;
 	                        Calib_bindings    = "";
 	                        Calib_input_clear = false; // wait for a clean release first
@@ -325,7 +326,7 @@ function OptionsMenu_InputConfig_update() {
 	    var _slot = Input.gamepad_slot;
 
 	    // Pad vanished mid-calibration -> bail safely.
-	    if (_slot == -1)
+	    if (_slot == -1 || _slot != Calib_slot) // gone, or another pad took over: no mixed mapping
 	    {   aud_play_sound(BACK_SOUND1);
 	        Calib_active = false;
 	        Calib_msg = "CONTROLLER LOST";

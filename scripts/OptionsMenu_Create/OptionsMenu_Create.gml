@@ -370,6 +370,7 @@ function OptionsMenu_Create() {
 	// Each step captures one SDL output name from a raw button/axis/hat,
 	// letting us build a mapping for a pad the SDL DB doesn't recognise.
 	Calib_active      = false;
+	Calib_slot        = -1;
 	Calib_step        = 0;
 	Calib_bindings    = ""; // accumulates "a:b0,b:b1,..." as steps complete
 	Calib_input_clear = true; // require a full release between captures
