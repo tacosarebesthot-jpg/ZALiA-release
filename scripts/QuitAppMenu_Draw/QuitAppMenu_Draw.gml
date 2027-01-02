@@ -2,6 +2,17 @@
 function QuitAppMenu_Draw() {
 
 
+	if (variable_instance_exists(id,"quit_arm") && quit_arm > 0)
+	{
+	    var _ask = "PRESS AGAIN TO QUIT";
+	    var _ax  = viewXL() + ((viewW() - (string_length(_ask)<<3))>>1);
+	    var _ay  = viewYT() + viewH() - $18;
+	    draw_sprite_(spr_1x1_WHT,0, _ax-4,_ay-4, -1, (string_length(_ask)<<3)+8, 16, c_black);
+	    pal_swap_set(global.palette_image, PI_MENU1);
+	    draw_text_(_ax,_ay, _ask);
+	    pal_swap_reset();
+	}
+
 	if(!cnt_draw_rows) exit; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 

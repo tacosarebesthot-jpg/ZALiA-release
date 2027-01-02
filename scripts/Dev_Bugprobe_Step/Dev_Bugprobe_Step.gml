@@ -1843,6 +1843,8 @@ function Dev_TwSelftest_Step() {
 		}
 	}
 
+	if (tws_fixsmall()) exit; /* 2.1.19 small fixes: own checks, scripts/tws_fixsmall */
+
 	switch (global.tws_phase)
 	{
 	case "boot":

@@ -8,6 +8,12 @@ function update_QuitAppMenu() {
 	    {   // ---------------------------------------------------------------------------------------------
 	        case sub_state_IDLE_CLOSED:{ // ---------------------------------------------------------------------------------------------
 	        will_go_to_continuesave = false;
+	        // title / file select: the first press asks, a second one within 3 s closes the game
+	        var _front = (room==rmB_Title || room==rmB_FileSelect);
+	        var _combo = ((Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held) || tws_hook("tws_combo"));
+	        var _fresh = _combo && !(variable_instance_exists(id,"quit_combo_was") && quit_combo_was);
+	        quit_combo_was = _combo;
+	        quit_arm = (_front && variable_instance_exists(id,"quit_arm")) ? max(0, quit_arm-1) : 0;
 	        if (timer){timer--; break;}
         
 	        /*
@@ -25,12 +31,13 @@ function update_QuitAppMenu() {
 	            ||  (g.room_type=="A" && isVal(g.gui_state, g.gui_state_NONE,g.gui_state_PAUSE,g.gui_state_LEVEL_UP,g.gui_state_DIALOGUE1,g.gui_state_DIALOGUE2,g.gui_state_DIALOGUE3)) )
 	            //||  (g.room_type=="C" && !g.overworld.dest_dist) 
 	            {
-	                var _qual = Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held; // hold RT + hold LT + hold Select
+	                var _qual = ((Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held) || tws_hook("tws_combo")); // hold RT + hold LT + hold Select
 	                if(!_qual 
-	                &&  keyboard_check_pressed(vk_escape) 
+	                &&  (keyboard_check_pressed(vk_escape) || tws_hook("tws_esc")) 
 	                && !g.Fullscreen_toggled ) // toggling fullscreen can happen earlier in the frame, window_get_fullscreen() will not be accurate here
 	                {
 	                    _qual = true;
+	                    _fresh = true;
 	                    //with(PaletteEditor) _qual = state!=state_EDIT1A && state!=state_EDIT1B && state!=state_BGR_COLOR; // exiting these Dev_PalettePicker states gets priority
 	                }
                 
@@ -39,10 +46,17 @@ function update_QuitAppMenu() {
 	                    if (room==rmB_Title
 	                    ||  room==rmB_FileSelect )
 	                    {
-	                        //sdm("update_QuitAppMenu() -> case sub_state_IDLE_CLOSED -> game_end()");
-	                        dev_bugprobe_quit_sink_log("update_QuitAppMenu_IDLE_CLOSED_game_end");
-	                        game_end(); // Quit app
-	                        return true;
+	                        if (_fresh) // a held combination counts once
+	                        {
+	                            if (quit_arm > 0)
+	                            {
+	                                //sdm("update_QuitAppMenu() -> case sub_state_IDLE_CLOSED -> game_end()");
+	                                dev_bugprobe_quit_sink_log("update_QuitAppMenu_IDLE_CLOSED_game_end");
+	                                game_end(); // Quit app
+	                                return true;
+	                            }
+	                            quit_arm = 180;
+	                        }
 	                    }
 	                    else
 	                    {
@@ -104,7 +118,7 @@ function update_QuitAppMenu() {
 	        //var _CONFIRM =(Input.Pause_held && !(Input.heldPrev&Input.S)) 
 	        //             || keyboard_check_pressed(vk_enter);
 	        var _CANCEL  = Input.GP_Other1_pressed  // gp2: xbox 'B'
-	                    || keyboard_check_pressed(vk_escape);
+	                    || (keyboard_check_pressed(vk_escape) || tws_hook("tws_esc"));
 	        if (_CONFIRM 
 	        ||  _CANCEL )
 	        {
@@ -242,8 +256,8 @@ function update_QuitAppMenu() {
 	        anim_frame    = 0;
 	        cnt_draw_rows = 0;
 	        cursor_option = 0;
-	        g.gui_state   = g.gui_state_NONE;
-	        //g.gui_state   = gui_state_backup;
+	        // NO: back to where the menu came from. Not OPTIONS (FORCE GAMEOVER opens this menu and closes itself).
+	        g.gui_state   = isVal(gui_state_backup, g.gui_state_PAUSE,g.gui_state_LEVEL_UP,g.gui_state_DIALOGUE1,g.gui_state_DIALOGUE2,g.gui_state_DIALOGUE3) ? gui_state_backup : g.gui_state_NONE;
         
 	        if (will_go_to_continuesave) room_goto_(rmB_ContinueSave);
 	        will_go_to_continuesave = false;

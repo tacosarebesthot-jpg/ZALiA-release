@@ -31,7 +31,8 @@ function options_reset_to_defaults() {
 		g.all_bg_black_only         = false; // BLACK BGR
 		g.anarkhyaOverworld_enabled = false; // ANARKHYA OW
 	}
-	global.Halloween1_enabled     = (current_month == 10 && current_day == 31); // HALLOWEEN: the g_Create rule
+	global.halloween_mode         = 0; // HALLOWEEN: AUTO
+	halloween_refresh();
 	global.game_font_idx          = max(0, ds_list_find_index(global.dl_game_font, spr_Font1));
 	global.HUD_state              = 2;
 	global.QuestTimer_show        = false;

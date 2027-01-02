@@ -74,7 +74,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 	    if (_v == "spell" || _v == "magic")
 	    {
 	        var _ga = string_lower(tw_trim(string(_arg)));
-	        if (_ga == "life" || _ga == "protect" || _ga == "shield" || _ga == "reflect" || _ga == "jump" || _ga == "fairy" || _ga == "fary") _gate_v = _ga;
+	        if (tw_spell_bit(_ga) & (SPL_PRTC | SPL_JUMP | SPL_LIFE | SPL_FARY | SPL_RFLC | SPL_CUCO)) _gate_v = "heal"; // every spelling of a helping spell
 	    }
 	    switch (_gate_v)
 	    {
@@ -867,11 +867,13 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					break;
 				}
 				var _obj  = _row[0];
-				var _nver = _row[1];
-				var _ver  = 1;
-				if (_sp_rand)            _ver = 1 + irandom(max(0, _nver - 1));
-				else if (_sp_ver >= 99)  _ver = _nver;
-				else if (_sp_ver >= 1)   _ver = clamp(_sp_ver, 1, _nver);
+				var _vers = tw_spawn_vers(_obj, _row[1]);
+				var _nver = array_length(_vers);
+				var _vnum = 1; // 1st, 2nd... of the versions the data has
+				if (_sp_rand)            _vnum = 1 + irandom(max(0, _nver - 1));
+				else if (_sp_ver >= 99)  _vnum = _nver;
+				else if (_sp_ver >= 1)   _vnum = clamp(floor(_sp_ver), 1, _nver);
+				var _ver  = _vers[_vnum - 1];
 				var _face = (global.pc.xScale < 0) ? -1 : 1;
 				for (var _sc = 0; _sc < _sp_cnt; _sc++)
 				{
@@ -879,7 +881,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					if (_sid != noone && instance_exists(_sid)) _sid.tw_spawned = true;
 				}
 				if (_sp_rand) _sp_name = _row[2];
-				if (_nver > 1) _sp_name += " v" + string(_ver);
+				if (_nver > 1) _sp_name += " v" + string(_vnum);
 				// MOD: brief i-frames so mobs spawned on top of the PC can't hit him before he reacts.
 				// NOT frames -- this field only decrements when timer_b wraps (~21 frames, see
 				// update_game_timers:18), so 48 was ~16 SECONDS of invulnerability, which is what
@@ -1905,7 +1907,7 @@ function twitch_apply(_verb, _arg, _who, _dur) {
 					break;
 				}
 				global.tw_tot_last[$ _tk] = current_time;
-				if (irandom(1) == 0)
+				if (irandom(1) == 0 && !_no_reprieve) // VS CHAT / NO MERCY: the trick only
 				{
 					adjust_stat(9999, 9999);
 					global.tw_toast       = _who_s + " -> " + tw_pick_main(["TREAT! full hearts and magic", "TREAT! all full. no rocks."]);
@@ -2610,6 +2612,18 @@ function tw_spawn_table() {
 	];
 	return _t;
 }
+/// @description  tw_spawn_vers(obj, max) -- of the table row's versions 1..max, those with data in dm_go_prop.
+/// "v2" in chat means the 2nd of this list.
+function tw_spawn_vers(_obj, _max) {
+	var _list = [];
+	var _name = object_get_name(_obj);
+	for (var _v = 1; _v <= _max; _v++)
+	{
+		if (!is_undefined(g.dm_go_prop[? _name + hex_str(_v) + STR_HP])) array_push(_list, _v);
+	}
+	if (array_length(_list) == 0) array_push(_list, 1);
+	return _list;
+}
 function tw_spawn_table_random() {
 	var _t = tw_spawn_table();
 	return _t[irandom(array_length(_t) - 1)];
@@ -2937,9 +2951,10 @@ function tw_prison_step() {
 		var _tries = 0;
 		// waves 2 and 3 only draw mobs that HAVE a stronger version, or "harder" was often the same
 		// one-version mob (zones selftest 11-09: half of wave 3 was v1)
-		while ((_row[0] == ZoraA || (_p.wave >= 2 && _row[1] < 2)) && _tries < 30) { _row = tw_spawn_table_random(); _tries++; } // Zora wants water
-		var _nv  = _row[1];
-		var _ver = (_p.wave <= 1) ? 1 : ((_p.wave >= TW_PRISON_WAVES) ? _nv : 1 + floor((_nv - 1) / 2));
+		while ((_row[0] == ZoraA || (_p.wave >= 2 && array_length(tw_spawn_vers(_row[0], _row[1])) < 2)) && _tries < 30) { _row = tw_spawn_table_random(); _tries++; } // Zora wants water
+		var _vl  = tw_spawn_vers(_row[0], _row[1]);
+		var _nv  = array_length(_vl);
+		var _ver = _vl[(_p.wave <= 1) ? 0 : ((_p.wave >= TW_PRISON_WAVES) ? _nv - 1 : floor((_nv - 1) / 2))];
 		var _ox  = (((_k & 1) == 0) ? 1 : -1) * _face * (32 + 16 * _k);
 		var _sid = GameObject_create(global.pc.xl + _ox, global.pc.yt, _row[0], _ver);
 		if (_sid != noone && instance_exists(_sid)) { _sid.tw_spawned = true; array_push(_p.ids, _sid); }

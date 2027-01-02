@@ -209,9 +209,9 @@ function OptionsMenu_Draw_Other() {
 
 	        // --------------------------------------------------------------------
 	        case Other_HALLOWEEN1:{
-	        _text = val(dm_options[?_dk+hex_str(global.Halloween1_enabled)  +STR_Text],_STR_UNDEFINED);
+	        _text = val(dm_options[?_dk+hex_str(global.halloween_mode)      +STR_Text],_STR_UNDEFINED);
 	             if (_i==Other_cursor)          _pi = PI_MENU1;
-	        else if(!global.Halloween1_enabled) _pi = PI_DARK1;
+	        else if( global.halloween_mode==2)  _pi = PI_DARK1;
 	        else                                _pi = PI_MENU2;
 	        break;}
 

@@ -125,6 +125,8 @@ function Input_update2a() {
 	    Pause_pressed = true;
 	    global.dev_inject_pause = false;
 	}
+	if (tws_hook("tws_attack")) { Attack_pressed = B; global.tws_attack = false; } // self-test only
+	if (tws_hook("tws_magic"))  { Magic_pressed  = E; global.tws_magic  = false; }
 
 
 	// Released

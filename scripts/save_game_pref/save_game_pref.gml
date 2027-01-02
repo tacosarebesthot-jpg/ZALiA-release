@@ -35,7 +35,7 @@ function save_game_pref() {
 	_dm_save_data[?STR_Frenzy+STR_Stab]                     = g.mod_StabFrenzy;
 	_dm_save_data[?STR_Cucco+STR_Spell+"02"+STR_Preference] = g.CuccoSpell2_Option;
 	_dm_save_data[?STR_Overworld+STR_Mark+STR_Hidden+STR_Exit] = g.HiddenExitIndicator_enabled;
-	_dm_save_data[?STR_Halloween+"01"]                      = global.Halloween1_enabled;
+	_dm_save_data[?STR_Halloween+"02"]                      = variable_global_exists("halloween_mode") ? global.halloween_mode : 0;
 	_dm_save_data[?"Christmas01"]                           = global.Christmas_enabled;
 	_dm_save_data[?"LowHPBeepDisabled"]                     = global.LowHPBeep_disabled;
 	_dm_save_data[?"StartWithReflect"]                      = global.start_with_reflect;

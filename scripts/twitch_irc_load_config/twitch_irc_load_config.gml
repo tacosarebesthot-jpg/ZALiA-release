@@ -49,6 +49,7 @@ function twitch_irc_load_config() {
 	var _cooldown = global.tw_irc_cooldown_frames;
 	var _effect   = global.tw_effect_secs;
 	var _autoconnect = (variable_global_exists("tw_irc_autoconnect") && global.tw_irc_autoconnect) ? 1 : 0;
+	global.tw_chat_off = false; // chat_commands=0: the player's own OFF (tw_chat_switch_save)
 	global.tw_irc_tls = false; // the file decides, every load: a removed tls= line used to leave TLS on until restart
 
 	while (!file_text_eof(_fh))
@@ -100,6 +101,7 @@ function twitch_irc_load_config() {
 			case "help_card":      global.tw_help_card       = (tw_num(_val, 0) != 0); break;
 			case "cmd_prices":     global.tw_cmd_prices      = (tw_num(_val, 1) != 0); break;
 			case "halloween":      global.tw_halloween_force = tw_num(_val, -1); break; // 1 = on, 0 = off, else the calendar (Oct 24-31)
+			case "chat_commands":  global.tw_chat_off        = (tw_num(_val, 1) == 0); break; // only the player's own switch writes it
 			case "inf_lives":      global.tw_inf_lives       = (tw_num(_val, 0) != 0); break; // Lane 10-28: the life count never drops
 			case "cmd_sound_name": if (string(_val) != "") global.tw_cmd_sound_name = string(_val); break;
 			case "first_use_hint": global.tw_first_use_hint  = (tw_num(_val, 0) != 0); break;
@@ -175,6 +177,35 @@ function twitch_irc_load_config() {
 	global.tw_irc_autoconnect = (_autoconnect != 0);
 	global.tw_irc_status = "idle"; // config valid -- ready to connect
 	return true;
+}
+
+
+/// @description  tw_chat_on_at_connect() -- a (re)connect turns chat commands on, unless the player switched
+/// them off himself (chat_commands=0).
+function tw_chat_on_at_connect() {
+	return !(variable_global_exists("tw_chat_off") && global.tw_chat_off);
+}
+
+/// @description  tw_chat_switch_save(on) -- the player's CHAT COMMANDS switch, into twitch_config.txt; every
+/// other line stays as it is. A new key on purpose: old rewards=0 lines were never read by the game.
+function tw_chat_switch_save(_on) {
+	global.tw_chat_off = !_on;
+	var _path = working_directory + "twitch_config.txt", _text = "";
+	if (file_exists(_path))
+	{
+		var _fh = file_text_open_read(_path);
+		if (_fh == -1) return false; // unreadable: do not write over the token
+		while (!file_text_eof(_fh))
+		{
+			var _l = file_text_read_string(_fh);
+			file_text_readln(_fh);
+			var _eq = string_pos("=", _l);
+			if (_eq > 1 && string_lower(tw_trim(string_copy(_l, 1, _eq - 1))) == "chat_commands") continue;
+			_text += _l + "\r\n";
+		}
+		file_text_close(_fh);
+	}
+	return file_text_write_atomic(_path, _text + "chat_commands=" + (_on ? "1" : "0") + "\r\n");
 }
 
 

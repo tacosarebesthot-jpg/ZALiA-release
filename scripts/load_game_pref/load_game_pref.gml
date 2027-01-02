@@ -185,8 +185,10 @@ function load_game_pref() {
 	_val = _dm_FILE_DATA[?STR_Rando+STR_Dungeon+STR_Tileset];
 	if(!is_undefined(_val)) global.RandoDungeonTilesets_enabled = _val;
 
-	_val = _dm_FILE_DATA[?STR_Halloween+"01"];
-	if(!is_undefined(_val)) global.Halloween1_enabled = _val;
+	// "01" held the on/off value of the first start date for good, so it is no longer read
+	_val = _dm_FILE_DATA[?STR_Halloween+"02"];
+	if(!is_undefined(_val)) global.halloween_mode = _val;
+	halloween_refresh();
 
 	_val = _dm_FILE_DATA[?"LowHPBeepDisabled"];
 	if(!is_undefined(_val)) global.LowHPBeep_disabled = _val;
