@@ -95,7 +95,7 @@ function tws_fx_spawn(_s) {
 				_n++;
 				array_push((_tb[_r][2] == "bot") ? _last : _all, [_tb[_r][2], _tb[_r][0], _v]);
 			}
-			array_push((_tb[_r][2] == "bot") ? _last : _rows, _tb[_r][2]);
+			if (_tb[_r][2] != "bot") array_push(_rows, _tb[_r][2]); /* bot comes last, added below */
 		}
 		_s.vers = array_concat(_all, _last); // bot last: on the old code bot v3 stops the game
 		_s.rows = array_concat(_rows, ["bot"]);
