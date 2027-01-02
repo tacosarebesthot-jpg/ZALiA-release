@@ -182,7 +182,7 @@ function tws_fx_spawn(_s) {
 			var _vl = tw_spawn_vers(_tb2[_r2][0], _tb2[_r2][1]);
 			for (var _n2 = 0; _n2 < array_length(_vl); _n2++) array_push(_s.q, [_tb2[_r2][2], _tb2[_r2][0], _n2 + 1, _vl[_n2]]);
 		}
-		_s.i = 0; _s.bad = ""; _s.wait = true;
+		_s.i = 0; _s.bad = ""; _s.kbad = ""; _s.named = ""; _s.nk = 0; _s.wait = true;
 		tws_warp("_TownA_6A");
 		tws_fx_step(_s, 10);
 		return false;
@@ -197,12 +197,14 @@ function tws_fx_spawn(_s) {
 		if (_s.i >= array_length(_s.q))
 		{
 			tws_feat("chat spawn: every enemy and version shows on screen and the game runs 3 s with it", _s.bad == "", string(array_length(_s.q)) + " spawns" + _s.bad);
+			tws_feat("chat spawn: every enemy dies the way a sword kill does it and the game goes on", _s.kbad == "",
+			         string(_s.nk) + " killed" + _s.kbad + ((_s.named == "") ? "" : "; named, not failed:" + _s.named));
 			return true;
 		}
 		var _m = _s.q[_s.i];
 		if (_s.t == 1)
 		{
-			_s.on = 0; _s.got = false;
+			_s.on = 0; _s.got = false; _s.kt = 0; _s.dead = [];
 			tws_log("   send !spawn " + _m[0] + " v" + string(_m[2]));
 			twitch_apply("spawn", _m[0] + " v" + string(_m[2]), "tstspawn", 0);
 		}
@@ -216,13 +218,91 @@ function tws_fx_spawn(_s) {
 				if (visible && x > viewXL() - 16 && x < viewXL() + viewW() + 16 && y > viewYT() - 16 && y < viewYT() + viewH() + 16) _in = true;
 			}
 		}
-		if (_here) _s.got = true;
-		if (_in) _s.on++;
+		// kills pay XP: no level-up menu in the middle of the list
+		f.xp = 0; f.xpPending = 0;
+		if (g.gui_state == g.gui_state_LEVEL_UP) g.gui_state = g.gui_state_NONE;
+		if (_s.t <= 180 && _here) _s.got = true;
+		if (_s.t <= 180 && _in) _s.on++;
 		if (_s.t == 90) tws_shot("spawn_" + _m[0] + "_v" + string(_m[2]));
-		if (_s.t >= 180)
+		var _tag = _m[0] + " v" + string(_m[2]);
+		if (_s.t == 180)
 		{
-			tws_log("   " + _m[0] + " v" + string(_m[2]) + " (data " + hex_str(_m[3]) + "): on screen " + string(_s.on) + " of 180 frames");
+			tws_log("   " + _tag + " (data " + hex_str(_m[3]) + "): on screen " + string(_s.on) + " of 180 frames");
 			if (!_s.got || _s.on == 0) _s.bad += " " + _m[0] + "/v" + string(_m[2]) + (_s.got ? " never on screen" : " not spawned");
+		}
+		var _done = false;
+		// then kill it through damage_gob(), the call a sword hit makes; one that is not in its normal state gets 2 s more
+		if (_s.t > 180 && _s.kt == 0)
+		{
+			var _live = [], _busy = false;
+			with (all)
+			{
+				if (variable_instance_exists(id, "tw_spawned") && tw_spawned && object_index == _m[1])
+				{
+					array_push(_live, id);
+					if (state != state_NORMAL) _busy = true;
+				}
+			}
+			if (_busy && _s.t < 300) return false;
+			if (array_length(_live) == 0)
+			{
+				tws_log("   " + _tag + " killed: nothing left to kill");
+				_s.named += " " + _tag + " (gone by itself before the kill)";
+				_done = true;
+			}
+			else
+			{
+				_s.before = [];
+				with (Enemy) array_push(_s.before, id);
+			}
+			for (var _k = 0; _k < array_length(_live); _k++)
+			{
+				with (_live[_k])
+				{
+					// the same bits GOB_body_collide_pc_sword reads: can any sword attack take hp?
+					var _hurts = ((react_sword | (react_sword >> 8)) & $FF) & ~(react_sword >> $18);
+					if (!_hurts || is_ancestor_(object_index, Item, FaBlA, CrHoA))
+					{
+						tws_log("   " + _tag + " killed: no, a sword cannot take its hp");
+						_s.named += " " + _tag + " (a sword cannot hurt it)";
+					}
+					else
+					{
+						if (state == state_NORMAL) damage_gob(id, max(hp, 0), false);
+						if (state == state_EXPLODE && hp <= 0) { array_push(_s.dead, id); _s.nk++; }
+						else
+						{
+							tws_log("   " + _tag + " killed: NOT marked defeated, state " + hex_str(state) + " hp " + string(hp));
+							_s.kbad += " " + _m[0] + "/v" + string(_m[2]);
+						}
+					}
+				}
+			}
+			if (array_length(_s.dead) > 0) _s.kt = _s.t;
+			else _done = true;
+		}
+		// 90 frames of death effect, drop and whatever takes its place
+		else if (_s.kt > 0 && _s.t >= _s.kt + 90)
+		{
+			var _new = "";
+			with (Enemy)
+			{
+				if (!array_contains(_s.before, id)) { _new += " " + object_get_name(object_index); tw_spawned = true; }
+			}
+			var _left = "";
+			for (var _d = 0; _d < array_length(_s.dead); _d++)
+			{
+				var _id = _s.dead[_d];
+				if (instance_exists(_id) && _id.state != 0 && _id.state != _id.state_DROP) _left += " state " + hex_str(_id.state);
+			}
+			var _how = (_new != "") ? "replaced by" + _new : ((_left != "") ? "still there," + _left : "gone");
+			tws_log("   " + _tag + " killed: " + _how);
+			if (_left != "") _s.named += " " + _tag + " (still there after 90 frames)";
+			tws_shot("killed_" + _m[0] + "_v" + string(_m[2]));
+			_done = true;
+		}
+		if (_done)
+		{
 			tws_fx_clear(); g.gui_state = g.gui_state_NONE;
 			_s.i++; _s.t = 0;
 			if (room != _s.rm) { tws_log("   room changed, warping back"); tws_warp("_TownA_6A"); _s.wait = true; }
