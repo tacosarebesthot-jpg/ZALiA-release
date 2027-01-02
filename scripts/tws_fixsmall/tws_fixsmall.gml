@@ -105,7 +105,8 @@ function tws_fx_spawn(_s) {
 	}
 	if (_s.step == 3) // "!spawn <name> <word>", one call per frame
 	{
-		static _words = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v0", "red", "blue", ""];
+		static _words = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v0", "v99", "red", "blue", "",
+			"0", "-1", "9", "1.5", "99999999999999999999", "banana", "🎉"];
 		if (_s.ri >= array_length(_s.rows))
 		{
 			tws_feat("every version chat can type exists in the enemy's data (" + string(_s.sent) + " spawn lines)", _s.bad == "", (_s.bad == "") ? "all exist" : "missing:" + _s.bad);
@@ -171,6 +172,63 @@ function tws_fx_spawn(_s) {
 		return false;
 	}
 	if (_s.step == 7) { _s.k = 0; _s.bad = ""; _s.seen = 0; tws_fx_step(_s, 8); return false; }
+	// every version chat can reach, spawned by chat and left alive for 3 s: it must show on screen, the game must live
+	if (_s.step == 9)
+	{
+		var _tb2 = tw_spawn_table();
+		_s.q = [];
+		for (var _r2 = 0; _r2 < array_length(_tb2); _r2++)
+		{
+			var _vl = tw_spawn_vers(_tb2[_r2][0], _tb2[_r2][1]);
+			for (var _n2 = 0; _n2 < array_length(_vl); _n2++) array_push(_s.q, [_tb2[_r2][2], _tb2[_r2][0], _n2 + 1, _vl[_n2]]);
+		}
+		_s.i = 0; _s.bad = ""; _s.wait = true;
+		tws_warp("_TownA_6A");
+		tws_fx_step(_s, 10);
+		return false;
+	}
+	if (_s.step == 10)
+	{
+		if (_s.wait)
+		{
+			if (_s.t > 60 && tws_live()) { _s.wait = false; _s.rm = room; _s.t = 0; }
+			return false;
+		}
+		if (_s.i >= array_length(_s.q))
+		{
+			tws_feat("chat spawn: every enemy and version shows on screen and the game runs 3 s with it", _s.bad == "", string(array_length(_s.q)) + " spawns" + _s.bad);
+			return true;
+		}
+		var _m = _s.q[_s.i];
+		if (_s.t == 1)
+		{
+			_s.on = 0; _s.got = false;
+			tws_log("   send !spawn " + _m[0] + " v" + string(_m[2]));
+			twitch_apply("spawn", _m[0] + " v" + string(_m[2]), "tstspawn", 0);
+		}
+		global.pc.iframes_timer = max(global.pc.iframes_timer, 30); // Link must outlive the whole list
+		var _here = false, _in = false;
+		with (all)
+		{
+			if (variable_instance_exists(id, "tw_spawned") && tw_spawned && object_index == _m[1])
+			{
+				_here = true;
+				if (visible && x > viewXL() - 16 && x < viewXL() + viewW() + 16 && y > viewYT() - 16 && y < viewYT() + viewH() + 16) _in = true;
+			}
+		}
+		if (_here) _s.got = true;
+		if (_in) _s.on++;
+		if (_s.t == 90) tws_shot("spawn_" + _m[0] + "_v" + string(_m[2]));
+		if (_s.t >= 180)
+		{
+			tws_log("   " + _m[0] + " v" + string(_m[2]) + " (data " + hex_str(_m[3]) + "): on screen " + string(_s.on) + " of 180 frames");
+			if (!_s.got || _s.on == 0) _s.bad += " " + _m[0] + "/v" + string(_m[2]) + (_s.got ? " never on screen" : " not spawned");
+			tws_fx_clear(); g.gui_state = g.gui_state_NONE;
+			_s.i++; _s.t = 0;
+			if (room != _s.rm) { tws_log("   room changed, warping back"); tws_warp("_TownA_6A"); _s.wait = true; }
+		}
+		return false;
+	}
 	// prison: run the three waves with the ticker the game itself uses
 	if (_s.t == 1) { global.tw_prison = { rm: room, wave: 0, ids: [], wave_frames: 0, gap: 0 }; global.tw_prison_on = true; }
 	var _p = global.tw_prison;
@@ -185,7 +243,12 @@ function tws_fx_spawn(_s) {
 	if (_over)
 	{
 		tws_fx_clear(); _s.k++; _s.t = 0;
-		if (_s.k >= 40) { tws_feat("prison waves only use versions that exist", _s.bad == "", string(_s.seen) + " mobs in " + string(_s.k) + " prisons" + _s.bad); return true; }
+		if (_s.k >= 40)
+		{
+			tws_feat("prison waves only use versions that exist", _s.bad == "", string(_s.seen) + " mobs in " + string(_s.k) + " prisons" + _s.bad);
+			if (global.tw_selftest_mode != "fix_spawn") return true;
+			tws_fx_step(_s, 9);
+		}
 	}
 	return false;
 }
@@ -203,6 +266,10 @@ function tws_fx_sweep(_s) {
 		"hold", "statis", "stais", "balance", "point", "mypoints", "invisible", "invis", "ghosts", "drop", "block", "squash", "reroll",
 		"reshuffleenemies", "enemyreshuffle", "reshuffler", "poll", "votes", "leaderboard", "leaders", "rich", "richest", "killers", "blame",
 		"deaths", "killcount", "hunt", "blobs", "owmobs", "overworldmobs", "ow", "jail", "lockdown", "warp", "teleport", "tp", "boulders", "rocks",
+		"all", "anticlaus", "antiklaus", "christmasmetal", "crouch", "crouchstab", "darksanta", "down", "downstab", "downthrust", "dr", "drmario", "dstab",
+		"duck", "duckstab", "everything", "evilsanta", "highstab", "lowstab", "magic", "mario2", "mariobros2", "mega2", "metalchristmas", "metalxmas", "mm2",
+		"smb2", "snd_kahn_best", "snd_kahn_bow2me", "snd_kahn_feelpower", "snd_kahn_fool", "snd_kahn_laugh2", "snd_kahn_neverwin", "snd_kahn_nuthin",
+		"snd_kahn_willdie", "stab", "supermario2", "sword", "thrust", "upstab", "upthrust", "ustab", "xmasmetal",
 		"roadblock", "rockwall", "slap", "catslaps", "cat_slap", "flash", "flashbag", "flash_bang", "nice", "save", "calc", "close", "ok", "fake", "ty"];
 	static _args = ["", "0", "-1", "9", "v0", "v3", "v9", "1.5", "99999999999999999999", "banana", "🎉"];
 	if (_s.step < 2)
@@ -222,7 +289,9 @@ function tws_fx_sweep(_s) {
 		{
 			tws_feat("every chat command took every odd argument without stopping the game", true, string(_s.sent) + " calls, " + string(array_length(_s.verbs)) + " names");
 			global.tw_halloween_force = _s.keep.hw;
-			return true;
+			_s.li = 0; _s.tts = variable_global_exists("tts_on") && global.tts_on; _s.cd = global.tw_irc_cooldown_frames; _s.hb = global.home_build;
+			tws_fx_step(_s, 5);
+			return false;
 		}
 		var _v = _s.verbs[_s.vi];
 		global.tw_halloween_force = 1; // so the two Halloween verbs do their work
@@ -230,6 +299,31 @@ function tws_fx_sweep(_s) {
 		twitch_apply(_v, _args[_s.ai], "tst" + string(_s.sent), 0);
 		_s.sent++; _s.ai++; _s.t = 0;
 		if (_s.ai >= array_length(_args)) { _s.ai = 0; tws_fx_step(_s, 4); }
+		return false;
+	}
+	// whole chat lines: what only the line parser knows (!say, !ignore, !z2..., glued numbers), viewer and mod
+	if (_s.step == 5)
+	{
+		static _cmds = ["say", "z2say", "bug", "shutup", "ttsstop", "z2shutup", "ignore", "mute", "unignore", "unmute",
+			"z2spawn", "spawn4", "hurt99999999999999999999", "z2bet", "!", "vote"]; // vote last: a running one eats chat
+		var _na = array_length(_args), _total = array_length(_cmds) * _na * 2;
+		global.tts_on = false; global.tw_irc_cooldown_frames = 0; // no voice from a test game
+		global.home_build = false; // and !bug writes and sends no report
+		if (_s.li >= _total)
+		{
+			global.tts_on = _s.tts; global.tw_irc_cooldown_frames = _s.cd; global.home_build = _s.hb;
+			tws_feat("every odd chat line went through the line parser without stopping the game", true, string(_total) + " lines");
+			tws_fx_clear();
+			return true;
+		}
+		var _a = _args[(_s.li div 2) mod _na];
+		var _line = (((_s.li mod 2) == 1) ? "@badges=moderator/1 " : "") + ":tstline!tstline@tstline.tmi.twitch.tv PRIVMSG #tst :!"
+			+ _cmds[(_s.li div 2) div _na] + ((_a == "") ? "" : " " + _a);
+		tws_log("   line " + _line);
+		twitch_irc_handle_line(_line);
+		tw_ignore_remove("tstline");
+		_s.li++;
+		if ((_s.li mod 11) == 0) { tws_fx_clear(); g.gui_state = g.gui_state_NONE; }
 		return false;
 	}
 	// between two commands: let the effects run a moment, then put the room back
@@ -511,6 +605,7 @@ function tws_fx_pad(_s) {
 		"GP_Spell_Next_held", "GP_Spell_Prev_held", "GP_Jukebox_Next_held", "GP_Jukebox_Prev_held",
 		"GP_Other1_held", "GP_Other2_held", "GP_Other3_held", "GP_Other4_held", "GP_Other5_held", "GP_Other6_held"];
 	global.tws_pads = [];
+	tws_fx_home(-1);
 	Input.gamepad_slot = 6;
 	for (var _i = 0; _i < array_length(_held); _i++) variable_instance_set(Input.id, _held[_i], true);
 	tws_fx_pad_event("gamepad lost", 6);
