@@ -24,6 +24,10 @@ function Input_Create() {
 
 	gamepad_slot = -1; // -1: No gamepad connected
 	gamepad_name = undefined;
+	gamepad_guid = "";     // of the pad whose layout is loaded
+	pad_away      = false;   // player 1's pad dropped out and has not come back
+	pad_home_slot = -1;      // where it was, and which model: it gets control back when it returns
+	pad_home_guid = "";
 
 
 	// ── CO-OP P2 (fairy) input ── gated everywhere on global.coop_enabled (OFF by default).

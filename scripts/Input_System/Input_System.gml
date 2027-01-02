@@ -13,7 +13,14 @@ function Input_System(_fake = undefined) { // _fake: the self-test's event
 	        // =========================================================================
 	        // ------------------------------------------------------------------
 	        case "gamepad discovered":{
-	        if (gamepad_slot==-1) gamepad_slot = _SLOT;
+	        // player 1's own pad coming back takes over again; with two of one model the old slot number wins
+	        if (_SLOT != gamepad_slot_p2 && pad_home_guid != "" && (pad_away || _SLOT == pad_home_slot) && input_pad_guid(_SLOT) == pad_home_guid)
+	        {
+	            if (gamepad_slot != _SLOT) input_pad_clear_held(); // whatever the stand-in pad was holding
+	            gamepad_slot = _SLOT;
+	            pad_away     = false;
+	        }
+	        else if (gamepad_slot==-1) gamepad_slot = _SLOT;
 	        // CO-OP P2 is NOT auto-captured on connect anymore. The old auto-bind of the
 	        // first "extra" slot made a single physical controller that enumerates as TWO
 	        // gamepad slots (e.g. a PS4 pad through DS4Windows = native DS4 + emulated
@@ -57,6 +64,7 @@ function Input_System(_fake = undefined) { // _fake: the self-test's event
 	        if (gamepad_slot == _SLOT)
 	        {
 	            input_pad_clear_held(); // buttons held at the moment of the loss stayed held for good
+	            if (!pad_away) { pad_away = true; pad_home_slot = _SLOT; pad_home_guid = gamepad_guid; } // a lost stand-in does not become home
 	            gamepad_slot = input_pad_other(_SLOT); // another connected pad takes over, with its own layout
 	            if (gamepad_slot != -1) input_pad_layout(gamepad_slot);
 	        }
@@ -79,6 +87,7 @@ function Input_System(_fake = undefined) { // _fake: the self-test's event
 function input_pad_layout(_SLOT) {
 
 	gamepad_name = gamepad_get_description(_SLOT);
+	gamepad_guid = input_pad_guid(_SLOT);
 
         var _num = dm_UserInputConfig[?gamepad_name+"_gamepad_num"];
         if(!is_undefined(_num))
@@ -117,6 +126,12 @@ function input_pad_layout(_SLOT) {
         {
             gamepad_set_default();
         }
+}
+
+/// @description  input_pad_guid(slot) -- global.tws_guids: the self-test's stand-in, by slot number.
+function input_pad_guid(_slot) {
+	if (variable_global_exists("tws_guids") && is_struct(global.tws_guids)) return global.tws_guids[$ string(_slot)] ?? "";
+	return gamepad_get_guid(_slot);
 }
 
 /// @description  input_pad_clear_held() -- (Input) a pad that is gone holds no buttons
