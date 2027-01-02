@@ -367,6 +367,11 @@ function tws_fx_chat(_s) {
 	var _off = !global.tw_enabled;
 	var _after = tws_fx_reconnect();
 	tws_feat("chat commands switched OFF in the menu stay off after a reconnect", _off && !_after, "row gave off=" + string(_off) + ", after connect enabled=" + string(_after) + ", file chat_commands=" + tws_cfg_read("chat_commands"));
+	var _vs1 = variable_global_exists("tw_vs_mode") && global.tw_vs_mode;
+	global.tw_vs_mode = true;
+	var _vsoff = tws_fx_reconnect();
+	global.tw_vs_mode = _vs1;
+	tws_feat("switched OFF stays off at a reconnect while VS CHAT is on", !_vsoff, "enabled=" + string(_vsoff));
 	global.tw_enabled = false;
 	with (_om) { menu_state = menu_state_TWITCH; Twitch_cursor = Twitch.REWARDS; timer = 0; timer2 = 0; Backout_requested = false; a_button_pressed = true; OptionsMenu_Twitch_update(); a_button_pressed = false; }
 	var _on = tws_fx_reconnect();
@@ -520,9 +525,60 @@ function tws_fx_pad(_s) {
 	global.tws_pads = [7];
 	tws_fx_pad_event("gamepad lost", 6);
 	tws_feat("first one lost, another connected: it takes over with its own layout", Input.gamepad_slot == 7 && Input.GP_jump == Input.GP_jump_DEFAULT, "slot " + string(Input.gamepad_slot) + ", jump button " + string(Input.GP_jump));
-	global.tws_pads = undefined;
+	tws_fx_dropout("", -1);
+	tws_fx_dropout(", co-op with player 2 on another pad", 8);
+	// two pads of one model: the old slot number wins
+	tws_fx_home(-1);
+	global.tws_guids = {}; global.tws_guids[$ "6"] = "A"; global.tws_guids[$ "9"] = "A";
+	global.tws_pads = []; tws_fx_pad_event("gamepad discovered", 6); tws_fx_pad_event("gamepad lost", 6);
+	tws_fx_pad_event("gamepad discovered", 9); var _first = Input.gamepad_slot;
+	tws_fx_pad_event("gamepad discovered", 6);
+	tws_feat("two pads of one model: the one in the old slot gets control back", _first == 9 && Input.gamepad_slot == 6, "first " + string(_first) + ", then " + string(Input.gamepad_slot));
+	// calibration halfway, pad drops and another takes over: it must stop
+	tws_fx_home(-1);
+	global.tws_guids = {}; global.tws_guids[$ "6"] = "A"; global.tws_guids[$ "7"] = "B";
+	global.tws_pads = [7]; tws_fx_pad_event("gamepad discovered", 6);
+	var _st = "";
+	with (global.OPTIONS_MENU)
+	{
+		var _was = InputConfigState;
+		InputConfigState = InputConfigState_CALIBRATE; Calib_active = true; Calib_slot = 6; Calib_step = 3; Calib_bindings = "a:b0,"; Calib_input_clear = false; Calib_msg = ""; timer = 0;
+		tws_fx_pad_event("gamepad lost", 6);
+		OptionsMenu_InputConfig_update();
+		_st = string(Input.gamepad_slot) + ", running " + string(Calib_active) + ", " + Calib_msg;
+		tws_feat("calibration stops when another pad takes over", Input.gamepad_slot == 7 && !Calib_active && Calib_msg == "CONTROLLER LOST", "slot " + _st);
+		InputConfigState = _was; Calib_active = false; Calib_msg = ""; timer = 0;
+	}
+	tws_fx_home(-1);
+	global.tws_pads = undefined; global.tws_guids = undefined;
 	Input.gamepad_slot = _keep.slot; Input.gamepad_slot_p2 = _keep.p2; Input.GP_jump = _keep.jump;
 	return true;
+}
+
+/// forget every earlier loss, no pad in use, player 2 on _p2
+function tws_fx_home(_p2) {
+	Input.gamepad_slot = -1; Input.gamepad_slot_p2 = _p2; Input.pad_away = false; Input.pad_home_slot = -1; Input.pad_home_guid = "";
+}
+
+/// A in use, drops out, B stands in and is used, A comes back
+function tws_fx_dropout(_label, _p2) {
+	tws_fx_home(_p2);
+	global.tws_guids = {}; global.tws_guids[$ "6"] = "A"; global.tws_guids[$ "7"] = "B"; global.tws_guids[$ "8"] = "A"; global.tws_guids[$ "11"] = "A";
+	global.tws_pads = (_p2 < 0) ? [7] : [_p2, 7];
+	tws_fx_pad_event("gamepad discovered", 6);
+	tws_fx_pad_event("gamepad lost", 6);
+	var _stand = Input.gamepad_slot;
+	Input.GP_jump = gp_face4; Input.GP_Jump_held = true; Input.GP_Right_held = true; // the second pad is really used
+	if (_p2 >= 0) tws_fx_pad_event("gamepad discovered", _p2); // player 2's pad, same model as A: never taken
+	var _mid = Input.gamepad_slot;
+	tws_fx_pad_event("gamepad discovered", 6);
+	tws_feat("dropped pad comes back and gets player 1 again, own layout, nothing held" + _label,
+	         _stand == 7 && _mid == 7 && Input.gamepad_slot == 6 && Input.GP_jump == Input.GP_jump_DEFAULT && !Input.GP_Jump_held && !Input.GP_Right_held && Input.gamepad_slot_p2 == _p2,
+	         "stand-in " + string(_stand) + "/" + string(_mid) + ", now " + string(Input.gamepad_slot) + ", jump " + string(Input.GP_jump) + ", held " + string(Input.GP_Jump_held) + ", p2 " + string(Input.gamepad_slot_p2));
+	// and on another slot number
+	tws_fx_pad_event("gamepad lost", 6);
+	tws_fx_pad_event("gamepad discovered", 11);
+	tws_feat("the same pad back on another slot number gets control too" + _label, Input.gamepad_slot == 11, "slot " + string(Input.gamepad_slot));
 }
 
 // ---- the N and M keys ---------------------------------------------------------------------------
@@ -583,7 +639,10 @@ function tws_fx_quit(_s) {
 		if (_s.t == 260) tws_shot("title_after_3s");
 		if (_s.t == 270) global.tws_esc = true; // more than 3 s later: counts as a first press again
 		if (_s.t == 300) { tws_feat("after about 3 s the next Esc is a first press again", true, "still running"); }
-		if (_s.t == 520) { tws_fx_step(_s, 6); }
+		if (_s.t == 520) { tws_log("   title room_type " + g.room_type); room_goto(rmB_FileSelect); }
+		if (_s.t == 640) global.tws_esc = true;
+		if (_s.t == 670) { tws_shot("fileselect_press_again"); tws_feat("first Esc on file select does not quit", room == rmB_FileSelect, room_get_name(room) + ", room_type " + g.room_type); }
+		if (_s.t == 900) { tws_fx_step(_s, 6); }
 		return false;
 	}
 	if (_s.step == 6) // the controller combination: held stays armed, released + pressed quits
