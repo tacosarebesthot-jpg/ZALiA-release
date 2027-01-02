@@ -1,7 +1,7 @@
 # ZALiA chat commands
 
-<!-- VERSION: 2.1.18 -->
-**Current for ZALiA 2.1.18.** This page is checked against the game code before every
+<!-- VERSION: 2.1.19 -->
+**Current for ZALiA 2.1.19.** This page is checked against the game code before every
 release (`_scripts/check_commands_doc.py`), so if the game has a command, it is on this page.
 `!version` in chat tells you which build the streamer is running.
 
@@ -66,7 +66,7 @@ You earn 1 point per message (up to 6 a minute) and 5 every 5 minutes while chat
 - `!spawn <enemy> [n]` spawn up to 6. Roster: daira moblin grunt goriya zora stalfos stalfoon bat atta myu bot aneru aruroda bagin blooby boon bubble capper deeler doomknocker fokka fokkeru gellzem geru rockgeru girubokku guma ironknuckle lowder magnot mago mau megmat moby octorok ra tektite wizard wosu eyenocc.
   Chat spellings: knight/iron/darknut = ironknuckle, wiz = wizard, bird = fokka, lizard = daira, spider = deeler, slime = bot, eye = eyenocc, rock = rockgeru, octo = octorok. `!gorilla` = `!spawn goriya`.
   More spellings that work: dair, mobl/mob, gori, stal/skeleton, ache (bat), slimes, bubbles, eyeball, fokker, ironknuckles, lizalfos, rockthrower, wizzrobe.
-  Add a colour word for the version: `!spawn blue goriya 2` (blue/strong = hard, red/orange = weak, v2 = version 2). `!spawn random` rolls enemy and version.
+  Add a colour word for the version: `!spawn blue goriya 2` (blue/strong = hard, red/orange = weak, v2 = version 2). A version that does not exist becomes the nearest one. `!spawn random` rolls enemy and version.
 - `!slimed [rank] [s]` slime rain: Bots drop from the top for s seconds, rank 1-3 sets the pace.
 - `!swarm [1-6]` a pack of random enemies (default 3). Typed on the overworld or in a cutscene it is queued (up to 3) for the next battle screen.
 - `!ambush [1-6] [s]` (`!hunt` `!blobs`) OVERWORLD ONLY: encounter blobs appear around Link and hunt him (default 3 blobs, 20 s, max 60), and a 3-boulder wall drops in front of him (Lane's rule: ambush and boulder together). Add `weak` for small ones: `!ambush 4 30 weak`. 35 points.
@@ -92,7 +92,7 @@ You earn 1 point per message (up to 6 a minute) and 5 every 5 minutes while chat
 - `!present [coal]` (`!gift`, `!presents`, `!treasurechest`, `!freeshit`, `!magicalsurprise`) Christmas only (Dec 1 to Jan 6, XMAS MODE row): a wrapped box drops in front of Link and opens into a P-bag, a magic jar, a fairy or an extra life. 1 in 4 is coal: a Santa Moblin. 10 points.
 - `!say <text>` the Windows voice reads it out on stream. Only when the streamer has TTS on (off by default). Free; 200 characters, once per 30 s per chatter, 8 s between any two.
 - `!sleigh` (`!santa` `!hohoho`): Christmas only. Santa's sleigh crosses the sky and drops one present over Link. Called on the overworld, the present lands on the next side-scroll screen. 60 s cooldown, 10 points.
-- `!trickortreat` Halloween week only (Oct 24 to Nov 1): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. One knock per chatter per 5 min.
+- `!trickortreat` Halloween week only (Oct 24 to Nov 1, or any day with the HALLOWEEN row ON; never with it OFF): heads = full HP and MP, tails = two hearts gone and three Bubble skulls at the door. In VS CHAT and NO MERCY it is always the trick. One knock per chatter per 5 min.
 - `!haunt` 20 s of `!dark` plus `!ghost`, three skulls and the Castlevania boss track. Any day; free during Halloween week.
 - `!suggest <idea>` log an idea for the dev. `!points` (`!bal` `!pts`) your balance. `!top` (`!leaderboard`) richest chatters. `!kills` (`!blame`) who has killed the runner most.
 - `!vote <x> <y> [s]` (`!poll`) chat picks between two effects, 20 s default (10-60). While it runs type `x` or `y` (or 1 / 2). Free to start, free to vote, free for the winner. A tie fires both. Example: `!vote dark flip 30`.

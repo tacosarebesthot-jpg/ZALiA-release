@@ -2,6 +2,33 @@
 
 Version shows bottom-right of the title screen and answers `!version` in chat. Playtest zips are named after it. Dates are the day the build went out.
 
+## 2.1.19 — 2027-01-01
+
+**New**
+
+- New MUSIC ORDER option, set to FRESH by default: random music comes in a new order every time you start the game, and songs don't repeat until the rest of their group has played.
+
+**Changed**
+
+- **HALLOWEEN is now one row: AUTO / ON / OFF.** It starts on AUTO for everybody, so if you had it off, set OFF again. AUTO follows the date: small things Oct 24 to Nov 1, the big event Oct 31.
+- **Esc on the title and file-select screens now asks first.** Press it again to quit.
+- **A chat spawn version that does not exist now becomes the nearest one.**
+- **VS CHAT and NO MERCY: chat can no longer heal you with !trickortreat or another spelling of a helping spell.**
+- **The Mega Man Met no longer pops up out of nowhere.** It now takes the place of an Octorok already in the room. No Octorok, no Met.
+
+**Fixed**
+
+- **The game no longer crashes in rooms with a push block.** The same bug could also hit rooms with breakable blocks, moving platforms or smasher traps, and Ganon's room.
+- **Some chat spawns no longer crash the game.**
+- **Chat commands you switched OFF stay off** after a restart or a reconnect.
+- **Quit menu NO takes you back** to the talk, pause or level-up screen you came from.
+- **A controller that drops out no longer leaves buttons held,** and gets player 1 back when it returns.
+- **A second controller no longer changes player 1's button layout.** It takes over if the first one is lost.
+- **N and M keys: the second press brings the sound back.**
+- **Christmas (until January 6): presents no longer come out the same over and over,** and Link's snowball flies level with his blade.
+- **Title and file-select music no longer repeats a few seconds over and over.** Random picks there now skip very short clips.
+- **Holding both bumpers and both triggers on a pad no longer freezes the game.** It was a developer pause.
+
 ## 2.1.18 — 2026-12-26
 
 **Changed**
